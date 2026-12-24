@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
@@ -11,6 +12,7 @@ dotenv.config({ path: path.join(rootDir, '.env.local'), quiet: true });
 dotenv.config({ path: path.join(rootDir, '.env'), quiet: true });
 
 const GSC_SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly';
+const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const WEBMASTERS_BASE = 'https://www.googleapis.com/webmasters/v3';
 const INSPECT_URL = 'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect';
@@ -74,6 +76,130 @@ async function getAccessToken(serviceAccount) {
     throw new Error(`OAuth token error (${res.status}): ${JSON.stringify(data)}`);
   }
   return data.access_token;
+}
+
+function getOAuthClientConfig() {
+  const clientId = process.env.GSC_OAUTH_CLIENT_ID;
+  const clientSecret = process.env.GSC_OAUTH_CLIENT_SECRET;
+  if (!clientId || !clientSecret) {
+    throw new Error(
+      'Missing OAuth client credentials. Set GSC_OAUTH_CLIENT_ID and GSC_OAUTH_CLIENT_SECRET in .env.local.'
+    );
+  }
+  return { clientId, clientSecret };
+}
+
+async function getOAuthAccessToken() {
+  const { clientId, clientSecret } = getOAuthClientConfig();
+  const refreshToken = process.env.GSC_OAUTH_REFRESH_TOKEN;
+  if (!refreshToken) {
+    throw new Error('Missing GSC_OAUTH_REFRESH_TOKEN. Run `npm run gsc -- auth` first.');
+  }
+  const res = await fetch(TOKEN_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: clientId,
+      client_secret: clientSecret,
+      refresh_token: refreshToken,
+      grant_type: 'refresh_token',
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(`OAuth refresh error (${res.status}): ${JSON.stringify(data)}`);
+  }
+  return data.access_token;
+}
+
+async function resolveAccessToken() {
+  if (process.env.GSC_OAUTH_REFRESH_TOKEN) {
+    return getOAuthAccessToken();
+  }
+  const serviceAccount = await loadServiceAccount();
+  return getAccessToken(serviceAccount);
+}
+
+async function upsertEnvVar(filePath, key, value) {
+  let content = '';
+  try {
+    content = await fs.readFile(filePath, 'utf8');
+  } catch {
+    content = '';
+  }
+  const line = `${key}=${value}`;
+  const pattern = new RegExp(`^${key}=.*$`, 'm');
+  const next = pattern.test(content)
+    ? content.replace(pattern, line)
+    : `${content.replace(/\s*$/, '')}\n${line}\n`;
+  await fs.writeFile(filePath, next, 'utf8');
+}
+
+async function runAuth() {
+  const { clientId, clientSecret } = getOAuthClientConfig();
+  const server = http.createServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const redirectUri = `http://127.0.0.1:${port}/oauth2callback`;
+
+  const authUrl = new URL(AUTH_URL);
+  authUrl.searchParams.set('client_id', clientId);
+  authUrl.searchParams.set('redirect_uri', redirectUri);
+  authUrl.searchParams.set('response_type', 'code');
+  authUrl.searchParams.set('scope', GSC_SCOPE);
+  authUrl.searchParams.set('access_type', 'offline');
+  authUrl.searchParams.set('prompt', 'consent');
+
+  console.log(`AUTH_URL=${authUrl.toString()}`);
+
+  const code = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      server.close();
+      reject(new Error('OAuth login timed out after 180s.'));
+    }, 180000);
+
+    server.on('request', (req, res) => {
+      const url = new URL(req.url || '/', `http://127.0.0.1:${port}`);
+      if (url.pathname !== '/oauth2callback') {
+        res.writeHead(404).end();
+        return;
+      }
+      const err = url.searchParams.get('error');
+      const authCode = url.searchParams.get('code');
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      res.end(
+        err
+          ? `<h3>Authorization failed: ${err}</h3><p>You can close this tab.</p>`
+          : '<h3>Search Console authorized!</h3><p>You can close this tab.</p>'
+      );
+      clearTimeout(timer);
+      server.close();
+      if (err || !authCode) {
+        reject(new Error(`OAuth error: ${err || 'missing code'}`));
+      } else {
+        resolve(authCode);
+      }
+    });
+  });
+
+  const tokenRes = await fetch(TOKEN_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      code,
+      client_id: clientId,
+      client_secret: clientSecret,
+      redirect_uri: redirectUri,
+      grant_type: 'authorization_code',
+    }),
+  });
+  const tokenData = await tokenRes.json();
+  if (!tokenRes.ok || !tokenData.refresh_token) {
+    throw new Error(`Token exchange failed (${tokenRes.status}): ${JSON.stringify(tokenData)}`);
+  }
+
+  await upsertEnvVar(path.join(rootDir, '.env.local'), 'GSC_OAUTH_REFRESH_TOKEN', tokenData.refresh_token);
+  console.log('Saved GSC_OAUTH_REFRESH_TOKEN to .env.local');
 }
 
 async function gscFetch(url, token, options = {}) {
@@ -287,13 +413,19 @@ function printHelp() {
   console.log(`Google Search Console CLI
 
 Usage:
+  npm run gsc -- auth
   npm run gsc -- sites [--json]
   npm run gsc -- query [--days 28] [--dimensions page,query] [--limit 25] [--type web] [--page /guides] [--query succulent] [--json]
   npm run gsc -- sitemaps [--json]
   npm run gsc -- inspect <https://rosaryplanthouse.com/...> [--json]
 
 Environment (.env.local):
-  GSC_SERVICE_ACCOUNT_PATH=C:/path/to/gsc-service-account.json
+  # Option A: OAuth2 (recommended)
+  GSC_OAUTH_CLIENT_ID=...
+  GSC_OAUTH_CLIENT_SECRET=...
+  GSC_OAUTH_REFRESH_TOKEN=...   (populated by \`npm run gsc -- auth\`)
+  # Option B: Service Account
+  GSC_SERVICE_ACCOUNT_PATH=./gsc-service-account.json
   GSC_SITE_URL=sc-domain:rosaryplanthouse.com   (optional; auto-detects first site if omitted)
 `);
 }
@@ -305,8 +437,12 @@ async function main() {
     return;
   }
 
-  const serviceAccount = await loadServiceAccount();
-  const token = await getAccessToken(serviceAccount);
+  if (command === 'auth') {
+    await runAuth();
+    return;
+  }
+
+  const token = await resolveAccessToken();
 
   switch (command) {
     case 'sites':

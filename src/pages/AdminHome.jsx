@@ -21,6 +21,15 @@ const ADMIN_ICON_PATHS = Object.freeze({
       <circle cx="20" cy="18" r="1" />
     </>
   ),
+  'site-tracking': (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3.6 9h16.8" />
+      <path d="M3.6 15h16.8" />
+      <path d="M12 3a14.5 14.5 0 0 1 0 18" />
+      <path d="M12 3a14.5 14.5 0 0 0 0 18" />
+    </>
+  ),
   users: (
     <>
       <circle cx="9" cy="8" r="3" />
@@ -106,6 +115,13 @@ const cards = [
     description: 'Investigate customer checkout issues and trace each recorded step.',
     icon: 'checkout-tracking',
     path: '/admin/checkout-attempts',
+  },
+  {
+    id: 'site-tracking',
+    title: 'Site Tracking',
+    description: 'See visitor counts, page traffic, where visitors come from, and full browsing traces.',
+    icon: 'site-tracking',
+    path: '/admin/site-tracking',
   },
   {
     id: 'users',

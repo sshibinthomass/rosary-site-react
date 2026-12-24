@@ -27,6 +27,7 @@ const HTML_REDIRECTS = [
   ['/admin.html', '/admin'],
   ['/admin/users.html', '/admin/users'],
   ['/admin/orders.html', '/admin/orders'],
+  ['/admin/site-tracking.html', '/admin/site-tracking'],
   ['/admin/orders/new.html', '/admin/orders/new'],
   ['/admin/products.html', '/admin/products'],
   ['/admin/limited.html', '/admin/limited'],

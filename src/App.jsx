@@ -16,6 +16,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import ErrorBoundary from './components/ErrorBoundary';
 import ScrollToTop from './components/ScrollToTop';
 import AppLifecycle from './components/AppLifecycle';
+import VisitorTracker from './components/VisitorTracker';
 
 // Lazy-load page components so only the home page is fetched on first visit
 import HomePage from './pages/HomePage';
@@ -35,6 +36,7 @@ const ReviewsPage = lazy(() => import('./pages/ReviewsPage'));
 const OrderPage = lazy(() => import('./pages/OrderPage'));
 const AdminOrdersPage = lazy(() => import('./pages/AdminOrdersPage'));
 const AdminCheckoutTrackingPage = lazy(() => import('./pages/AdminCheckoutTrackingPage'));
+const AdminSiteTrackingPage = lazy(() => import('./pages/AdminSiteTrackingPage'));
 const AdminCreateOrderPage = lazy(() => import('./pages/AdminCreateOrderPage'));
 const UserOrdersPage = lazy(() => import('./pages/UserOrdersPage'));
 const AdminLimitedPage = lazy(() => import('./pages/AdminLimitedPage'));
@@ -170,6 +172,22 @@ function AppRoutes() {
             element={
               <ProtectedRoute requireAdmin>
                 <AdminCheckoutTrackingPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/site-tracking"
+            element={
+              <ProtectedRoute requireAdmin>
+                <AdminSiteTrackingPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/site-tracking.html"
+            element={
+              <ProtectedRoute requireAdmin>
+                <AdminSiteTrackingPage />
               </ProtectedRoute>
             }
           />
@@ -323,6 +341,7 @@ function App() {
     <ErrorBoundary>
     <BrowserRouter>
       <AppLifecycle />
+      <VisitorTracker />
       <ScrollToTop />
       <ThemeProvider>
         <SettingsProvider>

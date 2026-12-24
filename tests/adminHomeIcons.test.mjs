@@ -6,6 +6,7 @@ const adminHomeSource = fs.readFileSync('src/pages/AdminHome.jsx', 'utf8');
 const expectedIconIds = Object.freeze([
   'orders',
   'checkout-tracking',
+  'site-tracking',
   'users',
   'products',
   'analysis',

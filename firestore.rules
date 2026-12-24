@@ -113,11 +113,80 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    function isValidVisitorSessionBase() {
+      let data = request.resource.data;
+      return isSignedIn()
+             && data.keys().hasOnly([
+               'sessionId', 'visitorCode', 'writerUid', 'startedAt', 'updatedAt', 'expiresAt',
+               'pageCount', 'durationSeconds', 'entryPath', 'entryLabel', 'lastPath', 'lastLabel',
+               'source', 'referrer', 'device', 'location', 'dailySynced', 'isAdminVisit',
+               'userId', 'userEmail', 'userName', 'events'
+             ])
+             && data.writerUid == request.auth.uid
+             && data.dailySynced == false
+             && data.sessionId is string
+             && data.sessionId.size() >= 12
+             && data.sessionId.size() <= 128
+             && data.visitorCode is string
+             && data.visitorCode.size() >= 6
+             && data.visitorCode.size() <= 16
+             && data.startedAt is timestamp
+             && data.updatedAt is timestamp
+             && data.expiresAt is timestamp
+             && data.pageCount is int
+             && data.pageCount >= 1
+             && data.pageCount <= 500
+             && data.durationSeconds is int
+             && data.durationSeconds >= 0
+             && data.entryPath is string
+             && data.entryPath.size() <= 200
+             && data.lastPath is string
+             && data.lastPath.size() <= 200
+             && data.source is string
+             && data.source.size() <= 80
+             && data.referrer is string
+             && data.referrer.size() <= 300
+             && data.device is map
+             && data.location is map
+             && data.isAdminVisit is bool
+             && data.events is list
+             && data.events.size() >= 1
+             && data.events.size() <= 50;
+    }
+
+    function isValidVisitorSessionClientCreate() {
+      return isValidVisitorSessionBase();
+    }
+
+    function isValidVisitorSessionClientUpdate() {
+      return isValidVisitorSessionBase()
+             && resource.data.writerUid == request.auth.uid
+             && request.resource.data.startedAt == resource.data.startedAt
+             && request.resource.data.expiresAt == resource.data.expiresAt
+             && request.resource.data.pageCount >= resource.data.pageCount;
+    }
+
+    // Daily visitor rollups are written by the Vercel Firebase Admin API and read by admins only.
+    match /visitorDailyTraffic/{dateKey} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Visitor trace sessions: admin-only read, server primary write + constrained anonymous writer fallback.
+    match /visitorSessions/{sessionId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidVisitorSessionClientCreate();
+      allow update: if isValidVisitorSessionClientUpdate();
+      allow delete: if false;
+    }
+
     // Admin fallback for unprotected collections only. Overlapping matches are ORed.
     match /{collection}/{document=**} {
       allow read, write: if isAdmin()
         && collection != 'orders'
-        && collection != 'checkoutAttempts';
+        && collection != 'checkoutAttempts'
+        && collection != 'visitorSessions'
+        && collection != 'visitorDailyTraffic';
     }
   }
 }

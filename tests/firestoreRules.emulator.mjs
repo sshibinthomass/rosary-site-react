@@ -118,3 +118,26 @@ test('the admin fallback still grants access to an unprotected collection', asyn
   await assertSucceeds(setDoc(doc(adminDatabase, 'unprotected', 'document-1'), { ok: true }));
   await assertSucceeds(getDoc(doc(adminDatabase, 'unprotected', 'document-1')));
 });
+
+test('visitor tracking collections deny public reads and deletes while allowing admin reads', async () => {
+  await environment.withSecurityRulesDisabled(async (context) => {
+    const database = context.firestore();
+    await setDoc(doc(database, 'visitorDailyTraffic', '2026-12-24'), {
+      date: '2026-12-24',
+      totalViews: 4,
+      uniqueVisitors: 2,
+    });
+    await setDoc(doc(database, 'visitorSessions', 'sess_000000000001'), {
+      sessionId: 'sess_000000000001',
+      visitorCode: 'VIS-8K2P9Q',
+      writerUid: 'anon-1',
+      dailySynced: true,
+    });
+  });
+
+  await assertFails(getDoc(doc(publicDatabase, 'visitorDailyTraffic', '2026-12-24')));
+  await assertFails(getDoc(doc(publicDatabase, 'visitorSessions', 'sess_000000000001')));
+  await assertSucceeds(getDoc(doc(adminDatabase, 'visitorDailyTraffic', '2026-12-24')));
+  await assertSucceeds(getDoc(doc(adminDatabase, 'visitorSessions', 'sess_000000000001')));
+  await assertFails(deleteDoc(doc(adminDatabase, 'visitorSessions', 'sess_000000000001')));
+});

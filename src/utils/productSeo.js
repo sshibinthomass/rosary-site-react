@@ -207,12 +207,38 @@ function buildMerchantReturnPolicySchema() {
     applicableCountry: 'IN',
     returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
     merchantReturnDays: 2,
+    returnMethod: 'https://schema.org/ReturnByMail',
     description: [
       SITE_POLICY.damageSupport.replacement,
       SITE_POLICY.damageSupport.proof,
       SITE_POLICY.damageSupport.refund,
       SITE_POLICY.damageSupport.exclusions,
     ].join(' '),
+  };
+}
+
+function buildOfferShippingDetailsSchema() {
+  return {
+    '@type': 'OfferShippingDetails',
+    shippingDestination: {
+      '@type': 'DefinedRegion',
+      addressCountry: 'IN',
+    },
+    deliveryTime: {
+      '@type': 'ShippingDeliveryTime',
+      handlingTime: {
+        '@type': 'QuantitativeValue',
+        minValue: 1,
+        maxValue: 3,
+        unitCode: 'DAY',
+      },
+      transitTime: {
+        '@type': 'QuantitativeValue',
+        minValue: 1,
+        maxValue: 5,
+        unitCode: 'DAY',
+      },
+    },
   };
 }
 
@@ -225,13 +251,17 @@ export function getProductMetaTitle(product = {}) {
 }
 
 export function getProductMetaDescription(product = {}) {
+  const identity = getProductDisplayName(product);
+  const price = getProductPrice(product);
+  const fallbackDescription = isAvailableForPublicSale(product) && price !== null
+    ? `Buy ${identity} online for Rs. ${price.toLocaleString('en-IN')} from Rosary Plant House, Coonoor nursery in The Nilgiris. Quality live plants delivered across India.`
+    : `Buy ${identity} online from Rosary Plant House, Coonoor nursery in The Nilgiris. Quality live plants delivered across India.`;
   const description = (
     product.seo?.metaDescription ||
     product.schema?.description ||
     product.careGuide?.shortDescription ||
-    `Buy ${getProductDisplayName(product)} online from Rosary Plant House. Quality plants delivered across India.`
+    fallbackDescription
   );
-  const identity = getProductDisplayName(product);
 
   if ((!product.commonName && !product.size) || includesIdentityPart(description, identity)) {
     return description;
@@ -446,6 +476,7 @@ export function buildProductStructuredData(product = {}, { baseUrl = SITE_URL } 
         '@type': 'Organization',
         name: SITE_NAME,
       },
+      shippingDetails: buildOfferShippingDetailsSchema(),
       hasMerchantReturnPolicy: buildMerchantReturnPolicySchema(),
     };
   }

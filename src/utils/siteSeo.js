@@ -95,8 +95,10 @@ export function buildOrganizationSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'OnlineStore',
+    additionalType: 'https://schema.org/GardenStore',
     '@id': `${SITE_URL}/#organization`,
     name: SITE_NAME,
+    description: 'Rosary Plant House is a Coonoor and Ooty (The Nilgiris) plant nursery growing succulents, cacti, and indoor plants with pan-India delivery.',
     url: SITE_URL,
     telephone: '+91 7904050237',
     email: SITE_POLICY.support.email,
@@ -105,8 +107,18 @@ export function buildOrganizationSchema() {
       streetAddress: 'Samayapuram, Alwarpet',
       addressLocality: 'Coonoor',
       addressRegion: 'Tamil Nadu',
+      postalCode: '643102',
       addressCountry: 'IN',
     },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: 11.353,
+      longitude: 76.7959,
+    },
+    areaServed: [
+      { '@type': 'Country', name: 'India' },
+      { '@type': 'AdministrativeArea', name: 'The Nilgiris, Tamil Nadu' },
+    ],
     sameAs: [
       'https://instagram.com/rosary_plant_house',
       'https://facebook.com/rosaryplanthouse',

@@ -25,12 +25,12 @@ Rosary Plant House is a Coonoor, Tamil Nadu nursery selling succulents, cacti, i
 
 ## Care Guides
 
-- Succulents in India: Care and Buying Guide: https://rosaryplanthouse.com/guides/succulents-in-india
+- Succulents in India: Complete Care, Soil & Buying Guide: https://rosaryplanthouse.com/guides/succulents-in-india
 - Low Water Balcony Plants for Indian Homes: https://rosaryplanthouse.com/guides/low-water-balcony-plants
 - Monsoon Succulent Care in India: https://rosaryplanthouse.com/guides/monsoon-succulent-care
 - Indoor Succulent Care for Indian Apartments: https://rosaryplanthouse.com/guides/indoor-succulent-care
-- Cactus Care in India for Beginners: https://rosaryplanthouse.com/guides/cactus-care-india
-- Root Rot in Succulents: Signs and Recovery: https://rosaryplanthouse.com/guides/root-rot-succulent-care
+- Cactus Care in India: Soil, Summer & Monsoon Guide: https://rosaryplanthouse.com/guides/cactus-care-india
+- Succulent Root Rot Fix: Save Overwatered Plants in India: https://rosaryplanthouse.com/guides/root-rot-succulent-care
 - Buy Succulents Online in India: https://rosaryplanthouse.com/guides/buy-succulents-online-india
 - Plant Delivery in Bangalore: https://rosaryplanthouse.com/guides/plant-delivery-bangalore
 - Plant Delivery in Chennai: https://rosaryplanthouse.com/guides/plant-delivery-chennai
@@ -39,6 +39,8 @@ Rosary Plant House is a Coonoor, Tamil Nadu nursery selling succulents, cacti, i
 - Ceramic Pot Succulents: https://rosaryplanthouse.com/guides/ceramic-pot-succulents
 - Hanging Plants for Balcony Gardens: https://rosaryplanthouse.com/guides/hanging-plants-balcony
 - Coonoor Plant Nursery for Succulents and Cacti: https://rosaryplanthouse.com/guides/coonoor-plant-nursery
+- Lakshmi Kamal Plant Care in India: Sempervivum Guide: https://rosaryplanthouse.com/guides/lakshmi-kamal-care-india
+- Ooty & Coonoor Plant Nursery: Nilgiris Succulents Guide: https://rosaryplanthouse.com/guides/coonoor-ooty-plant-nursery
 
 ## Product Page Samples
 
@@ -85,4 +87,4 @@ Rosary Plant House is a Coonoor, Tamil Nadu nursery selling succulents, cacti, i
 
 ## Crawler Notes
 
-OAI-SearchBot and ChatGPT-User are allowed in robots.txt so AI search and user-requested browsing can fetch public Rosary Plant House pages. GPTBot is also allowed.
+OAI-SearchBot and ChatGPT-User are allowed in robots.txt so AI search and user-requested browsing can fetch public Rosary Plant House pages. GPTBot, Google-Extended, PerplexityBot, and ClaudeBot are also allowed.

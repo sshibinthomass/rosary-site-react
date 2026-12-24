@@ -384,6 +384,15 @@ Allow: /
 User-agent: ChatGPT-User
 Allow: /
 
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
 Sitemap: ${publicBase}/sitemap.xml
 `;
 }
@@ -467,7 +476,7 @@ ${publicProducts.map((product) => `- ${getProductDisplayName(product)}: ${getPro
 
 ## Crawler Notes
 
-OAI-SearchBot and ChatGPT-User are allowed in robots.txt so AI search and user-requested browsing can fetch public Rosary Plant House pages. GPTBot is also allowed.
+OAI-SearchBot and ChatGPT-User are allowed in robots.txt so AI search and user-requested browsing can fetch public Rosary Plant House pages. GPTBot, Google-Extended, PerplexityBot, and ClaudeBot are also allowed.
 `;
 }
 
@@ -663,13 +672,20 @@ function renderStaticPolicyBody() {
 </main>`;
 }
 
+function formatProductPriceSuffix(product) {
+  const price = getProductPrice(product);
+  return price !== null ? ` — ₹${price.toLocaleString('en-IN')}` : '';
+}
+
 function renderProductLinks(products, baseUrl, limit = 8) {
-  return products
-    .filter(productIsPublic)
-    .slice(0, limit)
+  const publicProducts = products.filter(productIsPublic);
+  const visibleProducts = Number.isFinite(limit) ? publicProducts.slice(0, limit) : publicProducts;
+
+  return visibleProducts
     .map((product) => {
       const url = getProductCanonicalUrl(product, baseUrl);
-      return `<li><a href="${escapeHtml(url.replace(baseUrl, ''))}">${escapeHtml(getProductDisplayName(product))}</a></li>`;
+      const priceSuffix = formatProductPriceSuffix(product);
+      return `<li><a href="${escapeHtml(url.replace(baseUrl, ''))}">${escapeHtml(getProductDisplayName(product))}</a>${escapeHtml(priceSuffix)}</li>`;
     })
     .join('\n');
 }
@@ -760,8 +776,9 @@ function buildGuidesIndexSchemaItems(baseUrl) {
   ];
 }
 
-function buildReviewSchema(reviews = []) {
+function buildReviewSchema(reviews = [], baseUrl = DEFAULT_BASE_URL) {
   if (!Array.isArray(reviews) || reviews.length === 0) return null;
+  const publicBase = baseUrl.replace(/\/$/, '');
   const ratedReviews = reviews.filter((review) => Number.isFinite(Number(review.rating)));
   const averageRating = ratedReviews.length
     ? ratedReviews.reduce((total, review) => total + Number(review.rating), 0) / ratedReviews.length
@@ -769,14 +786,27 @@ function buildReviewSchema(reviews = []) {
 
   return {
     '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: 'Rosary Plant House Shopping Experience',
-    image: `${DEFAULT_BASE_URL}${DEFAULT_SEO_IMAGE_PATH}`,
-    description: 'Customer reviews and feedback for Rosary Plant House, Coonoor.',
+    '@type': 'OnlineStore',
+    '@id': `${publicBase}/#organization`,
+    name: SITE_NAME,
+    url: publicBase,
+    image: `${publicBase}${DEFAULT_SEO_IMAGE_PATH}`,
+    description: 'Customer reviews and feedback for Rosary Plant House, Coonoor, The Nilgiris.',
+    telephone: '+91 7904050237',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Samayapuram, Alwarpet',
+      addressLocality: 'Coonoor',
+      addressRegion: 'Tamil Nadu',
+      postalCode: '643102',
+      addressCountry: 'IN',
+    },
     aggregateRating: {
       '@type': 'AggregateRating',
       ratingValue: averageRating.toFixed(1),
       reviewCount: reviews.length,
+      bestRating: '5',
+      worstRating: '1',
     },
     review: reviews.slice(0, 20).map((review) => ({
       '@type': 'Review',
@@ -828,8 +858,8 @@ function getPublicPageConfig(page, { baseUrl, products = [], reviews = [] }) {
   const configs = {
     home: {
       path: '/',
-      title: `Buy Succulents, Cacti and Indoor Plants Online | ${SITE_NAME}`,
-      description: 'Buy rare succulents, cacti, and indoor plants online from Rosary Plant House, Coonoor. Safe packing, clear support, and India shipping.',
+      title: `Buy Succulents, Cacti & Indoor Plants Online India | Coonoor Nursery | ${SITE_NAME}`,
+      description: 'Buy rare succulents, cacti, and indoor plants online in India from Rosary Plant House, Coonoor (The Nilgiris). Safe packing, care guides & India shipping.',
       body: `<main class="seo-home-page">
   <h1>Buy succulents, cacti and indoor plants online from Coonoor</h1>
   <img src="/home/hero-natural-nursery-1200.webp" alt="Rosary Plant House natural nursery collection" width="1200" height="600" />
@@ -837,7 +867,7 @@ function getPublicPageConfig(page, { baseUrl, products = [], reviews = [] }) {
   <p><a href="/shop"><img src="/home/browse-every-plant-natural-900.webp" alt="Browse all plants at Rosary Plant House" width="900" height="507" />Shop all plants</a> or start with categories, care guides, reviews and support details.</p>
   <section>
     <h2>Popular plant categories</h2>
-    <ul>${CATEGORIES.slice(0, 10).map((category) => `<li><a href="/category/${encodeURIComponent(category)}">${escapeHtml(category)} plants</a></li>`).join('')}</ul>
+    <ul>${CATEGORIES.map((category) => `<li><a href="/category/${encodeURIComponent(category)}">${escapeHtml(category)} plants</a></li>`).join('')}</ul>
   </section>
   <section>
     <h2>Plant care guides</h2>
@@ -868,7 +898,7 @@ function getPublicPageConfig(page, { baseUrl, products = [], reviews = [] }) {
   </section>
   <section>
     <h2>Available plant pages</h2>
-    <ul>${renderProductLinks(products, baseUrl, 30)}</ul>
+    <ul>${renderProductLinks(products, baseUrl, null)}</ul>
   </section>
   <section>
     <h2>Care before buying</h2>
@@ -894,7 +924,6 @@ function getPublicPageConfig(page, { baseUrl, products = [], reviews = [] }) {
           name: 'Rosary Plant House plant catalogue',
           itemListElement: products
             .filter(productIsPublic)
-            .slice(0, 50)
             .map((product, index) => ({
               '@type': 'ListItem',
               position: index + 1,
@@ -959,7 +988,7 @@ function getPublicPageConfig(page, { baseUrl, products = [], reviews = [] }) {
   <p>Plant lovers often mention healthy plants and careful packing from Rosary Plant House.</p>
   ${renderReviews(reviews)}
 </main>`,
-      schemaItems: [buildReviewSchema(reviews)].filter(Boolean),
+      schemaItems: [buildReviewSchema(reviews, baseUrl)].filter(Boolean),
       image,
     },
     'insta-reviews': {
@@ -1149,6 +1178,222 @@ const TOP_CATEGORY_SEO_CONTENT = Object.freeze({
       },
     ],
   },
+  Jade: {
+    metaDescription: 'Buy Jade plants (Crassula ovata, dwarf & variegated Jade) online from Rosary Plant House, Coonoor. Hardy low-water succulents with safe India delivery.',
+    intro: [
+      'Jade plants (Crassula ovata and related compact varieties) are classic lucky, long-lived succulents prized for thick glossy leaves, woody stems and easy balcony or bright-window care.',
+      'Rosary Plant House grows hardy Jade varieties in Coonoor, The Nilgiris, with verified plant pages, live pricing, care notes and safe pan-India delivery.',
+    ],
+    buyingTitle: 'How to choose Jade plants online',
+    buying: [
+      'Compare compact dwarf Jade, finger Jade and variegated Jade varieties based on your light. Standard green Jade handles bright morning sun well, while variegated Jade prefers bright filtered light.',
+      'Jade plants travel reliably and settle quickly when potted in gritty, fast-draining soil and kept in bright shade for a few days after delivery.',
+    ],
+    careTitle: 'Jade plant care basics',
+    care: [
+      'Place Jade plants near a sunny window or covered balcony with 3-5 hours of bright light. Water deeply only after the potting mix dries completely.',
+      'Use a pot with drainage holes and reduce watering in monsoon or winter so thick stems and roots never sit in soggy soil.',
+    ],
+    guides: [
+      { path: '/guides/low-water-balcony-plants', label: 'Low water balcony plants guide' },
+      { path: '/guides/indoor-succulent-care', label: 'Indoor succulent care for apartments' },
+      { path: '/guides/ceramic-pot-succulents', label: 'Styling ceramic pot succulents' },
+    ],
+    faqs: [
+      {
+        question: 'Can Jade plants grow indoors in India?',
+        answer: 'Yes, Jade plants grow well indoors right next to a bright east or south window. Dark desks or closed rooms without sunlight cause leaf drop and weak stems.',
+      },
+      {
+        question: 'How often should I water a Jade plant?',
+        answer: 'Water only after the soil dries completely. In warm dry weather that is often every 7-12 days, and less often during monsoon or humid spells.',
+      },
+      {
+        question: 'Why are leaves dropping from my Jade plant?',
+        answer: 'Sudden leaf drop is usually caused by overwatering, poor drainage or insufficient light. Let the mix dry out and move the pot to a brighter, airier spot.',
+      },
+    ],
+  },
+  Indoor: {
+    metaDescription: 'Buy indoor plants and bright-window succulents online from Rosary Plant House, Coonoor. Easy-care apartment plants with safe packing and India delivery.',
+    intro: [
+      'Indoor plants bring calm greenery to apartment windowsills, work desks and bright living rooms when matched honestly to your available natural light and watering routine.',
+      'Browse Coonoor nursery-grown indoor foliage and window-friendly succulents with clear light notes, prices and safe live-plant shipping across India.',
+    ],
+    buyingTitle: 'How to choose indoor plants for apartments',
+    buying: [
+      'Match each plant to your window exposure first: Haworthia, Sansevieria, Peperomia, Aloe and hardy foliage tolerate bright filtered indoor light far better than sun-hungry rosette succulents.',
+      'Check each product page for watering frequency and placement tips so newly delivered plants adjust smoothly to indoor airflow.',
+    ],
+    careTitle: 'Indoor plant care basics',
+    care: [
+      'Keep indoor pots close to natural window light, use containers with drainage holes and allow the top layer or full mix to dry according to the plant type.',
+      'Indoor soil dries slower than outdoor balcony pots, so avoid fixed daily watering or misting succulent leaves in still air.',
+    ],
+    guides: [
+      { path: '/guides/indoor-succulent-care', label: 'Indoor succulent care for Indian apartments' },
+      { path: '/guides/ceramic-pot-succulents', label: 'Ceramic pot plants for desks and gifts' },
+      { path: '/guides/coonoor-plant-nursery', label: 'About our Coonoor plant nursery' },
+    ],
+    faqs: [
+      {
+        question: 'Which indoor plants are easiest for beginners?',
+        answer: 'Haworthia, Sansevieria, Peperomia, Jade and compact Aloe varieties are forgiving indoor choices when placed near a bright window with draining soil.',
+      },
+      {
+        question: 'Do indoor plants need natural window light?',
+        answer: 'Yes. Even shade-tolerant indoor plants need bright indirect or filtered window light to stay compact and healthy long term.',
+      },
+      {
+        question: 'How do I prevent root rot in indoor pots?',
+        answer: 'Always use a pot with a drainage hole, choose an airy potting mix and check soil dryness with your finger before watering again.',
+      },
+    ],
+  },
+  Hanging: {
+    metaDescription: 'Buy hanging and trailing balcony plants online from Rosary Plant House, Coonoor. String succulents, creepers and trailing varieties shipped across India.',
+    intro: [
+      'Hanging and trailing plants turn balcony railings, window grilles and sunny corners into layered vertical gardens without taking up floor space.',
+      'Explore trailing succulents, string plants, Sedum and hardy creepers grown in Coonoor, The Nilgiris, packed carefully for live delivery across India.',
+    ],
+    buyingTitle: 'How to choose hanging balcony plants',
+    buying: [
+      'Pick trailing succulents and Sedum for bright covered balconies with morning sun, or Peperomia and foliage creepers for softer filtered balcony light.',
+      'Start with compact, well-rooted plants that travel safely and lengthen steadily once hung in an airy, bright spot.',
+    ],
+    careTitle: 'Hanging plant care basics',
+    care: [
+      'Use lightweight draining pots, secure hooks and a fast-draining soil mix. Check soil moisture by lifting the pot or feeling the mix before watering.',
+      'Windy balconies dry hanging pots faster in summer, while monsoon humidity slows drying—adjust watering gaps by season and shelter from heavy rain.',
+    ],
+    guides: [
+      { path: '/guides/hanging-plants-balcony', label: 'Hanging plants for balcony gardens' },
+      { path: '/guides/low-maintenance-balcony-plants', label: 'Low maintenance balcony plants' },
+      { path: '/guides/low-water-balcony-plants', label: 'Low water balcony plant guide' },
+    ],
+    faqs: [
+      {
+        question: 'Which hanging plants grow best on Indian balconies?',
+        answer: 'Trailing succulents, string varieties, Sedum, Peperomia and hardy creepers thrive on covered Indian balconies with bright light and good airflow.',
+      },
+      {
+        question: 'Do hanging plants need daily watering?',
+        answer: 'Trailing succulents and string plants prefer drying out between waterings rather than daily water. Check pot weight and soil dryness first.',
+      },
+      {
+        question: 'How are trailing plants packed for shipping?',
+        answer: 'Rosary Plant House wraps trailing stems securely to cushion foliage during transit; unpack gently and rest the plant in bright shade after arrival.',
+      },
+    ],
+  },
+  Aloe: {
+    metaDescription: 'Buy Aloe plants and ornamental Aloe hybrids online from Rosary Plant House, Coonoor. Low-water succulents for balconies and bright windows in India.',
+    intro: [
+      'Ornamental Aloe plants and compact Aloe hybrids offer sculptural, textured rosettes that thrive on Indian balconies and sunny windowsills with minimal watering.',
+      'Compare Coonoor nursery-grown Aloe varieties with clear photos, pricing, care guidance and safe live-plant shipping across India.',
+    ],
+    buyingTitle: 'How to choose Aloe plants',
+    buying: [
+      'Compact clumping Aloe hybrids suit small pots, windowsills and apartment balconies where giant garden Aloes would outgrow the space.',
+      'Look for firm rosettes and place newly delivered Aloe plants in bright filtered light before introducing stronger morning sun.',
+    ],
+    careTitle: 'Aloe care basics',
+    care: [
+      'Grow Aloe in bright filtered light or gentle morning sun using a gritty, well-draining succulent mix and a pot with drainage holes.',
+      'Water deeply only after the soil dries completely, and avoid letting water pool inside the center of the rosette during humid or rainy weather.',
+    ],
+    guides: [
+      { path: '/guides/low-water-balcony-plants', label: 'Low water balcony plants' },
+      { path: '/guides/indoor-succulent-care', label: 'Indoor succulent care guide' },
+      { path: '/guides/root-rot-succulent-care', label: 'Preventing succulent root rot' },
+    ],
+    faqs: [
+      {
+        question: 'Does Aloe prefer direct sun or filtered light?',
+        answer: 'Compact ornamental Aloes do best in bright filtered light or morning sun. Sudden harsh afternoon sun can turn leaves reddish-brown.',
+      },
+      {
+        question: 'How often should potted Aloe be watered?',
+        answer: 'Water only when the potting mix is completely dry. Thick Aloe leaves store water well and dislike constantly damp soil.',
+      },
+      {
+        question: 'Can compact Aloe varieties grow on a windowsill?',
+        answer: 'Yes, dwarf and hybrid Aloes stay neat in small draining pots and grow well on bright sunny windowsills.',
+      },
+    ],
+  },
+  Crassula: {
+    metaDescription: 'Buy Crassula succulents online from Rosary Plant House, Coonoor. Stacked, variegated and compact Crassula varieties with safe pan-India delivery.',
+    intro: [
+      'Crassula succulents include stacked architectural towers, colourful compact clusters and shrubby forms that bring geometric texture to bright balconies and windowsills.',
+      'Shop Coonoor-grown Crassula varieties online with transparent pricing, plant-specific care guides and protective packing from The Nilgiris.',
+    ],
+    buyingTitle: 'How to choose Crassula plants',
+    buying: [
+      'Choose shrubby Crassula types for easy beginner care, or stacked and variegated Crassula cultivars for collector shelves with strong bright light and good airflow.',
+      'Give newly arrived Crassula plants a few calm days in bright shade before moving them into stronger morning light.',
+    ],
+    careTitle: 'Crassula care basics',
+    care: [
+      'Provide bright light, a mineral-rich gritty succulent mix and thorough watering followed by a complete dry cycle.',
+      'Keep Crassula sheltered from monsoon downpours and high-humidity corners without airflow to prevent fungal spots and stem rot.',
+    ],
+    guides: [
+      { path: '/guides/succulents-in-india', label: 'Succulents in India care guide' },
+      { path: '/guides/low-water-balcony-plants', label: 'Low water balcony plants' },
+      { path: '/guides/monsoon-succulent-care', label: 'Monsoon succulent care in India' },
+    ],
+    faqs: [
+      {
+        question: 'Are Crassula succulents beginner friendly?',
+        answer: 'Many shrubby and compact Crassula varieties are very beginner friendly when given bright light, gritty soil and dry gaps between waterings.',
+      },
+      {
+        question: 'How much sunlight do Crassula plants need?',
+        answer: 'Most Crassula varieties thrive with several hours of bright light and gentle morning sun to maintain compact spacing and leaf colour.',
+      },
+      {
+        question: 'How do I care for Crassula during monsoon?',
+        answer: 'Move pots under bright cover, maximize airflow and cut back watering sharply until the gritty mix dries thoroughly.',
+      },
+    ],
+  },
+  Sedum: {
+    metaDescription: 'Buy Sedum succulents online from Rosary Plant House, Coonoor. Colourful compact, trailing and groundcover Sedum plants shipped safely across India.',
+    intro: [
+      'Sedum succulents are vibrant, sun-loving plants ranging from colourful compact clusters to trailing stems that spill gracefully over balcony pots.',
+      'Browse nursery-grown Sedum varieties from Coonoor, The Nilgiris, with live availability, care instructions and safe delivery across India.',
+    ],
+    buyingTitle: 'How to choose Sedum plants',
+    buying: [
+      'Pick upright or clumping Sedum varieties for sunny windowsill pots and mixed arrangements, or trailing Sedum types for hanging baskets and balcony ledges.',
+      'Because fleshy Sedum leaves detach easily when bumped, unpack gently on arrival—any loose healthy leaves can even be laid on dry mix to propagate.',
+    ],
+    careTitle: 'Sedum care basics',
+    care: [
+      'Give Sedum bright balcony light or morning sun so stems stay tight and colourful, paired with fast-draining gritty soil.',
+      'Water only after the soil dries out completely and shield pots from continuous monsoon rain.',
+    ],
+    guides: [
+      { path: '/guides/succulents-in-india', label: 'Succulents in India care guide' },
+      { path: '/guides/hanging-plants-balcony', label: 'Hanging & trailing balcony plants' },
+      { path: '/guides/low-maintenance-balcony-plants', label: 'Low maintenance balcony plants' },
+    ],
+    faqs: [
+      {
+        question: 'Why is my Sedum losing colour or stretching?',
+        answer: 'Sedum needs strong bright light to keep rich colours and tight leaf spacing. Gradually move stretched plants to a sunnier balcony or window spot.',
+      },
+      {
+        question: 'Do Sedum plants need much water?',
+        answer: 'No. Sedum stores moisture in plump leaves and prefers drying out fully between waterings.',
+      },
+      {
+        question: 'What should I do if a few Sedum leaves fall during transit?',
+        answer: 'That is normal for plump-leaved Sedums; rest the main plant in bright shade and place fallen intact leaves on dry succulent soil to root new baby plants.',
+      },
+    ],
+  },
 });
 
 function getCategorySeoContent(category) {
@@ -1258,6 +1503,45 @@ function buildCategoryBreadcrumbSchema(category, publicBase) {
   };
 }
 
+const BOOLEAN_CATEGORY_FLAGS = new Set(['indoor', 'hanging', 'mother', 'combo']);
+
+function productMatchesCategory(product, category) {
+  const normalizedCategory = String(category || '').trim().toLowerCase();
+  if (!normalizedCategory) return false;
+  if (String(getProductPublicCategory(product)).toLowerCase() === normalizedCategory) {
+    return true;
+  }
+  if (BOOLEAN_CATEGORY_FLAGS.has(normalizedCategory) && product?.[normalizedCategory] === true) {
+    return true;
+  }
+  return false;
+}
+
+function getCategoryStartingPrice(categoryProducts = []) {
+  const prices = categoryProducts
+    .map(getProductPrice)
+    .filter((price) => price !== null);
+  return prices.length > 0 ? Math.min(...prices) : null;
+}
+
+function buildCategoryMetaTitle(category, minPrice) {
+  if (minPrice !== null) {
+    return `Buy ${category} Plants Online (From ₹${minPrice.toLocaleString('en-IN')}) | ${SITE_NAME}`;
+  }
+  return `Buy ${category} Plants Online | ${SITE_NAME}`;
+}
+
+function buildCategoryMetaDescription(category, categoryContent, categoryProducts, minPrice) {
+  if (minPrice !== null) {
+    const formattedMin = `₹${minPrice.toLocaleString('en-IN')}`;
+    if (categoryProducts.length >= 2) {
+      return `Shop ${categoryProducts.length} ${category} plant varieties online from ${formattedMin}. Grown at ${SITE_NAME} in Coonoor, The Nilgiris with care guides & safe India delivery.`;
+    }
+    return `Shop ${category} plants online from ${formattedMin}. Grown at ${SITE_NAME} in Coonoor, The Nilgiris with care guides, safe packing & pan-India delivery.`;
+  }
+  return categoryContent.metaDescription;
+}
+
 export function buildStaticCategoryHtml({
   indexHtml,
   category,
@@ -1267,13 +1551,14 @@ export function buildStaticCategoryHtml({
   const publicBase = baseUrl.replace(/\/$/, '');
   const categoryProducts = products
     .filter(productIsPublic)
-    .filter((product) => String(getProductPublicCategory(product)).toLowerCase() === String(category || '').toLowerCase());
+    .filter((product) => productMatchesCategory(product, category));
   const canonicalPath = `/category/${encodeURIComponent(category)}`;
   const canonicalUrl = `${publicBase}${canonicalPath}`;
   const image = getAbsoluteImageUrl(DEFAULT_SEO_IMAGE_PATH, publicBase);
-  const title = `Buy ${category} Plants Online | ${SITE_NAME}`;
+  const minPrice = getCategoryStartingPrice(categoryProducts);
+  const title = buildCategoryMetaTitle(category, minPrice);
   const categoryContent = getCategorySeoContent(category);
-  const description = categoryContent.metaDescription;
+  const description = buildCategoryMetaDescription(category, categoryContent, categoryProducts, minPrice);
   const itemList = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -1288,7 +1573,11 @@ export function buildStaticCategoryHtml({
   const breadcrumbSchema = buildCategoryBreadcrumbSchema(category, publicBase);
   const schemaItems = [itemList, faqSchema, breadcrumbSchema].filter(Boolean);
   const productLinks = categoryProducts
-    .map((product) => `<li><a href="${escapeHtml(getProductCanonicalUrl(product, publicBase).replace(publicBase, ''))}">${escapeHtml(getProductDisplayName(product))}</a></li>`)
+    .map((product) => {
+      const productPath = getProductCanonicalUrl(product, publicBase).replace(publicBase, '');
+      const priceSuffix = formatProductPriceSuffix(product);
+      return `<li><a href="${escapeHtml(productPath)}">${escapeHtml(getProductDisplayName(product))}</a>${escapeHtml(priceSuffix)}</li>`;
+    })
     .join('\n');
   const body = `<main class="seo-category-page">
   <nav aria-label="Breadcrumb">

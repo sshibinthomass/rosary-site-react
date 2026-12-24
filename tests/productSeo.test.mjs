@@ -306,11 +306,62 @@ test('product structured data includes merchant offer details and canonical URL'
   assert.equal(schema.offers.priceCurrency, 'INR');
   assert.equal(schema.offers.price, 69);
   assert.equal(schema.offers.availability, 'https://schema.org/InStock');
+  assert.equal(schema.offers.itemCondition, 'https://schema.org/NewCondition');
   assert.equal(schema.offers.seller['@id'], 'https://rosaryplanthouse.com/#organization');
+  assert.deepEqual(schema.offers.shippingDetails, {
+    '@type': 'OfferShippingDetails',
+    shippingDestination: {
+      '@type': 'DefinedRegion',
+      addressCountry: 'IN',
+    },
+    deliveryTime: {
+      '@type': 'ShippingDeliveryTime',
+      handlingTime: {
+        '@type': 'QuantitativeValue',
+        minValue: 1,
+        maxValue: 3,
+        unitCode: 'DAY',
+      },
+      transitTime: {
+        '@type': 'QuantitativeValue',
+        minValue: 1,
+        maxValue: 5,
+        unitCode: 'DAY',
+      },
+    },
+  });
+  assert.equal(schema.offers.hasMerchantReturnPolicy['@type'], 'MerchantReturnPolicy');
   assert.equal(schema.offers.hasMerchantReturnPolicy['@id'], 'https://rosaryplanthouse.com/policies#transit-damage-policy');
+  assert.equal(schema.offers.hasMerchantReturnPolicy.applicableCountry, 'IN');
+  assert.equal(
+    schema.offers.hasMerchantReturnPolicy.returnPolicyCategory,
+    'https://schema.org/MerchantReturnFiniteReturnWindow'
+  );
   assert.equal(schema.offers.hasMerchantReturnPolicy.merchantReturnDays, 2);
-  assert.equal('shippingDetails' in schema.offers, false);
+  assert.equal(schema.offers.hasMerchantReturnPolicy.returnMethod, 'https://schema.org/ReturnByMail');
   assert.equal(schema.brand.name, 'Rosary Plant House');
   assert.equal(schema.name, 'Red tip – Large Rosette');
   assert.equal(schema.size, 'Large Rosette');
+});
+
+test('product structured data omits offers when unpriced and fallback meta description includes buyer signals', () => {
+  const unpricedProduct = {
+    id: '9',
+    commonName: 'Echeveria Lola',
+    size: 'Medium Rosette',
+    available: true,
+  };
+  const unpricedSchema = buildProductStructuredData(unpricedProduct);
+  assert.equal('offers' in unpricedSchema, false);
+  assert.match(getProductMetaDescription(unpricedProduct), /Echeveria Lola – Medium Rosette/);
+  assert.match(getProductMetaDescription(unpricedProduct), /Coonoor nursery/i);
+  assert.match(getProductMetaDescription(unpricedProduct), /India/i);
+
+  const pricedFallbackDesc = getProductMetaDescription({
+    ...unpricedProduct,
+    salesPrice: 99,
+  });
+  assert.match(pricedFallbackDesc, /Rs\. 99/);
+  assert.match(pricedFallbackDesc, /Coonoor nursery/i);
+  assert.match(pricedFallbackDesc, /delivered across India/i);
 });

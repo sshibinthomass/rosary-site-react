@@ -20,9 +20,9 @@ export const GUIDE_IMAGE_ASSETS = Object.freeze({
 export const CONTENT_HUBS = Object.freeze([
   {
     slug: 'succulents-in-india',
-    title: 'Succulents in India: Care and Buying Guide',
+    title: 'Succulents in India: Complete Care, Soil & Buying Guide',
     h1: 'Succulents in India: care, buying and delivery guide',
-    metaDescription: 'Learn how to choose and care for succulents in India, with light, watering, soil, delivery and plant recommendations from Rosary Plant House.',
+    metaDescription: 'Grow healthy succulents in India with bright light, gritty soil, watering gaps, monsoon tips & safe Nilgiris nursery delivery from Rosary Plant House.',
     intro: 'Succulents can grow very well in Indian homes when the basics are right: bright light, fast drainage, careful watering and protection from long wet spells. Use this guide to choose beginner-friendly succulents, understand seasonal care, and find plants that suit balconies, windowsills and warm Indian weather.',
     answer: 'For most Indian homes, choose compact succulents such as Echeveria, Haworthia, Sedum, Crassula, Jade, Aloe and hardy mixed succulents. Keep them in bright filtered light, use a gritty soil mix, water only after the potting mix dries, and reduce watering during humid or rainy weather.',
     image: GUIDE_IMAGE_ASSETS.group,
@@ -74,7 +74,7 @@ export const CONTENT_HUBS = Object.freeze([
         answer: 'Water after the potting mix dries. In warm dry weather this may be weekly, while in monsoon or humid rooms it can be much less often.',
       },
     ],
-    relatedHubSlugs: ['low-water-balcony-plants', 'monsoon-succulent-care', 'indoor-succulent-care'],
+    relatedHubSlugs: ['low-water-balcony-plants', 'monsoon-succulent-care', 'lakshmi-kamal-care-india'],
   },
   {
     slug: 'low-water-balcony-plants',
@@ -243,9 +243,9 @@ export const CONTENT_HUBS = Object.freeze([
   },
   {
     slug: 'cactus-care-india',
-    title: 'Cactus Care in India for Beginners',
+    title: 'Cactus Care in India: Soil, Summer & Monsoon Guide',
     h1: 'Cactus care in India for beginners',
-    metaDescription: 'Cactus care in India explained with light, watering, soil, pot drainage, summer heat, monsoon protection and beginner-friendly cactus picks.',
+    metaDescription: 'Complete cactus care in India: gritty soil, sunlight, summer watering, monsoon rain protection & Nilgiris-grown beginner cactus picks shipped pan-India.',
     intro: 'Cactus plants are among the easiest choices for bright Indian balconies and sunny windows, but they still fail when kept wet or dark. The right cactus care routine is simple: strong light, gritty soil, drainage and patient watering.',
     answer: 'Give cactus plants bright light, a gritty cactus mix, a pot with drainage holes and deep but infrequent watering. Protect them from repeated monsoon rain and avoid keeping them in dark indoor corners.',
     image: GUIDE_IMAGE_ASSETS.flowering,
@@ -295,9 +295,9 @@ export const CONTENT_HUBS = Object.freeze([
   },
   {
     slug: 'root-rot-succulent-care',
-    title: 'Root Rot in Succulents: Signs and Recovery',
+    title: 'Succulent Root Rot Fix: Save Overwatered Plants in India',
     h1: 'Root rot in succulents: signs and recovery',
-    metaDescription: 'Root rot in succulents: spot early symptoms, stop overwatering, repot safely and prevent wet roots in Indian weather and balcony conditions.',
+    metaDescription: 'Spot succulent root rot early and save overwatered plants in India with step-by-step trimming, drying, gritty repotting & monsoon prevention tips.',
     intro: 'Root rot is one of the most common reasons succulents fail. It often starts quietly below the soil when the pot stays wet for too long. Early action can save many plants, especially if the stem is still firm and there are healthy roots or leaves left.',
     answer: 'To handle succulent root rot, stop watering, remove the plant from wet soil, cut away black or mushy roots, let healthy sections dry, and repot into a fresh gritty mix. Restart watering slowly after the plant stabilizes.',
     image: GUIDE_IMAGE_ASSETS.delivery,
@@ -758,7 +758,131 @@ export const CONTENT_HUBS = Object.freeze([
         answer: 'WhatsApp support is available every day from 9 AM to 9 PM at +91 79040 50237.',
       },
     ],
-    relatedHubSlugs: ['buy-succulents-online-india', 'plant-delivery-bangalore', 'plant-delivery-chennai'],
+    relatedHubSlugs: ['buy-succulents-online-india', 'plant-delivery-bangalore', 'plant-delivery-chennai', 'coonoor-ooty-plant-nursery'],
+  },
+  {
+    slug: 'lakshmi-kamal-care-india',
+    title: 'Lakshmi Kamal Plant Care in India: Sempervivum Guide',
+    h1: 'Lakshmi Kamal (Sempervivum) plant care and buying guide for India',
+    metaDescription: 'Learn Lakshmi Kamal (Sempervivum) care in India: real plant identification, bright light, watering, monsoon protection & online Nilgiris nursery tips.',
+    intro: 'Lakshmi Kamal is one of the most searched rosette succulents in India, valued both for its neat lotus-shaped leaves and its traditional gifting appeal. Because several lookalike succulents are sold under the same name, knowing how to identify true Sempervivum and match Indian light, soil and monsoon care helps keep your plant healthy year-round.',
+    answer: 'True Lakshmi Kamal is usually a hardy Sempervivum (houseleek) rosette that forms tight layered leaves and multiplies through offsets. Keep it in bright filtered light or gentle morning sun, plant it in fast-draining gritty soil with a drainage hole, water only after the mix dries fully, and shield it from repeated monsoon rain.',
+    image: GUIDE_IMAGE_ASSETS.group,
+    imageAlt: 'Lakshmi Kamal Sempervivum rosette succulents at Rosary Plant House Coonoor nursery',
+    productFilters: {
+      categories: ['Succulent', 'Echeveria', 'Crassula', 'Haworthia', 'Sedum'],
+      keywords: ['lakshmi kamal', 'lakshmi', 'dhan lakshmi', 'sempervivum', 'houseleek', 'rosette', 'crassula'],
+      watering: ['Low', 'Moderate/Medium', 'Moderate', 'Medium'],
+    },
+    sections: [
+      {
+        heading: 'Identifying real Lakshmi Kamal vs lookalikes',
+        body: [
+          'In Indian nurseries, Lakshmi Kamal typically refers to Sempervivum tectorum or closely related Sempervivum houseleek hybrids with compact, symmetrical rosettes and slightly pointed, sometimes maroon-tipped leaves. Some sellers also label Echeveria or Crassula varieties under similar prosperity names, so always verify the botanical identity on the product page.',
+          'Sempervivum forms tight clusters of offsets (chicks) around the mother rosette and feels slightly firmer and thinner-leaved than chunky Echeveria or Jade-type plants often marketed as Dhan Lakshmi.',
+        ],
+        bullets: [
+          'Check the scientific name (Sempervivum) alongside the common name.',
+          'Compare rosette leaf tips and offset clusters in real nursery photos.',
+          'Use separate care for chunky Jade or Crassula plants vs Sempervivum rosettes.',
+        ],
+      },
+      {
+        heading: 'Sunlight, placement and home gifting tips',
+        body: [
+          'Although Lakshmi Kamal is frequently gifted for auspicious occasions and home corners, it is not a dark-room plant. Place it on a bright balcony, sunny east-facing window or airy terrace corner where it receives several hours of bright light or gentle morning sun.',
+          'In hot Indian summers, filter harsh afternoon sun so the leaf tips do not scorch. In humid monsoon months, move the pot under bright cover with strong airflow so water never sits in the rosette.',
+        ],
+      },
+      {
+        heading: 'Watering, gritty soil and buying hills-grown plants',
+        body: [
+          'Use a loose, gritty succulent potting mix with coarse sand, perlite or pumice and a pot with a clear drainage hole. Soak the soil thoroughly, wait until it dries completely, and avoid overhead watering into the crown of the rosette.',
+          'Hill-grown Sempervivum from Coonoor in The Nilgiris arrives acclimatized to bright airy conditions. Unpack gently, rest the plant in bright shade for a few days after delivery, and water only once the roots settle into your mix.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can Lakshmi Kamal grow indoors in India?',
+        answer: 'Lakshmi Kamal grows best on a bright balcony or directly beside a sunny window. Keeping it on a dark shelf or closed indoor altar causes stretching, faded colour and root rot.',
+      },
+      {
+        question: 'What is the difference between Lakshmi Kamal and Dhan Lakshmi?',
+        answer: 'Lakshmi Kamal usually refers to a Sempervivum rosette succulent, whereas Dhan Lakshmi or Kuberakshi is commonly used in India for Crassula ovata (Jade plant) or thick-leaved succulents. Always check the botanical name before ordering.',
+      },
+      {
+        question: 'How often should I water Lakshmi Kamal in Indian weather?',
+        answer: 'Water deeply only after the gritty potting mix dries completely. In warm dry weather that may be every 7 to 10 days; during monsoon or humid conditions, stretch the gap much longer and keep the pot sheltered from rain.',
+      },
+      {
+        question: 'Why are the lower leaves of my Lakshmi Kamal turning soft or yellow?',
+        answer: 'Translucent, yellow or mushy lower leaves usually signal overwatering, poor drainage or water trapped inside the rosette. Stop watering, improve airflow and check the roots for rot.',
+      },
+    ],
+    relatedHubSlugs: ['succulents-in-india', 'root-rot-succulent-care', 'monsoon-succulent-care', 'buy-succulents-online-india'],
+  },
+  {
+    slug: 'coonoor-ooty-plant-nursery',
+    title: 'Ooty & Coonoor Plant Nursery: Nilgiris Succulents Guide',
+    h1: 'Plant nursery in Coonoor & Ooty (The Nilgiris): succulents, cacti & online orders',
+    metaDescription: 'Looking for a plant nursery in Ooty or Coonoor? Explore Nilgiris-grown succulents, cacti & indoor plants from Rosary Plant House with India delivery.',
+    intro: 'Visitors exploring a plant nursery in Ooty or Coonoor often look for healthy, hills-grown succulents, flowering cacti and compact indoor plants that thrive well beyond the Nilgiris. Rosary Plant House in Samayapuram, Alwarpet, Coonoor grows and ships mountain-acclimated plants for local buyers and pan-India plant lovers.',
+    answer: 'Rosary Plant House is a Nilgiris plant nursery in Coonoor (near Ooty), Tamil Nadu specialising in succulents, cacti, indoor plants and hanging balcony varieties. Shop online with Monday and Wednesday dispatch across South India and major North Indian cities, backed by daily WhatsApp support.',
+    image: GUIDE_IMAGE_ASSETS.ceramic,
+    imageAlt: 'Nilgiris succulents and cacti grown at Rosary Plant House near Ooty and Coonoor',
+    productFilters: {
+      categories: ['Succulent', 'Cactus', 'Echeveria', 'Jade', 'Haworthia', 'Aloe', 'Indoor', 'Hanging'],
+      keywords: ['ooty', 'coonoor', 'nilgiri', 'nursery', 'succulent', 'cactus', 'echeveria', 'jade', 'haworthia'],
+      watering: ['Low', 'Moderate/Medium', 'Moderate', 'Medium'],
+    },
+    sections: [
+      {
+        heading: 'Why Nilgiris-grown succulents and cacti stand out',
+        body: [
+          'Cooler nights, crisp mountain air and bright elevation light in Coonoor and Ooty help succulents and cacti build compact rosettes, stronger stems and vibrant natural colour compared with stretched, over-shaded stock.',
+          'Before ordering to warmer plains such as Bangalore, Chennai, Hyderabad or Mumbai, follow a short bright-shade recovery period after unboxing so mountain-grown plants adjust comfortably to your local sun and humidity.',
+        ],
+        bullets: [
+          'Compact rosette succulents: Echeveria, Sempervivum (Lakshmi Kamal), Haworthia and Sedum.',
+          'Hardy balcony favourites: Jade, Crassula, Aloe, flowering cacti and trailing hanging plants.',
+          'Botanical clarity: every public product page lists plant identity, pricing and care tips.',
+        ],
+      },
+      {
+        heading: 'Visiting Coonoor & ordering from Ooty or across India',
+        body: [
+          'Rosary Plant House is located at Samayapuram, Alwarpet, Coonoor, The Nilgiris, Tamil Nadu 643102 — convenient for anyone comparing plant nurseries around Coonoor and Ooty.',
+          'If you cannot carry plants home during your Nilgiris trip, order directly online. Paid orders are packed safely for live transit and dispatched on Monday and Wednesday (when payment is completed by the previous day), reaching Tamil Nadu and Bangalore in roughly 1–2 days from dispatch, South India in 2–3 days and major North Indian cities in 4–5 days.',
+        ],
+      },
+      {
+        heading: 'Safe packing, payment and daily nursery support',
+        body: [
+          'Plants are carefully cushioned and prepared to minimise transit moisture and rot risk. Cash on delivery is not available; payments are accepted via GPay, PayTM, PhonePe and net banking.',
+          'For plant recommendations, Ooty or Coonoor nursery directions, or post-delivery care questions, reach WhatsApp support every day from 9 AM to 9 PM at +91 79040 50237.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is Rosary Plant House near Ooty?',
+        answer: 'Yes. Rosary Plant House is located in Samayapuram, Alwarpet, Coonoor, The Nilgiris, Tamil Nadu 643102 — a short drive from Ooty in the Nilgiri hills.',
+      },
+      {
+        question: 'Can I order Nilgiris nursery plants online instead of carrying them from Ooty?',
+        answer: 'Yes. You can browse verified plant pages online, pay via UPI or net banking, and have your succulents, cacti and indoor plants dispatched safely on Monday or Wednesday.',
+      },
+      {
+        question: 'Which cities can Rosary Plant House deliver to from Coonoor?',
+        answer: 'Rosary Plant House ships all over South India and to major serviceable cities in North India, with typical delivery times of 1–2 days for Tamil Nadu and Bangalore, 2–3 days for South India and 4–5 days for other major cities from dispatch.',
+      },
+      {
+        question: 'How do I care for Ooty or Coonoor succulents in warmer cities?',
+        answer: 'Keep newly delivered plants in bright shade for a few days, pot them in fast-draining gritty soil, introduce morning sun gradually, and water only after the potting mix dries fully.',
+      },
+    ],
+    relatedHubSlugs: ['coonoor-plant-nursery', 'buy-succulents-online-india', 'plant-delivery-bangalore', 'plant-delivery-chennai'],
   },
 ]);
 

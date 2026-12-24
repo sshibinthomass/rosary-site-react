@@ -5,6 +5,7 @@ import { mergeEnrichmentRows } from '../scripts/seo/enrichment.mjs';
 import {
   buildMerchantFeedTsv,
   buildLlmsTxt,
+  buildRobotsTxt,
   buildStaticContentHubHtml,
   buildStaticCategoryHtml,
   buildStaticGuidesIndexHtml,
@@ -20,7 +21,7 @@ import {
   parseMerchantFeedTsv,
   stripFirebaseOwnedFieldsForSeoIndex,
 } from '../scripts/seo/artifacts.mjs';
-import { getContentHubBySlug } from '../src/utils/contentHubs.js';
+import { CONTENT_HUBS, getContentHubBySlug } from '../src/utils/contentHubs.js';
 
 const storefrontProduct = {
   id: '1',
@@ -272,7 +273,7 @@ test('SEO artifacts use canonical plant URLs and omit private app pages from sit
   assert.match(html, /"size":"\(1\.5\\"-2\\"\)"/);
   assert.match(html, /"seller":\{"@id":"https:\/\/rosaryplanthouse\.com\/#organization"/);
   assert.match(html, /"hasMerchantReturnPolicy":\{"@type":"MerchantReturnPolicy"/);
-  assert.doesNotMatch(html, /"shippingDetails":\{"@type":"OfferShippingDetails"/);
+  assert.match(html, /"shippingDetails":\{"@type":"OfferShippingDetails"/);
   assert.match(html, /<main class="seo-product-page"/);
   assert.match(html, /<h2>Placement and light<\/h2>/);
   assert.match(html, /<dt>Best placement<\/dt>\s*<dd>Covered balcony\.<\/dd>/);
@@ -286,8 +287,8 @@ test('SEO artifacts use canonical plant URLs and omit private app pages from sit
   assert.match(html, /<h3>Related care guides<\/h3>/);
   assert.match(html, /<h3>Related problem guides<\/h3>/);
   assert.match(html, /<a href="\/category\/Echeveria">Echeveria plants<\/a>/);
-  assert.match(html, /<a href="\/guides\/succulents-in-india">Succulents in India: Care and Buying Guide<\/a>/);
-  assert.match(html, /<a href="\/guides\/root-rot-succulent-care">Root Rot in Succulents: Signs and Recovery<\/a>/);
+  assert.match(html, /<a href="\/guides\/succulents-in-india">Succulents in India: Complete Care, Soil &amp; Buying Guide<\/a>/);
+  assert.match(html, /<a href="\/guides\/root-rot-succulent-care">Succulent Root Rot Fix: Save Overwatered Plants in India<\/a>/);
 });
 
 test('SEO artifacts omit unverified products from sitemap and merchant feed', () => {
@@ -435,7 +436,7 @@ test('static policies page includes crawlable policy content and merchant schema
 
 test('static public pages replace the SPA shell with route-specific crawlable HTML', () => {
   const pages = [
-    ['home', /<title>Buy Succulents, Cacti and Indoor Plants Online \| Rosary Plant House<\/title>/, /<img src="\/home\/hero-natural-nursery-1200\.webp" alt="Rosary Plant House natural nursery collection" width="1200" height="600" \/>[\s\S]*<a href="\/shop"><img src="\/home\/browse-every-plant-natural-900\.webp" alt="Browse all plants at Rosary Plant House" width="900" height="507" \/>Shop all plants<\/a>/],
+    ['home', /<title>Buy Succulents, Cacti &amp; Indoor Plants Online India \| Coonoor Nursery \| Rosary Plant House<\/title>/, /<img src="\/home\/hero-natural-nursery-1200\.webp" alt="Rosary Plant House natural nursery collection" width="1200" height="600" \/>[\s\S]*<a href="\/shop"><img src="\/home\/browse-every-plant-natural-900\.webp" alt="Browse all plants at Rosary Plant House" width="900" height="507" \/>Shop all plants<\/a>/],
     ['shop', /<title>Shop Succulents, Cacti and Indoor Plants \| Rosary Plant House<\/title>/, /<main class="seo-shop-page"/],
     ['faq', /<title>Help &amp; FAQ \| Rosary Plant House<\/title>/, /All over South India and major cities in North India/],
     ['contact', /<title>Contact Rosary Plant House \| Rosary Plant House<\/title>/, /WhatsApp support: Every day, 9 AM to 9 PM/],
@@ -459,6 +460,86 @@ test('static public pages replace the SPA shell with route-specific crawlable HT
   }
 });
 
+test('static shop page links all public indexable products beyond 30 with visible INR prices', () => {
+  const products = Array.from({ length: 65 }, (_, index) => ({
+    id: String(index + 1),
+    title: `Catalogue Plant ${index + 1}`,
+    category: 'Succulent',
+    salesPrice: 49 + index,
+    available: true,
+    seoStatus: 'published',
+    identityVerified: true,
+    seo: { slug: `catalogue-plant-${index + 1}` },
+  }));
+  const unverifiedProduct = {
+    id: '999',
+    title: 'Draft Plant',
+    category: 'Succulent',
+    salesPrice: 99,
+    available: true,
+    seoStatus: 'needs_review',
+    identityVerified: false,
+    seo: { slug: 'draft-plant' },
+  };
+
+  const html = buildStaticPublicPageHtml({
+    indexHtml: appShellHtml,
+    page: 'shop',
+    products: [...products, unverifiedProduct],
+    baseUrl: 'https://rosaryplanthouse.com',
+  });
+
+  assert.match(html, /<li><a href="\/plant\/1-catalogue-plant\/">Catalogue Plant 1<\/a> — ₹49<\/li>/);
+  assert.match(html, /<li><a href="\/plant\/65-catalogue-plant\/">Catalogue Plant 65<\/a> — ₹113<\/li>/);
+  assert.match(html, /"position":65,"name":"Catalogue Plant 65","url":"https:\/\/rosaryplanthouse\.com\/plant\/65-catalogue-plant\/"/);
+  assert.doesNotMatch(html, /\/plant\/999-draft-plant\//);
+});
+
+test('static reviews page emits valid OnlineStore review schema instead of offer-less Product schema', () => {
+  const html = buildStaticPublicPageHtml({
+    indexHtml: appShellHtml,
+    page: 'reviews',
+    baseUrl: 'https://rosaryplanthouse.com',
+    reviews: [
+      { author: 'Aindrila', rating: 5, text: 'Healthy plants and careful packing.' },
+      { author: 'Karthik', rating: 4, text: 'Reached Bangalore safely.' },
+    ],
+  });
+
+  const schemaMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(schemaMatch, 'reviews page should include JSON-LD schema');
+  const [reviewSchema] = JSON.parse(schemaMatch[1]);
+
+  assert.equal(reviewSchema['@type'], 'OnlineStore');
+  assert.equal(reviewSchema['@id'], 'https://rosaryplanthouse.com/#organization');
+  assert.equal(reviewSchema.url, 'https://rosaryplanthouse.com');
+  assert.equal(reviewSchema.telephone, '+91 7904050237');
+  assert.equal(reviewSchema.address.addressLocality, 'Coonoor');
+  assert.equal(reviewSchema.address.addressRegion, 'Tamil Nadu');
+  assert.equal(reviewSchema.aggregateRating.ratingValue, '4.5');
+  assert.equal(reviewSchema.aggregateRating.reviewCount, 2);
+  assert.equal(reviewSchema.review.length, 2);
+  assert.doesNotMatch(schemaMatch[1], /"@type":"Product"/);
+});
+
+test('robots.txt allows major search and AI answer crawlers', () => {
+  const robotsTxt = buildRobotsTxt({ baseUrl: 'https://rosaryplanthouse.com' });
+
+  for (const agent of [
+    '*',
+    'OAI-SearchBot',
+    'GPTBot',
+    'ChatGPT-User',
+    'Google-Extended',
+    'PerplexityBot',
+    'ClaudeBot',
+  ]) {
+    const escapedAgent = agent.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(robotsTxt, new RegExp(`User-agent: ${escapedAgent}\\r?\\nAllow: /`));
+  }
+  assert.match(robotsTxt, /Sitemap: https:\/\/rosaryplanthouse\.com\/sitemap\.xml/);
+});
+
 test('static FAQ content reuses the verified policy facts', () => {
   const html = buildStaticPublicPageHtml({
     indexHtml: appShellHtml,
@@ -473,25 +554,34 @@ test('static FAQ content reuses the verified policy facts', () => {
   assert.doesNotMatch(html, /COD yet|all major part of the Country|customer's next order/);
 });
 
-test('static category pages expose category-specific titles, links, and ItemList schema', () => {
+test('static category pages expose category-specific titles, CTR price hooks, links, and ItemList schema', () => {
   const product = {
     ...storefrontProduct,
     seo: { slug: 'sempervivum-tectorum-1', metaTitle: 'Sempervivum tectorum Care Guide' },
     schema: { name: 'Sempervivum tectorum', description: 'Generated schema description.' },
     merchant: { title: 'Sempervivum tectorum Plant', description: 'Generated merchant description.' },
   };
+  const secondProduct = {
+    ...storefrontProduct,
+    id: '2',
+    commonName: 'Compact Rosette',
+    salesPrice: 49,
+    seo: { slug: 'compact-rosette' },
+  };
 
   const html = buildStaticCategoryHtml({
     indexHtml: appShellHtml,
     category: 'Succulent',
-    products: [product],
+    products: [product, secondProduct],
     baseUrl: 'https://rosaryplanthouse.com',
   });
 
-  assert.match(html, /<title>Buy Succulent Plants Online \| Rosary Plant House<\/title>/);
+  assert.match(html, /<title>Buy Succulent Plants Online \(From ₹49\) \| Rosary Plant House<\/title>/);
+  assert.match(html, /<meta name="description" content="Shop 2 Succulent plant varieties online from ₹49\. Grown at Rosary Plant House in Coonoor, The Nilgiris with care guides &amp; safe India delivery\." \/>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/rosaryplanthouse\.com\/category\/Succulent" \/>/);
   assert.match(html, /<h1>Buy Succulent plants online<\/h1>/);
   assert.match(html, /https:\/\/rosaryplanthouse\.com\/plant\/1-sempervivum-tectorum\//);
+  assert.match(html, /<li><a href="\/plant\/2-compact-rosette\/">Compact Rosette – \(1\.5&quot;-2&quot;\)<\/a> — ₹49<\/li>/);
   assert.match(html, /"@type":"ItemList"/);
 });
 
@@ -538,7 +628,8 @@ test('static product pages expose direct related product links', () => {
   assert.match(html, /<a href="\/plant\/2-second-rosette\/">Second Rosette<\/a>/);
 });
 
-test('top static category pages include crawlable guidance, FAQs, guide links, and product links', () => {
+test('top static category pages include crawlable guidance, FAQs, valid guide links, and product links', () => {
+  const validGuidePaths = new Set(['/guides', ...CONTENT_HUBS.map((hub) => `/guides/${hub.slug}`)]);
   const cases = [
     {
       category: 'Succulent',
@@ -563,6 +654,42 @@ test('top static category pages include crawlable guidance, FAQs, guide links, a
       expectedCopy: /bright filtered light/,
       expectedCare: /avoid harsh afternoon sun/,
       expectedGuide: /\/guides\/indoor-succulent-care/,
+    },
+    {
+      category: 'Jade',
+      expectedCopy: /Crassula ovata/,
+      expectedCare: /dries completely/,
+      expectedGuide: /\/guides\/low-water-balcony-plants/,
+    },
+    {
+      category: 'Indoor',
+      expectedCopy: /apartment windowsills/,
+      expectedCare: /natural window light/,
+      expectedGuide: /\/guides\/indoor-succulent-care/,
+    },
+    {
+      category: 'Hanging',
+      expectedCopy: /Hanging and trailing plants/,
+      expectedCare: /lightweight draining pots/,
+      expectedGuide: /\/guides\/hanging-plants-balcony/,
+    },
+    {
+      category: 'Aloe',
+      expectedCopy: /Ornamental Aloe plants/,
+      expectedCare: /center of the rosette/,
+      expectedGuide: /\/guides\/low-water-balcony-plants/,
+    },
+    {
+      category: 'Crassula',
+      expectedCopy: /Crassula succulents/,
+      expectedCare: /mineral-rich gritty succulent mix/,
+      expectedGuide: /\/guides\/succulents-in-india/,
+    },
+    {
+      category: 'Sedum',
+      expectedCopy: /Sedum succulents/,
+      expectedCare: /bright balcony light/,
+      expectedGuide: /\/guides\/hanging-plants-balcony/,
     },
   ];
 
@@ -594,7 +721,36 @@ test('top static category pages include crawlable guidance, FAQs, guide links, a
     assert.match(html, new RegExp(`/plant/1-${category.toLowerCase()}-test-plant/`));
     assert.match(html, /"@type":"FAQPage"/);
     assert.match(html, /"@type":"BreadcrumbList"/);
+
+    const guideHrefs = [...html.matchAll(/<section class="seo-category-guides">[\s\S]*?<\/section>/g)]
+      .flatMap((section) => [...section[0].matchAll(/href="([^"]+)"/g)].map((match) => match[1]));
+    assert.ok(guideHrefs.length >= 2, `${category} should expose guide links`);
+    for (const href of guideHrefs) {
+      assert.ok(validGuidePaths.has(href), `${category} links to unknown guide path ${href}`);
+    }
   }
+});
+
+test('static boolean-flag category pages link products tagged indoor or hanging even when primary category differs', () => {
+  const hangingSucculent = {
+    ...storefrontProduct,
+    id: '42',
+    commonName: 'String of Pearls',
+    category: 'Succulent',
+    hanging: true,
+    salesPrice: 89,
+    seo: { slug: 'string-of-pearls' },
+  };
+
+  const html = buildStaticCategoryHtml({
+    indexHtml: appShellHtml,
+    category: 'Hanging',
+    products: [hangingSucculent],
+    baseUrl: 'https://rosaryplanthouse.com',
+  });
+
+  assert.match(html, /<li><a href="\/plant\/42-string-of-pearls\/">String of Pearls – \(1\.5&quot;-2&quot;\)<\/a> — ₹89<\/li>/);
+  assert.match(html, /"url":"https:\/\/rosaryplanthouse\.com\/plant\/42-string-of-pearls\/"/);
 });
 
 test('static category pages use SEO care category when storefront category is generic', () => {
@@ -638,7 +794,7 @@ test('static content hub pages expose article answers, FAQs, product links, and 
     baseUrl: 'https://rosaryplanthouse.com',
   });
 
-  assert.match(html, /<title>Succulents in India: Care and Buying Guide \| Rosary Plant House<\/title>/);
+  assert.match(html, /<title>Succulents in India: Complete Care, Soil &amp; Buying Guide \| Rosary Plant House<\/title>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/rosaryplanthouse\.com\/guides\/succulents-in-india" \/>/);
   assert.match(html, /<main class="seo-content-hub-page"/);
   assert.match(html, /Succulents in India/);

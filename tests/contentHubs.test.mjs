@@ -20,7 +20,7 @@ const rootDir = path.resolve('.');
 test('content hubs cover priority SEO and AI-answer themes', () => {
   const slugs = CONTENT_HUBS.map((hub) => hub.slug);
 
-  assert.ok(CONTENT_HUBS.length >= 14, 'high-intent static content hubs should exist');
+  assert.ok(CONTENT_HUBS.length >= 16, 'high-intent static content hubs should exist');
   assert.equal(new Set(slugs).size, slugs.length, 'content hub slugs should be unique');
   assert.ok(slugs.includes('succulents-in-india'));
   assert.ok(slugs.includes('low-water-balcony-plants'));
@@ -33,6 +33,8 @@ test('content hubs cover priority SEO and AI-answer themes', () => {
   assert.ok(slugs.includes('ceramic-pot-succulents'));
   assert.ok(slugs.includes('hanging-plants-balcony'));
   assert.ok(slugs.includes('coonoor-plant-nursery'));
+  assert.ok(slugs.includes('lakshmi-kamal-care-india'));
+  assert.ok(slugs.includes('coonoor-ooty-plant-nursery'));
 });
 
 test('each content hub has crawlable answer sections, FAQs, and canonical path data', () => {
@@ -116,11 +118,11 @@ test('product related SEO links resolve known plant categories, care guides, and
     { label: 'Jade plants', path: '/category/Jade' },
   ]);
   assert.deepEqual(links.careGuides, [
-    { label: 'Succulents in India: Care and Buying Guide', path: '/guides/succulents-in-india' },
+    { label: 'Succulents in India: Complete Care, Soil & Buying Guide', path: '/guides/succulents-in-india' },
     { label: 'Monsoon Succulent Care in India', path: '/guides/monsoon-succulent-care' },
   ]);
   assert.deepEqual(links.problemGuides, [
-    { label: 'Root Rot in Succulents: Signs and Recovery', path: '/guides/root-rot-succulent-care' },
+    { label: 'Succulent Root Rot Fix: Save Overwatered Plants in India', path: '/guides/root-rot-succulent-care' },
     { label: 'Indoor Succulent Care for Indian Apartments', path: '/guides/indoor-succulent-care' },
   ]);
   assert.deepEqual(links.products, [
@@ -188,4 +190,37 @@ test('related product links prefer matching subcategories and exclude non-public
     { label: 'Matching Variety', path: '/plant/3-matching-variety/' },
     { label: 'Category Fallback', path: '/plant/4-category-fallback/' },
   ]);
+});
+
+test('all relatedHubSlugs resolve to valid content hubs and Lakshmi Kamal hub ranks Sempervivum first', () => {
+  const validSlugs = new Set(CONTENT_HUBS.map((hub) => hub.slug));
+  for (const hub of CONTENT_HUBS) {
+    for (const relatedSlug of hub.relatedHubSlugs || []) {
+      assert.ok(validSlugs.has(relatedSlug), `${hub.slug} references missing related hub ${relatedSlug}`);
+    }
+  }
+
+  const lakshmiHub = getContentHubBySlug('lakshmi-kamal-care-india');
+  const matches = getContentHubProducts(lakshmiHub, [
+    {
+      id: '20',
+      title: 'Generic Jade',
+      category: 'Jade',
+      watering: 'Low',
+      available: true,
+      seoStatus: 'published',
+      identityVerified: true,
+    },
+    {
+      id: '6',
+      title: 'Lakshmi Kamal Sempervivum',
+      category: 'Succulent',
+      watering: 'Low',
+      available: true,
+      seoStatus: 'published',
+      identityVerified: true,
+    },
+  ]);
+
+  assert.equal(matches[0].id, '6');
 });

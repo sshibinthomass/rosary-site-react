@@ -29,10 +29,33 @@ test('organization schema includes merchant shipping and return policy details',
 
   assert.equal(schema['@context'], 'https://schema.org');
   assert.equal(schema['@type'], 'OnlineStore');
+  assert.equal(schema.additionalType, 'https://schema.org/GardenStore');
   assert.equal(schema['@id'], 'https://rosaryplanthouse.com/#organization');
   assert.equal(schema.name, 'Rosary Plant House');
+  assert.match(schema.description, /Coonoor/i);
+  assert.match(schema.description, /Ooty/i);
+  assert.match(schema.description, /Nilgiris/i);
+  assert.match(schema.description, /succulents, cacti, and indoor plants/i);
+  assert.match(schema.description, /India/i);
   assert.equal(schema.url, 'https://rosaryplanthouse.com');
   assert.equal(schema.telephone, '+91 7904050237');
+  assert.deepEqual(schema.address, {
+    '@type': 'PostalAddress',
+    streetAddress: 'Samayapuram, Alwarpet',
+    addressLocality: 'Coonoor',
+    addressRegion: 'Tamil Nadu',
+    postalCode: '643102',
+    addressCountry: 'IN',
+  });
+  assert.deepEqual(schema.geo, {
+    '@type': 'GeoCoordinates',
+    latitude: 11.353,
+    longitude: 76.7959,
+  });
+  assert.deepEqual(schema.areaServed, [
+    { '@type': 'Country', name: 'India' },
+    { '@type': 'AdministrativeArea', name: 'The Nilgiris, Tamil Nadu' },
+  ]);
   assert.equal(schema.hasShippingService['@type'], 'ShippingService');
   assert.equal(schema.hasShippingService['@id'], 'https://rosaryplanthouse.com/policies#standard-shipping');
   assert.match(schema.hasShippingService.description, /Monday and Wednesday/);

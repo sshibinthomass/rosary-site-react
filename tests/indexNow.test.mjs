@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import {
+  assertValidIndexNowKey,
   buildIndexNowPayload,
   extractSitemapUrls,
   submitIndexNow,
@@ -113,6 +114,43 @@ test('submitIndexNow dryRun performs zero network requests and live mode POSTs J
         'https://rosaryplanthouse.com/shop',
       ],
     });
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('IndexNow key validation rejects malformed keys before file write or HTTP call', async () => {
+  const invalidKeys = ['../evil', 'short', 'has space key', 'bad/key', 'bad.key', 'a'.repeat(129)];
+
+  for (const key of invalidKeys) {
+    assert.throws(() => assertValidIndexNowKey(key), /Invalid INDEXNOW_KEY/);
+    assert.throws(
+      () => buildIndexNowPayload({ host: 'rosaryplanthouse.com', key, urlList: ['https://rosaryplanthouse.com/'] }),
+      /Invalid INDEXNOW_KEY/
+    );
+  }
+
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'rph-indexnow-invalid-'));
+  const sitemapPath = path.join(tmpDir, 'sitemap.xml');
+  await fs.writeFile(sitemapPath, '<urlset><url><loc>https://rosaryplanthouse.com/</loc></url></urlset>', 'utf8');
+
+  try {
+    let called = 0;
+    await assert.rejects(
+      submitIndexNow({
+        sitemapPath,
+        key: '../evil',
+        host: 'rosaryplanthouse.com',
+        baseUrl: 'https://rosaryplanthouse.com',
+        dryRun: false,
+        fetchImpl: async () => {
+          called += 1;
+          return { ok: true, status: 200, text: async () => '' };
+        },
+      }),
+      /Invalid INDEXNOW_KEY/
+    );
+    assert.equal(called, 0);
   } finally {
     await fs.rm(tmpDir, { recursive: true, force: true });
   }

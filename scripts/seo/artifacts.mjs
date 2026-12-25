@@ -420,11 +420,11 @@ function sanitizeMerchantFeedDescription(description = '') {
   return String(description || '')
     .replace(/\bPlant\s+Plant\b/gi, 'Plant')
     .replace(
-      /\bis a decorative potted\s+((?:foliage|container)\s+plant|cactus|succulent)(?=\s+suited\b)/gi,
+      /\bis a (?:decorative )?potted\s+((?:foliage|container)\s+plant|cactus|succulent)(?=\s+suited\b)/gi,
       'is a nursery-grown live $1 from Coonoor (The Nilgiris), packed bare-root for safe delivery across India,'
     )
     .replace(
-      /\bis a decorative potted\s+((?:foliage|container)\s+plant|cactus|succulent)\b/gi,
+      /\bis a (?:decorative )?potted\s+((?:foliage|container)\s+plant|cactus|succulent)\b/gi,
       'is a nursery-grown live $1 from Coonoor (The Nilgiris), packed bare-root for safe delivery across India'
     )
     .replace(/\bis a decorative potted\b/gi, 'is a nursery-grown live');

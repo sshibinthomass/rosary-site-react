@@ -6,6 +6,15 @@ import * as dotenv from 'dotenv';
 const DEFAULT_HOST = 'rosaryplanthouse.com';
 const DEFAULT_BASE_URL = `https://${DEFAULT_HOST}`;
 const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
+const INDEXNOW_KEY_PATTERN = /^[a-zA-Z0-9-]{8,128}$/;
+
+export function assertValidIndexNowKey(key) {
+  const normalized = String(key ?? '');
+  if (!INDEXNOW_KEY_PATTERN.test(normalized)) {
+    throw new Error('Invalid INDEXNOW_KEY: must be 8-128 characters containing only letters, digits, and hyphens.');
+  }
+  return normalized;
+}
 
 function unescapeXml(value) {
   return String(value ?? '')
@@ -37,10 +46,11 @@ export function buildIndexNowPayload({
   keyLocation,
   urlList = [],
 }) {
+  const validKey = assertValidIndexNowKey(key);
   return {
     host,
-    key,
-    keyLocation: keyLocation || `https://${host}/${key}.txt`,
+    key: validKey,
+    keyLocation: keyLocation || `https://${host}/${validKey}.txt`,
     urlList,
   };
 }
@@ -119,8 +129,9 @@ async function main() {
     if (!key) {
       throw new Error('INDEXNOW_KEY is required for --write-key.');
     }
-    const keyFilePath = path.join(rootDir, 'public', `${key}.txt`);
-    await fs.writeFile(keyFilePath, key, 'utf8');
+    const validKey = assertValidIndexNowKey(key);
+    const keyFilePath = path.join(rootDir, 'public', `${validKey}.txt`);
+    await fs.writeFile(keyFilePath, validKey, 'utf8');
     console.log(`Wrote IndexNow key verification file: ${path.relative(rootDir, keyFilePath)}`);
     if (!dryRun && !args.includes('--submit')) {
       return;

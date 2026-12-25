@@ -457,4 +457,11 @@ test('pan-India metro delivery hubs and auspicious/gifting buying hubs include t
 
   const tamilNaduText = flattenHubCopy(getContentHubBySlug('online-plant-store-tamil-nadu'));
   assert.doesNotMatch(tamilNaduText, /overnight/i);
+
+  assert.equal(
+    getContentHubTopicLabel(getContentHubBySlug('vishnu-kamal-kuberakshi-succulents-india')),
+    'Buying',
+  );
+  const returnGiftsAnswer = getContentHubBySlug('succulent-return-gifts-india').answer;
+  assert.match(returnGiftsAnswer, /10–21 days ahead/);
 });

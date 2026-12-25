@@ -998,6 +998,23 @@ test('buildMerchantFeedTsv includes google_product_category, round-trips parseMe
   assert.equal(parsed.imageUrl, product.imageUrl);
   assert.equal(parsed.schema.sku, 'RPH-8-JADE');
   assert.equal(parsed.merchant.title, 'Jade Plant');
+
+  const cactusProduct = {
+    ...storefrontProduct,
+    id: '21',
+    commonName: 'Bunny Ear Cactus',
+    size: '',
+    salesPrice: 79,
+    available: true,
+    seo: { slug: 'bunny-ear-cactus' },
+    merchant: {
+      title: 'Bunny Ear Cactus',
+      description: 'Bunny Ear Cactus is a potted cactus suited to bright, sharply drained growing conditions.',
+    },
+  };
+  const cactusFeed = buildMerchantFeedTsv([cactusProduct], { baseUrl: 'https://rosaryplanthouse.com' });
+  assert.doesNotMatch(cactusFeed, /is a potted /i);
+  assert.match(cactusFeed, /is a nursery-grown live cactus from Coonoor \(The Nilgiris\), packed bare-root for safe delivery across India, suited to bright, sharply drained growing conditions\./);
 });
 
 test('static not-found artifact is noindex for invalid product and route fallbacks', () => {

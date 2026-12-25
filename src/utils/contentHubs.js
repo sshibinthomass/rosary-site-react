@@ -1554,6 +1554,7 @@ export const CONTENT_HUBS = Object.freeze([
   },
   {
     slug: 'vishnu-kamal-kuberakshi-succulents-india',
+    topic: 'buying',
     title: 'Lakshmi Kamal vs Vishnu Kamal vs Kuberakshi: ID & Care Guide',
     h1: 'Lakshmi Kamal vs Vishnu Kamal vs Kuberakshi (Dhan Lakshmi): botanical ID & honest light guide',
     metaDescription: 'Compare Lakshmi Kamal, Vishnu Kamal & Kuberakshi (Dhan Lakshmi) succulents in India: botanical ID, rosette vs Jade care, and honest bright-light guide.',
@@ -1630,7 +1631,7 @@ export const CONTENT_HUBS = Object.freeze([
     h1: 'Live succulent return gifts in India: wedding Thamboolam, Gruhapravesham & corporate bulk gifting guide',
     metaDescription: 'Order live succulent wedding Thamboolam, Gruhapravesham & corporate return gifts across Bengaluru, Chennai, Kochi, Coimbatore, Hyderabad & Indian metros.',
     intro: 'Live succulents have replaced plastic keepsakes and sugary favour boxes at South Indian weddings (Thamboolam), housewarmings (Gruhapravesham), baby showers, and corporate events across Bengaluru, Chennai, Kochi, Coimbatore, Hyderabad, Mumbai, Pune, and Delhi NCR. Ordering farm-direct bare-root plants from Coonoor starting from ₹49 lets hosts pair hardy, fresh Nilgiris plants with locally sourced ceramic or terracotta cups without paying ₹250+ per piece to city gift resellers.',
-    answer: 'Plan bare-root succulent return gifts with Rosary Plant House at least 1–2 dispatch cycles ahead via WhatsApp (+91 79040 50237). Plants ship bare-rooted (no pot unless explicitly stated) every Monday and Wednesday via DTDC: 1–2 days to Bengaluru, Coimbatore, and Tamil Nadu, 2–3 days to Kochi, Kerala, Karnataka, and Hyderabad, and 4–5 days to major metros.',
+    answer: 'Plan bare-root succulent return gifts with Rosary Plant House 10–21 days ahead (at least 1–2 dispatch cycles before your potting buffer), depending on city transit ETA, via WhatsApp (+91 79040 50237). Plants ship bare-rooted (no pot unless explicitly stated) every Monday and Wednesday via DTDC: 1–2 days to Bengaluru, Coimbatore, and Tamil Nadu, 2–3 days to Kochi, Kerala, Karnataka, and Hyderabad, and 4–5 days to major metros.',
     image: GUIDE_IMAGE_ASSETS.ceramic,
     imageAlt: 'Live succulent wedding Thamboolam and corporate return gift ideas from Rosary Plant House',
     productFilters: {
@@ -2143,8 +2144,7 @@ function countTermHits(text, term) {
 /** The hub's topics, strongest signal first. Empty when nothing matches. */
 export function getContentHubTopics(hub = {}) {
   const text = contentHubTopicText(hub);
-
-  return GUIDE_TOPICS
+  const matched = GUIDE_TOPICS
     .map((topic) => ({
       topic,
       score: topic.terms.reduce((total, term) => total + countTermHits(text, term), 0),
@@ -2152,10 +2152,20 @@ export function getContentHubTopics(hub = {}) {
     .filter((entry) => entry.score > 0)
     .sort((left, right) => right.score - left.score)
     .map((entry) => entry.topic);
+
+  if (hub?.topic) {
+    const explicit = GUIDE_TOPICS.find((topic) => topic.id === hub.topic);
+    if (explicit) {
+      return [explicit, ...matched.filter((topic) => topic.id !== explicit.id)];
+    }
+  }
+
+  return matched;
 }
 
 /** The single label a guide wears in the list and on its own page. */
 export function getContentHubTopicLabel(hub = {}) {
+  if (hub?.topicLabel) return hub.topicLabel;
   return getContentHubTopics(hub)[0]?.label || 'Care guide';
 }
 

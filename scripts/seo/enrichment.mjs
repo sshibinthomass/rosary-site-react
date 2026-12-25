@@ -178,18 +178,18 @@ function buildSafeMerchantDescription(careGuide) {
   const normalizedType = clean(careGuide.plantType).toLowerCase();
 
   if (normalizedType.includes('cactus')) {
-    return `${name} is a decorative potted ${label} suited to strong light, sharp drainage, and dry watering intervals.`;
+    return `${name} is a nursery-grown live ${label} from Coonoor (The Nilgiris), packed bare-root for safe delivery across India, suited to strong light, sharp drainage, and dry watering intervals.`;
   }
 
   if (normalizedType.includes('succulent')) {
-    return `${name} is a decorative potted ${label} suited to bright light, fast-draining soil, and careful watering.`;
+    return `${name} is a nursery-grown live ${label} from Coonoor (The Nilgiris), packed bare-root for safe delivery across India, suited to bright light, fast-draining soil, and careful watering.`;
   }
 
   if (normalizedType.includes('foliage')) {
-    return `${name} is a decorative potted ${label} suited to bright filtered light, airy soil, and steady drainage.`;
+    return `${name} is a nursery-grown live ${label} from Coonoor (The Nilgiris), packed bare-root for safe delivery across India, suited to bright filtered light, airy soil, and steady drainage.`;
   }
 
-  return `${name} is a decorative potted ${label} suited to practical home and balcony growing.`;
+  return `${name} is a nursery-grown live ${label} from Coonoor (The Nilgiris), packed bare-root for safe delivery across India, suited to practical home and balcony growing.`;
 }
 
 function buildSafeLongDescription(careGuide) {

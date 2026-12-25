@@ -14,6 +14,7 @@
     "test:firestore-rules": "firebase emulators:exec --only firestore \"node --test tests/firestoreRules.emulator.mjs\"",
     "import:seo": "node scripts/import-enriched-products.cjs",
     "seo:image-audit": "node scripts/seo/image-audit.mjs",
+    "seo:indexnow": "node scripts/seo/indexnow.mjs",
     "gsc": "node scripts/seo/gsc.mjs",
     "preview": "vite preview"
   },

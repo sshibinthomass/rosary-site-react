@@ -390,11 +390,44 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: Perplexity-User
+Allow: /
+
 User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Meta-ExternalAgent
 Allow: /
 
 Sitemap: ${publicBase}/sitemap.xml
 `;
+}
+
+function normalizeMerchantTitle(title = '') {
+  return String(title || '').replace(/\bPlant\s+Plant\b/gi, 'Plant').trim();
+}
+
+function sanitizeMerchantFeedDescription(description = '') {
+  return String(description || '')
+    .replace(/\bPlant\s+Plant\b/gi, 'Plant')
+    .replace(
+      /\bis a decorative potted\s+((?:foliage|container)\s+plant|cactus|succulent)(?=\s+suited\b)/gi,
+      'is a nursery-grown live $1 from Coonoor (The Nilgiris), packed bare-root for safe delivery across India,'
+    )
+    .replace(
+      /\bis a decorative potted\s+((?:foliage|container)\s+plant|cactus|succulent)\b/gi,
+      'is a nursery-grown live $1 from Coonoor (The Nilgiris), packed bare-root for safe delivery across India'
+    )
+    .replace(/\bis a decorative potted\b/gi, 'is a nursery-grown live');
 }
 
 export function buildMerchantFeedTsv(products, { baseUrl = DEFAULT_BASE_URL } = {}) {
@@ -411,6 +444,7 @@ export function buildMerchantFeedTsv(products, { baseUrl = DEFAULT_BASE_URL } = 
     'product_type',
     'shipping_label',
     'return_policy_label',
+    'google_product_category',
   ];
 
   const rows = products
@@ -420,8 +454,8 @@ export function buildMerchantFeedTsv(products, { baseUrl = DEFAULT_BASE_URL } = 
     .map(({ product, price }) => {
       return [
         product.schema?.sku || `RPH-${product.id}`,
-        getProductDisplayName(product),
-        getProductMetaDescription(product),
+        normalizeMerchantTitle(getProductDisplayName(product)),
+        sanitizeMerchantFeedDescription(getProductMetaDescription(product)),
         getProductCanonicalUrl(product, baseUrl),
         absoluteUrl(getPrimaryProductImage(product), baseUrl),
         isProductInStock(product) ? 'in_stock' : 'out_of_stock',
@@ -431,6 +465,7 @@ export function buildMerchantFeedTsv(products, { baseUrl = DEFAULT_BASE_URL } = 
         `Live plants > ${getProductPublicCategory(product)}`,
         'Standard live plant shipping',
         'Transit damage replacement or refund support',
+        'Home & Garden > Plants > Live Plants',
       ].map(tsvCell).join('\t');
     });
 
@@ -443,7 +478,7 @@ export function buildLlmsTxt(products = [], { baseUrl = DEFAULT_BASE_URL } = {})
 
   return `# ${SITE_NAME}
 
-Rosary Plant House is a Coonoor, Tamil Nadu nursery selling succulents, cacti, indoor plants, balcony plants and plant care guidance online.
+Rosary Plant House is a farm-direct online plant store and nursery in Coonoor & Ooty (The Nilgiris), Tamil Nadu, growing and shipping bare-root succulents, cacti, indoor plants, and balcony plants across South India (Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh) and major pan-India metros (Mumbai, Pune, Delhi NCR, Kolkata, Ahmedabad, Hyderabad, Bengaluru, Chennai, Kochi).
 
 ## Canonical Public Pages
 
@@ -454,8 +489,14 @@ Rosary Plant House is a Coonoor, Tamil Nadu nursery selling succulents, cacti, i
 - FAQ: ${publicBase}/faq
 - Policies: ${publicBase}${SITE_POLICY.path}
 - Reviews: ${publicBase}/reviews
+- Guides index: ${publicBase}${GUIDES_INDEX_PATH}
 - Sitemap: ${publicBase}/sitemap.xml
 - Merchant feed: ${publicBase}/google-merchant-feed.tsv
+- Full LLM catalogue (llms-full.txt): ${publicBase}/llms-full.txt
+
+## Plant Categories
+
+${CATEGORIES.map((category) => `- ${category}: ${publicBase}/category/${encodeURIComponent(category)}`).join('\n')}
 
 ## Ordering, Shipping And Support
 
@@ -466,17 +507,71 @@ Rosary Plant House is a Coonoor, Tamil Nadu nursery selling succulents, cacti, i
 - Damage support: ${SITE_POLICY.damageSupport.replacement} ${SITE_POLICY.damageSupport.proof} ${SITE_POLICY.damageSupport.refund}
 - Support: ${SITE_POLICY.support.whatsAppHours} on WhatsApp at ${SITE_POLICY.support.phone}.
 
-## Care Guides
+## Care & City Delivery Guides (${CONTENT_HUBS.length})
 
 ${CONTENT_HUBS.map((hub) => `- ${hub.title}: ${getContentHubCanonicalUrl(hub, publicBase)}`).join('\n')}
 
 ## Product Page Samples
 
-${publicProducts.map((product) => `- ${getProductDisplayName(product)}: ${getProductCanonicalUrl(product, publicBase)}`).join('\n')}
+${publicProducts.map((product) => `- ${normalizeMerchantTitle(getProductDisplayName(product))}: ${getProductCanonicalUrl(product, publicBase)}`).join('\n')}
 
 ## Crawler Notes
 
-OAI-SearchBot and ChatGPT-User are allowed in robots.txt so AI search and user-requested browsing can fetch public Rosary Plant House pages. GPTBot, Google-Extended, PerplexityBot, and ClaudeBot are also allowed.
+OAI-SearchBot and ChatGPT-User are allowed in robots.txt so AI search and user-requested browsing can fetch public Rosary Plant House pages. GPTBot, Google-Extended, PerplexityBot, Perplexity-User, ClaudeBot, Claude-SearchBot, Claude-User, Applebot-Extended, and Meta-ExternalAgent are also allowed. For the complete product catalogue with INR prices and care notes, read ${publicBase}/llms-full.txt.
+`;
+}
+
+export function buildLlmsFullTxt(products = [], { baseUrl = DEFAULT_BASE_URL } = {}) {
+  const publicBase = baseUrl.replace(/\/$/, '');
+  const publicProducts = products.filter(productIsPublic);
+
+  const productLines = publicProducts.map((product) => {
+    const name = normalizeMerchantTitle(getProductDisplayName(product));
+    const scientificName = String(product.careGuide?.scientificName || '').trim();
+    const category = getProductPublicCategory(product);
+    const price = getProductPrice(product);
+    const stockText = price !== null ? (isProductInStock(product) ? 'in stock' : 'out of stock') : '';
+    const watering = String(product.careGuide?.watering || product.watering || '').trim();
+    const sunlight = String(product.careGuide?.sunlight || product.sunlight || '').trim();
+    const southIndiaNote = String(product.careGuide?.southIndiaNote || '').trim();
+    const northIndiaNote = String(product.careGuide?.northIndiaNote || '').trim();
+    const url = getProductCanonicalUrl(product, publicBase);
+
+    const details = [
+      scientificName ? `Scientific name: ${scientificName}` : '',
+      `Category: ${category}`,
+      price !== null ? `Price: ₹${price.toLocaleString('en-IN')} (${stockText})` : '',
+      watering ? `Watering: ${watering}` : '',
+      sunlight ? `Sunlight: ${sunlight}` : '',
+      southIndiaNote ? `South India note: ${southIndiaNote}` : '',
+      northIndiaNote ? `North India note: ${northIndiaNote}` : '',
+      `URL: ${url}`,
+    ].filter(Boolean);
+
+    return `### ${name}\n\n${details.map((line) => `- ${line}`).join('\n')}`;
+  });
+
+  const guideLines = CONTENT_HUBS.map((hub) => {
+    const summary = String(hub.answer || hub.metaDescription || '').trim();
+    return `- **${hub.title}**: ${summary} (${getContentHubCanonicalUrl(hub, publicBase)})`;
+  });
+
+  return `# ${SITE_NAME} — Full Catalogue & Care Reference
+
+Farm-direct online plant store and nursery in Coonoor & Ooty (The Nilgiris), Tamil Nadu. We pack bare-root succulents, cacti, indoor plants, and balcony plants for safe delivery across South India (Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh) and major Indian metros.
+
+- Summary index: ${publicBase}/llms.txt
+- Sitemap: ${publicBase}/sitemap.xml
+- Merchant feed: ${publicBase}/google-merchant-feed.tsv
+- Policies: ${publicBase}${SITE_POLICY.path}
+
+## Care & City Delivery Guides (${CONTENT_HUBS.length})
+
+${guideLines.join('\n')}
+
+## Indexable Product Catalogue (${publicProducts.length})
+
+${productLines.join('\n\n')}
 `;
 }
 
@@ -870,12 +965,12 @@ function getPublicPageConfig(page, { baseUrl, products = [], reviews = [] }) {
   const configs = {
     home: {
       path: '/',
-      title: `Buy Succulents, Cacti & Indoor Plants Online India | Coonoor Nursery | ${SITE_NAME}`,
-      description: 'Buy rare succulents, cacti, and indoor plants online in India from Rosary Plant House, Coonoor (The Nilgiris). Safe packing, care guides & India shipping.',
+      title: `Best Online Plant Store in South India | Succulents, Cacti & Indoor Plants from ₹49 | ${SITE_NAME}`,
+      description: 'Farm-direct online plant store in Coonoor & Ooty (The Nilgiris) shipping bare-root succulents, cacti, and indoor plants from ₹49 across Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh & major Indian cities.',
       body: `<main class="seo-home-page">
-  <h1>Buy succulents, cacti and indoor plants online from Coonoor</h1>
+  <h1>Best online plant store in South India — farm-direct succulents, cacti &amp; indoor plants</h1>
   <img src="/home/hero-natural-nursery-1200.webp" alt="Rosary Plant House natural nursery collection" width="1200" height="600" />
-  <p>Rosary Plant House grows and ships rare succulents, cacti, foliage plants, and balcony plants from Coonoor, The Nilgiris.</p>
+  <p>Rosary Plant House grows and ships rare succulents, cacti, foliage plants, and balcony plants bare-root from Coonoor, The Nilgiris across South India and major cities nationwide.</p>
   <p><a href="/shop"><img src="/home/browse-every-plant-natural-900.webp" alt="Browse all plants at Rosary Plant House" width="900" height="507" />Shop all plants</a> or start with categories, care guides, reviews and support details.</p>
   <section>
     <h2>Popular plant categories</h2>
@@ -883,7 +978,7 @@ function getPublicPageConfig(page, { baseUrl, products = [], reviews = [] }) {
   </section>
   <section>
     <h2>Plant care guides</h2>
-    <ul>${renderContentHubLinks()}</ul>
+    <ul>${renderContentHubLinks(CONTENT_HUBS, CONTENT_HUBS.length)}</ul>
   </section>
   <section>
     <h2>Featured plant pages</h2>
@@ -894,7 +989,7 @@ function getPublicPageConfig(page, { baseUrl, products = [], reviews = [] }) {
     <p>${escapeHtml(SITE_POLICY.shipping.serviceArea)}. ${escapeHtml(SITE_POLICY.support.whatsAppHours)}.</p>
   </section>
 </main>`,
-      schemaItems: commonSchema,
+      schemaItems: [buildOrganizationSchema({ reviews }), buildWebsiteSchema()],
       image: getAbsoluteImageUrl('/home/hero-natural-nursery.jpg', baseUrl),
     },
     shop: {

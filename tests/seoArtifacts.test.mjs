@@ -4,6 +4,7 @@ import test from 'node:test';
 import { mergeEnrichmentRows } from '../scripts/seo/enrichment.mjs';
 import {
   buildMerchantFeedTsv,
+  buildLlmsFullTxt,
   buildLlmsTxt,
   buildRobotsTxt,
   buildStaticContentHubHtml,
@@ -179,7 +180,9 @@ test('Excel enrichment strips workflow wording from public descriptions and unce
   assert.match(merged.careGuide.plantName, /Echeveria Akmalia/);
   assert.match(merged.careGuide.shortDescription, /succulent/i);
   assert.match(merged.careGuide.longDescription, /bright light, fast drainage/i);
-  assert.match(merged.merchant.description, /decorative potted succulent/i);
+  assert.match(merged.merchant.description, /bare-root/i);
+  assert.match(merged.merchant.description, /Nilgiris|Coonoor/i);
+  assert.doesNotMatch(merged.merchant.description, /decorative potted/i);
 });
 
 test('SEO artifacts use canonical plant URLs and omit private app pages from sitemap', () => {
@@ -251,9 +254,10 @@ test('SEO artifacts use canonical plant URLs and omit private app pages from sit
   assert.doesNotMatch(sitemap, /\/cart/);
 
   const feed = buildMerchantFeedTsv([product], { baseUrl: 'https://rosaryplanthouse.com' });
-  assert.match(feed, /^id\ttitle\tdescription\tlink\timage_link\tavailability\tprice\tbrand\tcondition\tproduct_type\tshipping_label\treturn_policy_label/m);
+  assert.match(feed, /^id\ttitle\tdescription\tlink\timage_link\tavailability\tprice\tbrand\tcondition\tproduct_type\tshipping_label\treturn_policy_label\tgoogle_product_category$/m);
   assert.match(feed, /RPH-1\tRed tip – \(1\.5"-2"\)\tRed tip – \(1\.5"-2"\): Generated meta description\.\thttps:\/\/rosaryplanthouse\.com\/plant\/1-sempervivum-tectorum\//);
   assert.match(feed, /in_stock\t69\.00 INR/);
+  assert.match(feed, /\tHome & Garden > Plants > Live Plants$/m);
 
   const html = buildStaticProductHtml({
     indexHtml: '<!doctype html><html lang="en"><head><title>Rosary Plant House</title><meta name="description" content="Generic" /></head><body><div id="root"></div><script type="module" src="/assets/app.js"></script></body></html>',
@@ -436,7 +440,7 @@ test('static policies page includes crawlable policy content and merchant schema
 
 test('static public pages replace the SPA shell with route-specific crawlable HTML', () => {
   const pages = [
-    ['home', /<title>Buy Succulents, Cacti &amp; Indoor Plants Online India \| Coonoor Nursery \| Rosary Plant House<\/title>/, /<img src="\/home\/hero-natural-nursery-1200\.webp" alt="Rosary Plant House natural nursery collection" width="1200" height="600" \/>[\s\S]*<a href="\/shop"><img src="\/home\/browse-every-plant-natural-900\.webp" alt="Browse all plants at Rosary Plant House" width="900" height="507" \/>Shop all plants<\/a>/],
+    ['home', /<title>Best Online Plant Store in South India \| Succulents, Cacti &amp; Indoor Plants from ₹49 \| Rosary Plant House<\/title>/, /<img src="\/home\/hero-natural-nursery-1200\.webp" alt="Rosary Plant House natural nursery collection" width="1200" height="600" \/>[\s\S]*<a href="\/shop"><img src="\/home\/browse-every-plant-natural-900\.webp" alt="Browse all plants at Rosary Plant House" width="900" height="507" \/>Shop all plants<\/a>/],
     ['shop', /<title>Shop Succulents, Cacti and Indoor Plants \| Rosary Plant House<\/title>/, /<main class="seo-shop-page"/],
     ['faq', /<title>Help &amp; FAQ \| Rosary Plant House<\/title>/, /All over South India \(Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh\) and major cities across India/],
     ['contact', /<title>Contact Rosary Plant House \| Rosary Plant House<\/title>/, /WhatsApp support: Every day, 9 AM to 9 PM/],
@@ -457,6 +461,21 @@ test('static public pages replace the SPA shell with route-specific crawlable HT
     assert.match(html, bodyPattern);
     assert.match(html, /<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" \/>/);
     assert.doesNotMatch(html, /<title>Rosary Plant House<\/title>/);
+
+    if (page === 'home') {
+      assert.equal(CONTENT_HUBS.length, 27);
+      for (const hub of CONTENT_HUBS) {
+        assert.match(html, new RegExp(`href="/guides/${hub.slug}"`));
+      }
+      for (const slug of [
+        'best-online-plant-store-south-india',
+        'online-plant-store-kerala',
+        'plant-delivery-chennai',
+        'plant-delivery-delhi-ncr',
+      ]) {
+        assert.match(html, new RegExp(`href="/guides/${slug}"`));
+      }
+    }
   }
 });
 
@@ -532,7 +551,12 @@ test('robots.txt allows major search and AI answer crawlers', () => {
     'ChatGPT-User',
     'Google-Extended',
     'PerplexityBot',
+    'Perplexity-User',
     'ClaudeBot',
+    'Claude-SearchBot',
+    'Claude-User',
+    'Applebot-Extended',
+    'Meta-ExternalAgent',
   ]) {
     const escapedAgent = agent.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     assert.match(robotsTxt, new RegExp(`User-agent: ${escapedAgent}\\r?\\nAllow: /`));
@@ -873,11 +897,100 @@ test('llms.txt summarizes canonical public pages, policies, guides, feed, and Op
   const text = buildLlmsTxt([storefrontProduct], { baseUrl: 'https://rosaryplanthouse.com' });
 
   assert.match(text, /^# Rosary Plant House/m);
+  assert.match(text, /South India/);
+  assert.match(text, /Kerala/);
+  assert.match(text, /Tamil Nadu/);
+  assert.match(text, /Karnataka/);
   assert.match(text, /https:\/\/rosaryplanthouse\.com\/policies/);
   assert.match(text, /https:\/\/rosaryplanthouse\.com\/guides\/buy-succulents-online-india/);
+  assert.match(text, /https:\/\/rosaryplanthouse\.com\/guides\/best-online-plant-store-south-india/);
   assert.match(text, /https:\/\/rosaryplanthouse\.com\/google-merchant-feed\.tsv/);
+  assert.match(text, /https:\/\/rosaryplanthouse\.com\/llms-full\.txt/);
+  assert.match(text, /Claude-SearchBot/);
   assert.match(text, /OAI-SearchBot and ChatGPT-User are allowed/);
   assert.match(text, /Red tip – \(1\.5"-2"\): https:\/\/rosaryplanthouse\.com\/plant\/1-sempervivum-tectorum\//);
+});
+
+test('llms-full.txt lists more than 40 indexable products with canonical URLs, prices, and care notes', () => {
+  const products = Array.from({ length: 65 }, (_, index) => ({
+    ...storefrontProduct,
+    id: String(index + 1),
+    commonName: `Succulent Variety ${index + 1}`,
+    title: `Crassula Variety ${index + 1}`,
+    size: '',
+    salesPrice: 49 + index,
+    seo: { slug: `succulent-variety-${index + 1}` },
+    careGuide: {
+      scientificName: `Crassula sp. ${index + 1}`,
+      watering: 'Water after soil dries.',
+      sunlight: 'Bright filtered light.',
+      southIndiaNote: 'Good airflow in monsoon.',
+      northIndiaNote: 'Full winter morning sun.',
+    },
+  }));
+  const unverified = {
+    ...storefrontProduct,
+    id: '999',
+    commonName: 'Hidden Draft Plant',
+    seoStatus: 'needs_review',
+    identityVerified: false,
+  };
+
+  const fullText = buildLlmsFullTxt([...products, unverified], { baseUrl: 'https://rosaryplanthouse.com' });
+
+  for (let i = 1; i <= 65; i += 1) {
+    assert.match(fullText, new RegExp(`https://rosaryplanthouse\\.com/plant/${i}-`));
+    assert.match(fullText, new RegExp(`₹${49 + i - 1}`));
+  }
+  assert.match(fullText, /Crassula sp\. 65/);
+  assert.match(fullText, /Water after soil dries\./);
+  assert.match(fullText, /Good airflow in monsoon\./);
+  assert.doesNotMatch(fullText, /Hidden Draft Plant/);
+  assert.match(fullText, /https:\/\/rosaryplanthouse\.com\/guides\/best-online-plant-store-south-india/);
+});
+
+test('buildMerchantFeedTsv includes google_product_category, round-trips parseMerchantFeedTsv, and sanitizes titles/descriptions', () => {
+  const product = {
+    ...storefrontProduct,
+    id: '8',
+    commonName: 'Jade Plant Plant',
+    size: '',
+    salesPrice: 99,
+    available: true,
+    seo: {
+      slug: 'jade-plant',
+      metaDescription: 'Jade Plant is a decorative potted succulent suited to bright light, fast-draining soil, and careful watering.',
+    },
+    schema: {
+      sku: 'RPH-8-JADE',
+      brand: 'Rosary Plant House',
+    },
+    merchant: {
+      title: 'Jade Plant Plant',
+      description: 'Jade Plant is a decorative potted succulent suited to bright light, fast-draining soil, and careful watering.',
+    },
+  };
+
+  const feed = buildMerchantFeedTsv([product], { baseUrl: 'https://rosaryplanthouse.com' });
+  const lines = feed.trim().split('\n');
+  const headers = lines[0].split('\t');
+  const row = lines[1].split('\t');
+  assert.equal(headers.includes('google_product_category'), true);
+  assert.equal(row[headers.indexOf('google_product_category')], 'Home & Garden > Plants > Live Plants');
+  assert.doesNotMatch(feed, /\bPlant\s+Plant\b/i);
+  assert.doesNotMatch(feed, /decorative potted/i);
+  assert.match(feed, /Jade Plant\t/);
+  assert.match(feed, /nursery-grown live succulent/i);
+  assert.match(feed, /bare-root/i);
+  assert.match(feed, /Nilgiris|Coonoor/i);
+
+  const [parsed] = parseMerchantFeedTsv(feed);
+  assert.equal(parsed.id, '8');
+  assert.equal(parsed.salesPrice, 99);
+  assert.equal(parsed.available, true);
+  assert.equal(parsed.imageUrl, product.imageUrl);
+  assert.equal(parsed.schema.sku, 'RPH-8-JADE');
+  assert.equal(parsed.merchant.title, 'Jade Plant');
 });
 
 test('static not-found artifact is noindex for invalid product and route fallbacks', () => {

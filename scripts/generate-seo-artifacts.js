@@ -9,6 +9,7 @@ import { initializeApp as initializeAdminApp, cert, deleteApp as deleteAdminApp 
 import { getFirestore as getAdminFirestore } from 'firebase-admin/firestore';
 
 import {
+  buildLlmsFullTxt,
   buildLlmsTxt,
   buildMerchantFeedTsv,
   buildRobotsTxt,
@@ -216,6 +217,7 @@ async function writePublicArtifacts({ artifactProducts, seoIndexProducts, lastmo
   await fs.writeFile(path.join(publicDir, 'robots.txt'), buildRobotsTxt({ baseUrl: BASE_URL }), 'utf8');
   await writeMerchantFeed(path.join(publicDir, 'google-merchant-feed.tsv'), artifactProducts);
   await fs.writeFile(path.join(publicDir, 'llms.txt'), buildLlmsTxt(artifactProducts, { baseUrl: BASE_URL }), 'utf8');
+  await fs.writeFile(path.join(publicDir, 'llms-full.txt'), buildLlmsFullTxt(artifactProducts, { baseUrl: BASE_URL }), 'utf8');
   await fs.writeFile(path.join(publicDir, 'product-seo-index.json'), JSON.stringify(seoIndexProducts), 'utf8');
 }
 
@@ -265,6 +267,7 @@ async function writeDistArtifacts({ artifactProducts, seoIndexProducts, reviews,
   await fs.writeFile(path.join(distDir, 'robots.txt'), buildRobotsTxt({ baseUrl: BASE_URL }), 'utf8');
   await writeMerchantFeed(path.join(distDir, 'google-merchant-feed.tsv'), artifactProducts);
   await fs.writeFile(path.join(distDir, 'llms.txt'), buildLlmsTxt(artifactProducts, { baseUrl: BASE_URL }), 'utf8');
+  await fs.writeFile(path.join(distDir, 'llms-full.txt'), buildLlmsFullTxt(artifactProducts, { baseUrl: BASE_URL }), 'utf8');
   await fs.writeFile(path.join(distDir, 'product-seo-index.json'), JSON.stringify(seoIndexProducts), 'utf8');
   await fs.writeFile(path.join(distDir, '404.html'), notFoundHtml, 'utf8');
   for (const page of PUBLIC_STATIC_PAGE_KEYS) {

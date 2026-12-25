@@ -1,6 +1,6 @@
 # Rosary Plant House
 
-Rosary Plant House is a Coonoor, Tamil Nadu nursery selling succulents, cacti, indoor plants, balcony plants and plant care guidance online.
+Rosary Plant House is a farm-direct online plant store and nursery in Coonoor & Ooty (The Nilgiris), Tamil Nadu, growing and shipping bare-root succulents, cacti, indoor plants, and balcony plants across South India (Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh) and major pan-India metros (Mumbai, Pune, Delhi NCR, Kolkata, Ahmedabad, Hyderabad, Bengaluru, Chennai, Kochi).
 
 ## Canonical Public Pages
 
@@ -11,19 +11,40 @@ Rosary Plant House is a Coonoor, Tamil Nadu nursery selling succulents, cacti, i
 - FAQ: https://rosaryplanthouse.com/faq
 - Policies: https://rosaryplanthouse.com/policies
 - Reviews: https://rosaryplanthouse.com/reviews
+- Guides index: https://rosaryplanthouse.com/guides
 - Sitemap: https://rosaryplanthouse.com/sitemap.xml
 - Merchant feed: https://rosaryplanthouse.com/google-merchant-feed.tsv
+- Full LLM catalogue (llms-full.txt): https://rosaryplanthouse.com/llms-full.txt
+
+## Plant Categories
+
+- Succulent: https://rosaryplanthouse.com/category/Succulent
+- Cactus: https://rosaryplanthouse.com/category/Cactus
+- Echeveria: https://rosaryplanthouse.com/category/Echeveria
+- Jade: https://rosaryplanthouse.com/category/Jade
+- Crassula: https://rosaryplanthouse.com/category/Crassula
+- Peperomia: https://rosaryplanthouse.com/category/Peperomia
+- Aloe: https://rosaryplanthouse.com/category/Aloe
+- Sedum: https://rosaryplanthouse.com/category/Sedum
+- Haworthia: https://rosaryplanthouse.com/category/Haworthia
+- Creeper: https://rosaryplanthouse.com/category/Creeper
+- Sansevieria: https://rosaryplanthouse.com/category/Sansevieria
+- Indoor: https://rosaryplanthouse.com/category/Indoor
+- Hanging: https://rosaryplanthouse.com/category/Hanging
+- Mother: https://rosaryplanthouse.com/category/Mother
+- Combo: https://rosaryplanthouse.com/category/Combo
+- Others: https://rosaryplanthouse.com/category/Others
 
 ## Ordering, Shipping And Support
 
-- Service area: All over South India and major cities in North India.
+- Service area: All over South India (Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh) and major cities across India.
 - Dispatch days: Monday and Wednesday.
-- Delivery ETA from dispatch: Bangalore 1-2 days from dispatch; Tamil Nadu 1-2 days from dispatch; South India 2-3 days from dispatch; Other serviceable major cities 4-5 days from dispatch.
+- Delivery ETA from dispatch: Bangalore 1-2 days from dispatch; Tamil Nadu 1-2 days from dispatch; Kerala & Karnataka 2-3 days from dispatch; South India 2-3 days from dispatch; Major Indian cities 4-5 days from dispatch.
 - Payment: GPay, PayTM, PhonePe, Net banking. Cash on delivery is not available.
 - Damage support: Transit-damaged plants are preferably replaced along with the customer next order when reported on the delivery day or the following day. Video is preferred; photos are also accepted. Replacement is preferred first, but a refund can be processed if the customer needs it.
 - Support: Every day, 9 AM to 9 PM on WhatsApp at +91 79040 50237.
 
-## Care Guides
+## Care & City Delivery Guides (27)
 
 - Succulents in India: Complete Care, Soil & Buying Guide: https://rosaryplanthouse.com/guides/succulents-in-india
 - Low Water Balcony Plants for Indian Homes: https://rosaryplanthouse.com/guides/low-water-balcony-plants
@@ -41,36 +62,47 @@ Rosary Plant House is a Coonoor, Tamil Nadu nursery selling succulents, cacti, i
 - Coonoor Plant Nursery for Succulents and Cacti: https://rosaryplanthouse.com/guides/coonoor-plant-nursery
 - Lakshmi Kamal Plant Care in India: Sempervivum Guide: https://rosaryplanthouse.com/guides/lakshmi-kamal-care-india
 - Ooty & Coonoor Plant Nursery: Nilgiris Succulents Guide: https://rosaryplanthouse.com/guides/coonoor-ooty-plant-nursery
+- Best Online Plant Store in South India: Nilgiris Grower Guide: https://rosaryplanthouse.com/guides/best-online-plant-store-south-india
+- Online Plant Store in Kerala: Monsoon-Safe Succulents & Cacti: https://rosaryplanthouse.com/guides/online-plant-store-kerala
+- Online Plant Store in Tamil Nadu: Nilgiris Nursery Delivery: https://rosaryplanthouse.com/guides/online-plant-store-tamil-nadu
+- Online Plant Store in Karnataka: Nilgiris Succulents & Cacti: https://rosaryplanthouse.com/guides/online-plant-store-karnataka
+- Plant Delivery in Hyderabad & Secunderabad: Succulents & Cacti: https://rosaryplanthouse.com/guides/plant-delivery-hyderabad
+- Plant Delivery in Mumbai, Navi Mumbai & Thane: Monsoon Guide: https://rosaryplanthouse.com/guides/plant-delivery-mumbai
+- Plant Delivery in Pune & Pimpri-Chinchwad: Collector Guide: https://rosaryplanthouse.com/guides/plant-delivery-pune
+- Plant Delivery in Delhi NCR: 45°C Summer & 5°C Winter Guide: https://rosaryplanthouse.com/guides/plant-delivery-delhi-ncr
+- Plant Delivery in Kolkata: Bare-Root Transit & Monsoon Guide: https://rosaryplanthouse.com/guides/plant-delivery-kolkata
+- Lakshmi Kamal vs Vishnu Kamal vs Kuberakshi: ID & Care Guide: https://rosaryplanthouse.com/guides/vishnu-kamal-kuberakshi-succulents-india
+- Live Succulent Return Gifts in India: Thamboolam & Bulk Guide: https://rosaryplanthouse.com/guides/succulent-return-gifts-india
 
 ## Product Page Samples
 
-- Sempervivum tectorum: https://rosaryplanthouse.com/plant/1-sempervivum-tectorum/
-- Bergeranthus species: https://rosaryplanthouse.com/plant/2-bergeranthus-species/
-- Sedum lineare 'Yellow': https://rosaryplanthouse.com/plant/3-sedum-lineare-yellow/
-- Haworthia cooperi variegated: https://rosaryplanthouse.com/plant/4-haworthia-cooperi-variegated/
-- Peanut Cactus: https://rosaryplanthouse.com/plant/5-peanut-cactus/
-- Lakshmi Kamal Sempervivum: https://rosaryplanthouse.com/plant/6-lakshmi-kamal-sempervivum/
-- Echeveria White Lotus: https://rosaryplanthouse.com/plant/7-echeveria-white-lotus/
+- Sempervivum tectorum Plant: https://rosaryplanthouse.com/plant/1-sempervivum-tectorum/
+- Bergeranthus species Plant: https://rosaryplanthouse.com/plant/2-bergeranthus-species/
+- Sedum lineare 'Yellow' Plant: https://rosaryplanthouse.com/plant/3-sedum-lineare-yellow/
+- Haworthia cooperi variegated Plant: https://rosaryplanthouse.com/plant/4-haworthia-cooperi-variegated/
+- Peanut Cactus Plant: https://rosaryplanthouse.com/plant/5-peanut-cactus/
+- Lakshmi Kamal Sempervivum Plant: https://rosaryplanthouse.com/plant/6-lakshmi-kamal-sempervivum/
+- Echeveria White Lotus Plant: https://rosaryplanthouse.com/plant/7-echeveria-white-lotus/
 - Jade Plant: https://rosaryplanthouse.com/plant/8-jade-plant/
-- String of Necklaces: https://rosaryplanthouse.com/plant/9-string-of-necklaces/
-- Lifesaver Cactus: https://rosaryplanthouse.com/plant/10-lifesaver-cactus/
-- Hoodia species: https://rosaryplanthouse.com/plant/11-hoodia-species/
-- Callisia repens 'Pink Lady': https://rosaryplanthouse.com/plant/12-callisia-repens-pink-lady/
-- Finger Jade: https://rosaryplanthouse.com/plant/13-finger-jade/
-- Echeveria setosa: https://rosaryplanthouse.com/plant/14-echeveria-setosa/
-- Echeveria: https://rosaryplanthouse.com/plant/15-echeveria/
-- Donkey Tail: https://rosaryplanthouse.com/plant/16-donkey-tail/
-- Haworthiopsis reinwardtii: https://rosaryplanthouse.com/plant/17-haworthiopsis-reinwardtii/
-- Sinocrassula yunnanensis: https://rosaryplanthouse.com/plant/18-sinocrassula-yunnanensis/
-- Chocolate Soldier: https://rosaryplanthouse.com/plant/19-chocolate-soldier/
-- Bunny Ear Cactus: https://rosaryplanthouse.com/plant/20-bunny-ear-cactus/
+- String of Necklaces Plant: https://rosaryplanthouse.com/plant/9-string-of-necklaces/
+- Lifesaver Cactus Plant: https://rosaryplanthouse.com/plant/10-lifesaver-cactus/
+- Hoodia species Plant: https://rosaryplanthouse.com/plant/11-hoodia-species/
+- Callisia repens 'Pink Lady' Plant: https://rosaryplanthouse.com/plant/12-callisia-repens-pink-lady/
+- Finger Jade Plant: https://rosaryplanthouse.com/plant/13-finger-jade/
+- Echeveria setosa Plant: https://rosaryplanthouse.com/plant/14-echeveria-setosa/
+- Echeveria Plant: https://rosaryplanthouse.com/plant/15-echeveria/
+- Donkey Tail Plant: https://rosaryplanthouse.com/plant/16-donkey-tail/
+- Haworthiopsis reinwardtii Plant: https://rosaryplanthouse.com/plant/17-haworthiopsis-reinwardtii/
+- Sinocrassula yunnanensis Plant: https://rosaryplanthouse.com/plant/18-sinocrassula-yunnanensis/
+- Chocolate Soldier Plant: https://rosaryplanthouse.com/plant/19-chocolate-soldier/
+- Bunny Ear Cactus Plant: https://rosaryplanthouse.com/plant/20-bunny-ear-cactus/
 - Bunny Ear Cactus Yellow Form: https://rosaryplanthouse.com/plant/21-bunny-ear-cactus-yellow-form/
-- Graptopetalum amethystinum: https://rosaryplanthouse.com/plant/22-graptopetalum-amethystinum/
+- Graptopetalum amethystinum Plant: https://rosaryplanthouse.com/plant/22-graptopetalum-amethystinum/
 - Fuzzy Echeveria: https://rosaryplanthouse.com/plant/23-fuzzy-echeveria/
-- Opuntia monacantha: https://rosaryplanthouse.com/plant/24-opuntia-monacantha/
+- Opuntia monacantha Plant: https://rosaryplanthouse.com/plant/24-opuntia-monacantha/
 - Chocolate Soldier: https://rosaryplanthouse.com/plant/25-chocolate-soldier/
 - Dark Echeveria Hybrid: https://rosaryplanthouse.com/plant/26-dark-echeveria-hybrid/
-- Echeveria Akmalia: https://rosaryplanthouse.com/plant/27-echeveria-akmalia/
+- Echeveria Akmalia Plant: https://rosaryplanthouse.com/plant/27-echeveria-akmalia/
 - Mexican Snowball: https://rosaryplanthouse.com/plant/28-mexican-snowball/
 - Tiger Tooth Aloe: https://rosaryplanthouse.com/plant/29-tiger-tooth-aloe/
 - Blue Chalk Fingers: https://rosaryplanthouse.com/plant/30-blue-chalk-fingers/
@@ -78,13 +110,13 @@ Rosary Plant House is a Coonoor, Tamil Nadu nursery selling succulents, cacti, i
 - Short-Leaved Aloe: https://rosaryplanthouse.com/plant/32-short-leaved-aloe/
 - Spider Aloe: https://rosaryplanthouse.com/plant/33-spider-aloe/
 - Tiger Jaws: https://rosaryplanthouse.com/plant/34-tiger-jaws/
-- Haworthia resendeana: https://rosaryplanthouse.com/plant/35-haworthia-resendeana/
+- Haworthia resendeana Plant: https://rosaryplanthouse.com/plant/35-haworthia-resendeana/
 - Blue Tears Sedum: https://rosaryplanthouse.com/plant/36-blue-tears-sedum/
 - Miniature Pine Tree Succulent: https://rosaryplanthouse.com/plant/37-miniature-pine-tree-succulent/
 - Golden Needle Stonecrop: https://rosaryplanthouse.com/plant/38-golden-needle-stonecrop/
-- Radiator Plant Peperomia: https://rosaryplanthouse.com/plant/39-radiator-plant-peperomia/
-- Aloe brevifolia Short Leaved Aloe: https://rosaryplanthouse.com/plant/40-aloe-brevifolia-short-leaved-aloe/
+- Radiator Plant Peperomia Plant: https://rosaryplanthouse.com/plant/39-radiator-plant-peperomia/
+- Aloe brevifolia Short Leaved Aloe Plant: https://rosaryplanthouse.com/plant/40-aloe-brevifolia-short-leaved-aloe/
 
 ## Crawler Notes
 
-OAI-SearchBot and ChatGPT-User are allowed in robots.txt so AI search and user-requested browsing can fetch public Rosary Plant House pages. GPTBot, Google-Extended, PerplexityBot, and ClaudeBot are also allowed.
+OAI-SearchBot and ChatGPT-User are allowed in robots.txt so AI search and user-requested browsing can fetch public Rosary Plant House pages. GPTBot, Google-Extended, PerplexityBot, Perplexity-User, ClaudeBot, Claude-SearchBot, Claude-User, Applebot-Extended, and Meta-ExternalAgent are also allowed. For the complete product catalogue with INR prices and care notes, read https://rosaryplanthouse.com/llms-full.txt.

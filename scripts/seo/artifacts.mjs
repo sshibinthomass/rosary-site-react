@@ -455,7 +455,7 @@ export function buildMerchantFeedTsv(products, { baseUrl = DEFAULT_BASE_URL } = 
       return [
         product.schema?.sku || `RPH-${product.id}`,
         normalizeMerchantTitle(getProductDisplayName(product)),
-        sanitizeMerchantFeedDescription(getProductMetaDescription(product)),
+        sanitizeMerchantFeedDescription(product.merchant?.description || getProductMetaDescription(product)),
         getProductCanonicalUrl(product, baseUrl),
         absoluteUrl(getPrimaryProductImage(product), baseUrl),
         isProductInStock(product) ? 'in_stock' : 'out_of_stock',

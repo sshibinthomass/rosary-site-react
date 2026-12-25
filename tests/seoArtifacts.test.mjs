@@ -255,9 +255,15 @@ test('SEO artifacts use canonical plant URLs and omit private app pages from sit
 
   const feed = buildMerchantFeedTsv([product], { baseUrl: 'https://rosaryplanthouse.com' });
   assert.match(feed, /^id\ttitle\tdescription\tlink\timage_link\tavailability\tprice\tbrand\tcondition\tproduct_type\tshipping_label\treturn_policy_label\tgoogle_product_category$/m);
-  assert.match(feed, /RPH-1\tRed tip – \(1\.5"-2"\)\tRed tip – \(1\.5"-2"\): Generated meta description\.\thttps:\/\/rosaryplanthouse\.com\/plant\/1-sempervivum-tectorum\//);
+  assert.match(feed, /RPH-1\tRed tip – \(1\.5"-2"\)\tGenerated merchant description\.\thttps:\/\/rosaryplanthouse\.com\/plant\/1-sempervivum-tectorum\//);
   assert.match(feed, /in_stock\t69\.00 INR/);
   assert.match(feed, /\tHome & Garden > Plants > Live Plants$/m);
+
+  const feedWithoutMerchantDesc = buildMerchantFeedTsv(
+    [{ ...product, merchant: { title: product.merchant.title } }],
+    { baseUrl: 'https://rosaryplanthouse.com' }
+  );
+  assert.match(feedWithoutMerchantDesc, /RPH-1\tRed tip – \(1\.5"-2"\)\tRed tip – \(1\.5"-2"\): Generated meta description\.\thttps:\/\/rosaryplanthouse\.com\/plant\/1-sempervivum-tectorum\//);
 
   const html = buildStaticProductHtml({
     indexHtml: '<!doctype html><html lang="en"><head><title>Rosary Plant House</title><meta name="description" content="Generic" /></head><body><div id="root"></div><script type="module" src="/assets/app.js"></script></body></html>',
@@ -959,7 +965,7 @@ test('buildMerchantFeedTsv includes google_product_category, round-trips parseMe
     available: true,
     seo: {
       slug: 'jade-plant',
-      metaDescription: 'Jade Plant is a decorative potted succulent suited to bright light, fast-draining soil, and careful watering.',
+      metaDescription: 'Simple jade plant care tips covering sunlight and watering.',
     },
     schema: {
       sku: 'RPH-8-JADE',
@@ -979,6 +985,7 @@ test('buildMerchantFeedTsv includes google_product_category, round-trips parseMe
   assert.equal(row[headers.indexOf('google_product_category')], 'Home & Garden > Plants > Live Plants');
   assert.doesNotMatch(feed, /\bPlant\s+Plant\b/i);
   assert.doesNotMatch(feed, /decorative potted/i);
+  assert.doesNotMatch(feed, /Simple jade plant care tips/i);
   assert.match(feed, /Jade Plant\t/);
   assert.match(feed, /nursery-grown live succulent/i);
   assert.match(feed, /bare-root/i);
@@ -1045,7 +1052,7 @@ test('SEO artifact generation merges Firebase identity without writing it to the
   assert.equal(artifactProduct.schema.name, 'Sempervivum tectorum');
 
   const feed = buildMerchantFeedTsv([artifactProduct], { baseUrl: 'https://rosaryplanthouse.com' });
-  assert.match(feed, /RPH-1\tRed tip – Large Rosette\tRed tip – Large Rosette: Generated schema description\./);
+  assert.match(feed, /RPH-1\tRed tip – Large Rosette\tGenerated merchant description\./);
   assert.match(feed, /in_stock\t69\.00 INR/);
 
   const [seoIndexProduct] = stripFirebaseOwnedFieldsForSeoIndex([artifactProduct]);

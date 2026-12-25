@@ -6,12 +6,13 @@ import { DeepPanel, EmptyState, NumberedStep, QuantityStepper, SectionHeading } 
 import { CATEGORIES, CURRENCY } from '../config/constants';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
-import reviewsData from '../data/reviews.json';
+import reviewsData from '../data/reviews.json' with { type: 'json' };
 import { getLatestProducts } from '../services/productService';
 import { SPOT_ENTRIES } from '../utils/careInference';
 import { resolveImageUrl } from '../utils/imageCompressor';
 import { getStorefrontProductTitle } from '../utils/productPresentation';
 import { getProductDisplayName, getProductPath } from '../utils/productSeo';
+import { buildOrganizationSchema } from '../utils/siteSeo';
 
 const featuredCategories = CATEGORIES.slice(0, 6);
 const featuredReviews = [
@@ -55,9 +56,23 @@ const SPOT_EXAMPLE_NAMES = Object.freeze({
 const STARTING_PRICE = 49;
 
 const STAT_STRIP = Object.freeze([
-  { id: 'price', value: `${CURRENCY}${STARTING_PRICE}`, label: 'Starting from' },
-  { id: 'reach', value: 'All India', label: 'South India 2–3 days, metros 4–5' },
-  { id: 'hours', value: '9–9', label: 'WhatsApp, every day' },
+  { id: 'price', value: `${CURRENCY}${STARTING_PRICE}`, label: 'Farm-direct from' },
+  { id: 'reach', value: '1–3 Days', label: 'TN, Kerala & Karnataka · Metros 4–5' },
+  { id: 'hours', value: '9–9', label: 'Grower WhatsApp, daily' },
+]);
+
+const DELIVERY_HUB_LINKS = Object.freeze([
+  { label: 'South India store guide', path: '/guides/best-online-plant-store-south-india', featured: true },
+  { label: 'Kerala', path: '/guides/online-plant-store-kerala' },
+  { label: 'Tamil Nadu', path: '/guides/online-plant-store-tamil-nadu' },
+  { label: 'Karnataka', path: '/guides/online-plant-store-karnataka' },
+  { label: 'Bengaluru', path: '/guides/plant-delivery-bangalore' },
+  { label: 'Chennai', path: '/guides/plant-delivery-chennai' },
+  { label: 'Hyderabad', path: '/guides/plant-delivery-hyderabad' },
+  { label: 'Mumbai', path: '/guides/plant-delivery-mumbai' },
+  { label: 'Pune', path: '/guides/plant-delivery-pune' },
+  { label: 'Delhi NCR', path: '/guides/plant-delivery-delhi-ncr' },
+  { label: 'Kolkata', path: '/guides/plant-delivery-kolkata' },
 ]);
 
 const TRAVEL_STEPS = Object.freeze([
@@ -71,11 +86,11 @@ const TRAVEL_STEPS = Object.freeze([
   },
   {
     title: 'Packed bare-root, Monday or Wednesday',
-    body: 'Tissue, cotton and cocopeat, chosen per plant. Pots are not included unless mentioned.',
+    body: 'Dispatched after prior-day payment. Tissue, cotton and cocopeat, chosen per plant. Pots are not included unless mentioned.',
   },
   {
     title: 'Couriered to your door',
-    body: 'DTDC by default, or Speed Post and Professional Courier on request. Tamil Nadu and Bengaluru 1–2 days, rest of South India 2–3. Damaged in transit? Send a video on the delivery day and we replace it.',
+    body: 'DTDC by default, or Speed Post and Professional Courier on request. Tamil Nadu and Bengaluru 1–2 days, Kerala, Karnataka and South India 2–3, major Indian cities 4–5. Damaged in transit? Send a video on the delivery day and we replace it.',
   },
 ]);
 
@@ -107,27 +122,12 @@ function shortReview(value, limit = 150) {
 const homeSchema = {
   '@context': 'https://schema.org',
   '@graph': [
-    {
-      '@type': 'LocalBusiness',
-      name: 'Rosary Plant House',
-      url: 'https://rosaryplanthouse.com/',
-      image: 'https://rosaryplanthouse.com/home/hero-natural-nursery.jpg',
-      description: 'Buy succulents, cacti, indoor plants and balcony plants online from Rosary Plant House, Coonoor.',
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: 'Samayapuram, Alwarpet',
-        addressLocality: 'Coonoor',
-        addressRegion: 'Tamil Nadu',
-        addressCountry: 'IN',
-      },
-      telephone: '+917904050237',
-      priceRange: 'INR',
-    },
+    buildOrganizationSchema({ reviews: reviewsData }),
     {
       '@type': 'WebPage',
-      name: 'Buy Succulents, Cacti and Indoor Plants Online',
+      name: 'Best Online Plant Store in South India | Succulents, Cacti & Indoor Plants',
       url: 'https://rosaryplanthouse.com/',
-      description: 'A Rosary Plant House landing page for plant categories, care guides, reviews, support and online plant shopping.',
+      description: 'Farm-direct online plant store for Kerala, Tamil Nadu, Karnataka and major Indian cities with Nilgiris-grown succulents, cacti and indoor plants.',
       mainEntity: {
         '@type': 'ItemList',
         name: 'Rosary Plant House shopping categories',
@@ -396,8 +396,8 @@ export default function HomePage() {
   return (
     <div className="animate-fade-in mx-auto max-w-3xl space-y-8 pb-6">
       <SEO
-        title="Buy Succulents, Cacti and Indoor Plants Online"
-        description="Buy rare succulents, cacti, indoor plants and low water balcony plants online from Rosary Plant House, Coonoor. Shop plants, care guides and WhatsApp support."
+        title="Best Online Plant Store in South India | Succulents, Cacti & Indoor Plants from ₹49"
+        description="Farm-direct online plant store for Kerala, Tamil Nadu, Karnataka & major Indian cities. 300+ Nilgiris-grown succulents, cacti & indoor plants starting at ₹49."
         image={HOME_HERO_SEO_IMAGE}
         canonicalUrl="https://rosaryplanthouse.com/"
         schemaData={homeSchema}
@@ -439,14 +439,14 @@ export default function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-t from-[rgba(39,46,27,0.72)] via-[rgba(39,46,27,0.12)] to-transparent" />
           <span className="absolute left-5 top-5 inline-flex items-center gap-[7px] rounded-full bg-[var(--color-sage-100)] px-3.5 py-[7px] text-xs font-semibold text-[var(--color-sage-900)]">
             <span className="h-[7px] w-[7px] rounded-full bg-[#7a8a5e]" />
-            Women-led &middot; directly from our nursery
+            Farm-direct online store &middot; Grown in Coonoor
           </span>
           <div className="absolute inset-x-5 bottom-12 text-[#f9f4ed]">
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-sage-200)]">
-              Coonoor &middot; The Nilgiris
+              Nilgiris Bench &middot; South India &amp; All-India Delivery
             </p>
             <h1 id="home-hero-title" className="font-display text-[33px] leading-[1.08]">
-              Succulents grown on our own bench
+              Farm-direct succulents &amp; indoor plants, shipped from our Nilgiris bench
             </h1>
           </div>
         </div>
@@ -455,7 +455,7 @@ export default function HomePage() {
           <div className="rounded-[28px] bg-[var(--bg-secondary)] p-5 shadow-[0_3px_10px_rgba(46,43,37,0.16)]">
             <p className="sr-only">Bringing Nature's Finest Succulents &amp; Plants to You</p>
             <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">
-              A small nursery in the hills, worked by hand. Plants are lifted from the bench the day you order and packed bare-root the morning they ship.
+              Grown by hand on our Coonoor benches and packed bare-root the morning they ship. Reaching Tamil Nadu &amp; Bengaluru in 1–2 days, Kerala &amp; South India in 2–3 days, and major Indian cities in 4–5 days.
             </p>
             <div className="mt-4 flex flex-wrap gap-2.5">
               <Link
@@ -614,6 +614,31 @@ export default function HomePage() {
           ))}
         </div>
       </DeepPanel>
+
+      {/* Delivery across South India & major cities */}
+      <section aria-labelledby="home-delivery-hubs" className="rounded-[28px] bg-[var(--bg-secondary)] p-5">
+        <h2 id="home-delivery-hubs" className="font-display text-[23px] leading-[1.15] text-[var(--text-primary)]">
+          Delivery across South India &amp; major cities
+        </h2>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+          Read your state or city dispatch guide for Monday &amp; Wednesday shipping windows, bare-root packing notes, and seasonal care after arrival.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {DELIVERY_HUB_LINKS.map((hub) => (
+            <Link
+              key={hub.path}
+              to={hub.path}
+              className={`inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors ${
+                hub.featured
+                  ? 'bg-[var(--color-sage-200)] text-[var(--color-sage-900)] hover:opacity-90'
+                  : 'border border-[var(--border-color)] bg-[var(--bg-tertiary)] text-[var(--text-primary)] hover:border-[var(--color-terracotta)] hover:text-[var(--color-accent-700)] dark:hover:text-[var(--color-accent-300)]'
+              }`}
+            >
+              {hub.label}
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* Reviews */}
       <section aria-labelledby="home-reviews">

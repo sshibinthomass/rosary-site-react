@@ -299,3 +299,79 @@ test('mobile drawer uses inline icons instead of emoji menu markers', () => {
     assert.equal(layoutSource.includes(marker), false, `Layout should not render ${marker} emoji menu markers`);
   }
 });
+
+test('homepage uses OnlineStore organization schema and South India online store SEO metadata', () => {
+  const homeSource = readText('src/pages/HomePage.jsx');
+
+  assert.match(homeSource, /import\s*\{[^}]*buildOrganizationSchema[^}]*\}\s*from\s*'\.\.\/utils\/siteSeo';/);
+  assert.match(homeSource, /buildOrganizationSchema\(\{\s*reviews:\s*reviewsData\s*\}\)/);
+  assert.doesNotMatch(homeSource, /'@type':\s*'LocalBusiness'/);
+  assert.match(homeSource, /title="[^"]*Best Online Plant Store in South India[^"]*"/);
+  assert.match(homeSource, /description="[^"]*Kerala,\s*Tamil Nadu,\s*Karnataka[^"]*"/);
+});
+
+test('homepage exposes crawlable links to South India and major city delivery hubs', () => {
+  const homeSource = readText('src/pages/HomePage.jsx');
+  const sectionStart = homeSource.indexOf('aria-labelledby="home-delivery-hubs"');
+  assert.ok(sectionStart >= 0, 'HomePage should render a delivery hubs section');
+  const sectionEnd = homeSource.indexOf('</section>', sectionStart);
+  const sectionSource = homeSource.slice(sectionStart, sectionEnd);
+
+  assert.match(sectionSource, /Delivery across South India &amp; major cities|Delivery across South India & major cities/);
+  assert.match(sectionSource, /<Link[\s\S]*to=\{/);
+
+  for (const hubPath of [
+    '/guides/best-online-plant-store-south-india',
+    '/guides/online-plant-store-kerala',
+    '/guides/online-plant-store-tamil-nadu',
+    '/guides/online-plant-store-karnataka',
+    '/guides/plant-delivery-bangalore',
+    '/guides/plant-delivery-chennai',
+    '/guides/plant-delivery-hyderabad',
+    '/guides/plant-delivery-mumbai',
+    '/guides/plant-delivery-delhi-ncr',
+    '/guides/plant-delivery-kolkata',
+  ]) {
+    assert.ok(
+      homeSource.includes(`'${hubPath}'`) || homeSource.includes(`"${hubPath}"`),
+      `HomePage should link to ${hubPath}`
+    );
+  }
+});
+
+test('about page highlights Nilgiris farm-direct delivery across South India and major cities', () => {
+  const aboutSource = readText('src/pages/AboutPage.jsx');
+
+  assert.match(aboutSource, /eyebrow="Women-led · Nilgiris Farm-Direct Store"/);
+  assert.match(aboutSource, /Kerala,\s*Tamil Nadu,\s*Karnataka/);
+  assert.match(aboutSource, /major Indian cities/i);
+  assert.match(aboutSource, /bare-root/i);
+});
+
+test('footer exposes South India and city delivery hub links while keeping bottom-bar links', () => {
+  const footerSource = readText('src/components/Footer.jsx');
+
+  for (const hubPath of [
+    '/guides/best-online-plant-store-south-india',
+    '/guides/online-plant-store-kerala',
+    '/guides/online-plant-store-tamil-nadu',
+    '/guides/online-plant-store-karnataka',
+    '/guides/plant-delivery-bangalore',
+    '/guides/plant-delivery-chennai',
+    '/guides/plant-delivery-hyderabad',
+    '/guides/plant-delivery-mumbai',
+  ]) {
+    assert.ok(
+      footerSource.includes(`'${hubPath}'`) || footerSource.includes(`"${hubPath}"`),
+      `Footer should link to ${hubPath}`
+    );
+  }
+
+  for (const bottomLink of ['/shop', '/about', '/guides', '/faq', '/policies', '/reviews', '/contact']) {
+    assert.match(
+      footerSource,
+      new RegExp(`const footerLinks = \\[[\\s\\S]*path:\\s*'${bottomLink.replace('/', '\\/')}'[\\s\\S]*\\];`),
+      `Footer bottom bar should preserve ${bottomLink}`
+    );
+  }
+});

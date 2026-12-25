@@ -57,6 +57,20 @@ const footerColumns = [
       { label: 'Instagram stories', path: '/insta-reviews' },
     ],
   },
+  {
+    heading: 'South India & Cities',
+    links: [
+      { label: 'South India store', path: '/guides/best-online-plant-store-south-india' },
+      { label: 'Kerala', path: '/guides/online-plant-store-kerala' },
+      { label: 'Tamil Nadu', path: '/guides/online-plant-store-tamil-nadu' },
+      { label: 'Karnataka', path: '/guides/online-plant-store-karnataka' },
+      { label: 'Bengaluru', path: '/guides/plant-delivery-bangalore' },
+      { label: 'Chennai', path: '/guides/plant-delivery-chennai' },
+      { label: 'Hyderabad', path: '/guides/plant-delivery-hyderabad' },
+      { label: 'Mumbai', path: '/guides/plant-delivery-mumbai' },
+      { label: 'Delhi NCR', path: '/guides/plant-delivery-delhi-ncr' },
+    ],
+  },
 ];
 
 const socialLinks = [
@@ -70,7 +84,7 @@ export default function Footer() {
   return (
     <footer className="bg-[var(--bg-tertiary)]">
       <div className="mx-auto max-w-7xl px-5 pt-8 pb-28 md:py-12">
-        <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        <div className="grid gap-8 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.75fr)]">
           {/* Brand */}
           <div>
             <div className="flex items-center gap-2.5">
@@ -124,7 +138,7 @@ export default function Footer() {
           </div>
 
           {/* Link columns */}
-          <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
             {footerColumns.map((column) => (
               <div key={column.heading}>
                 <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)]">

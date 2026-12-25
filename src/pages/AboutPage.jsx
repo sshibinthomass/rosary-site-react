@@ -2,7 +2,7 @@ import Icon from '../components/Icon';
 import SEO from '../components/SEO';
 import { DeepPanel, NumberedStep, PageBar, PhotoBanner } from '../components/storefront';
 import { NURSERY_ADDRESS_LINES, NURSERY_MAP_URL } from '../config/constants';
-import reviewsData from '../data/reviews.json';
+import reviewsData from '../data/reviews.json' with { type: 'json' };
 import { buildWhatsAppLink } from '../utils/nurseryMessages';
 
 const ABOUT_HERO_IMAGE = '/home/hero-natural-nursery-1200.webp';
@@ -49,8 +49,8 @@ export default function AboutPage() {
   return (
     <div className="animate-fade-in mx-auto max-w-2xl pb-8">
       <SEO
-        title="About Us"
-        description="Learn about Rosary Plant House — a nursery in the Nilgiris, Coonoor, bringing beautiful succulents, cacti and indoor plants to your home."
+        title="About Us | Nilgiris Farm-Direct Online Plant Store"
+        description="Women-led nursery in Coonoor, The Nilgiris — growing succulents, cacti and indoor plants bench-direct and shipping bare-root across Kerala, Tamil Nadu, Karnataka and major Indian cities."
         canonicalUrl="https://rosaryplanthouse.com/about"
       />
 
@@ -59,20 +59,23 @@ export default function AboutPage() {
       <PhotoBanner
         src={ABOUT_HERO_IMAGE}
         alt="The Rosary Plant House nursery in Coonoor"
-        eyebrow="Women-led · Coonoor"
-        title="A small nursery in the Nilgiris"
+        eyebrow="Women-led · Nilgiris Farm-Direct Store"
+        title="Grown in the Nilgiris, delivered across South India & major cities"
           titleAs="h1"
         height="h-[300px]"
       />
 
       <p className="mt-6 text-base leading-[1.7] text-[var(--text-secondary)]">
-        Rosary Plant House is a women-led family nursery in Coonoor. Every plant we sell comes
-        directly from our own benches — we grow it, we propagate it, we pack it. Nothing is bought
-        in from a wholesaler and resold.
+        Rosary Plant House is a women-led family nursery in Coonoor, right at the Tamil
+        Nadu–Kerala–Karnataka tri-junction in The Nilgiris. Every plant we sell comes directly from
+        our own benches — we grow it, we propagate it, we pack it bare-root. Nothing is bought in
+        from a wholesaler and resold.
       </p>
       <p className="mt-4 text-base leading-[1.7] text-[var(--text-secondary)]">
-        That is the whole reason we can tell you how a plant behaves in an Indian home. We have
-        watched it grow through our own monsoons.
+        From that tri-junction bench, we dispatch every Monday and Wednesday after prior-day
+        payment — reaching Tamil Nadu and Bengaluru in 1–2 days, Kerala, Karnataka and South India
+        in 2–3 days, and major Indian cities in 4–5 days. That is also why we can tell you how a
+        plant behaves in an Indian home: we have watched it grow through our own monsoons.
       </p>
 
       <div className="mt-6 grid grid-cols-2 gap-2.5">

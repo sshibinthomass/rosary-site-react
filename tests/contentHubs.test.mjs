@@ -23,7 +23,7 @@ const rootDir = path.resolve('.');
 test('content hubs cover priority SEO and AI-answer themes', () => {
   const slugs = CONTENT_HUBS.map((hub) => hub.slug);
 
-  assert.ok(CONTENT_HUBS.length >= 20, 'high-intent static content hubs should exist');
+  assert.ok(CONTENT_HUBS.length >= 27, 'high-intent static content hubs should exist');
   assert.equal(new Set(slugs).size, slugs.length, 'content hub slugs should be unique');
   assert.ok(slugs.includes('succulents-in-india'));
   assert.ok(slugs.includes('low-water-balcony-plants'));
@@ -42,6 +42,13 @@ test('content hubs cover priority SEO and AI-answer themes', () => {
   assert.ok(slugs.includes('online-plant-store-kerala'));
   assert.ok(slugs.includes('online-plant-store-tamil-nadu'));
   assert.ok(slugs.includes('online-plant-store-karnataka'));
+  assert.ok(slugs.includes('plant-delivery-hyderabad'));
+  assert.ok(slugs.includes('plant-delivery-mumbai'));
+  assert.ok(slugs.includes('plant-delivery-pune'));
+  assert.ok(slugs.includes('plant-delivery-delhi-ncr'));
+  assert.ok(slugs.includes('plant-delivery-kolkata'));
+  assert.ok(slugs.includes('vishnu-kamal-kuberakshi-succulents-india'));
+  assert.ok(slugs.includes('succulent-return-gifts-india'));
 });
 
 test('each content hub has crawlable answer sections, FAQs, and canonical path data', () => {
@@ -340,4 +347,114 @@ test('guide topic classification and reading-time estimator include regional ter
 
   assert.equal(getContentHubTopicLabel(hubFixture), 'Delivery & Cities');
   assert.ok(estimateContentHubReadMinutes(hubFixture) >= 5, 'table cells should contribute to estimated read minutes');
+});
+
+test('pan-India metro delivery hubs and auspicious/gifting buying hubs include tables, genuine guidance, aliases, and cross-links', () => {
+  const metroAndBuyingSlugs = [
+    'plant-delivery-hyderabad',
+    'plant-delivery-mumbai',
+    'plant-delivery-pune',
+    'plant-delivery-delhi-ncr',
+    'plant-delivery-kolkata',
+    'vishnu-kamal-kuberakshi-succulents-india',
+    'succulent-return-gifts-india',
+  ];
+
+  for (const slug of metroAndBuyingSlugs) {
+    const hub = getContentHubBySlug(slug);
+    assert.ok(hub, `${slug} should exist`);
+
+    const tableSections = (hub.sections || []).filter((section) => section.table);
+    assert.ok(tableSections.length >= 1, `${slug} should contain at least one section with a comparison table`);
+
+    for (const section of tableSections) {
+      const { headers, rows } = section.table;
+      assert.ok(Array.isArray(headers) && headers.length >= 3, `${slug} table should have at least 3 headers`);
+      assert.ok(Array.isArray(rows) && rows.length >= 3, `${slug} table should have at least 3 rows`);
+      for (const row of rows) {
+        assert.ok(Array.isArray(row), `${slug} table row must be an array`);
+        assert.equal(row.length, headers.length, `${slug} table row length should match headers length`);
+      }
+    }
+  }
+
+  const hyderabadText = flattenHubCopy(getContentHubBySlug('plant-delivery-hyderabad'));
+  assert.match(hyderabadText, /Hyderabad/);
+  assert.match(hyderabadText, /Secunderabad/);
+  assert.match(hyderabadText, /Gachibowli/);
+  assert.match(hyderabadText, /Kondapur/);
+  assert.match(hyderabadText, /Jubilee Hills/);
+  assert.match(hyderabadText, /42°C|42 C/);
+  assert.match(hyderabadText, /2[–-]3 days/);
+
+  const mumbaiText = flattenHubCopy(getContentHubBySlug('plant-delivery-mumbai'));
+  assert.match(mumbaiText, /Mumbai/);
+  assert.match(mumbaiText, /Navi Mumbai/);
+  assert.match(mumbaiText, /Thane/);
+  assert.match(mumbaiText, /monsoon/i);
+  assert.match(mumbaiText, /4[–-]5 days/);
+
+  const puneText = flattenHubCopy(getContentHubBySlug('plant-delivery-pune'));
+  assert.match(puneText, /Pune/);
+  assert.match(puneText, /Pimpri-Chinchwad/);
+  assert.match(puneText, /Echeveria/);
+  assert.match(puneText, /4[–-]5 days/);
+
+  const delhiText = flattenHubCopy(getContentHubBySlug('plant-delivery-delhi-ncr'));
+  assert.match(delhiText, /New Delhi/);
+  assert.match(delhiText, /Gurugram/);
+  assert.match(delhiText, /Noida/);
+  assert.match(delhiText, /Ghaziabad/);
+  assert.match(delhiText, /Faridabad/);
+  assert.match(delhiText, /45°C|45 C/);
+  assert.match(delhiText, /5°C|5 C/);
+  assert.match(delhiText, /4[–-]5 days/);
+
+  const kolkataText = flattenHubCopy(getContentHubBySlug('plant-delivery-kolkata'));
+  assert.match(kolkataText, /Kolkata/);
+  assert.match(kolkataText, /gritty/i);
+  assert.match(kolkataText, /Sumana Mandal/i);
+  assert.match(kolkataText, /12/);
+  assert.match(kolkataText, /4[–-]5 days/);
+
+  const auspiciousText = flattenHubCopy(getContentHubBySlug('vishnu-kamal-kuberakshi-succulents-india'));
+  assert.match(auspiciousText, /Lakshmi Kamal/);
+  assert.match(auspiciousText, /Vishnu Kamal/);
+  assert.match(auspiciousText, /Kuberakshi/);
+  assert.match(auspiciousText, /Dhan Lakshmi/);
+  assert.match(auspiciousText, /Sempervivum/);
+  assert.match(auspiciousText, /Crassula|Jade/);
+
+  const giftsText = flattenHubCopy(getContentHubBySlug('succulent-return-gifts-india'));
+  assert.match(giftsText, /Thamboolam/);
+  assert.match(giftsText, /Gruhapravesham|housewarming/i);
+  assert.match(giftsText, /corporate/i);
+  assert.match(giftsText, /Bengaluru/);
+  assert.match(giftsText, /Chennai/);
+  assert.match(giftsText, /Kochi/);
+  assert.match(giftsText, /Coimbatore/);
+  assert.match(giftsText, /Hyderabad/);
+
+  const aliasLinks = getProductRelatedSeoLinks({
+    seo: {
+      relatedCareGuides: ['vishnu-kamal', 'kuberakshi', 'return-gifts'],
+    },
+  });
+  assert.deepEqual(
+    aliasLinks.careGuides.map((link) => link.path),
+    [
+      '/guides/vishnu-kamal-kuberakshi-succulents-india',
+      '/guides/succulent-return-gifts-india',
+    ],
+  );
+
+  const southIndiaHub = getContentHubBySlug('best-online-plant-store-south-india');
+  assert.ok(southIndiaHub.relatedHubSlugs.includes('plant-delivery-hyderabad'));
+  assert.ok(southIndiaHub.relatedHubSlugs.includes('succulent-return-gifts-india'));
+
+  const lakshmiHub = getContentHubBySlug('lakshmi-kamal-care-india');
+  assert.ok(lakshmiHub.relatedHubSlugs.includes('vishnu-kamal-kuberakshi-succulents-india'));
+
+  const tamilNaduText = flattenHubCopy(getContentHubBySlug('online-plant-store-tamil-nadu'));
+  assert.doesNotMatch(tamilNaduText, /overnight/i);
 });

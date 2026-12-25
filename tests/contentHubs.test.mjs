@@ -6,11 +6,14 @@ import test from 'node:test';
 import {
   CONTENT_HUBS,
   GUIDE_IMAGE_ASSETS,
+  GUIDE_TOPICS,
+  estimateContentHubReadMinutes,
   getContentHubBySlug,
   getContentHubImage,
   getContentHubImageAlt,
   getContentHubPath,
   getContentHubProducts,
+  getContentHubTopicLabel,
   getRelatedProductLinks,
   getProductRelatedSeoLinks,
 } from '../src/utils/contentHubs.js';
@@ -20,7 +23,7 @@ const rootDir = path.resolve('.');
 test('content hubs cover priority SEO and AI-answer themes', () => {
   const slugs = CONTENT_HUBS.map((hub) => hub.slug);
 
-  assert.ok(CONTENT_HUBS.length >= 16, 'high-intent static content hubs should exist');
+  assert.ok(CONTENT_HUBS.length >= 20, 'high-intent static content hubs should exist');
   assert.equal(new Set(slugs).size, slugs.length, 'content hub slugs should be unique');
   assert.ok(slugs.includes('succulents-in-india'));
   assert.ok(slugs.includes('low-water-balcony-plants'));
@@ -35,6 +38,10 @@ test('content hubs cover priority SEO and AI-answer themes', () => {
   assert.ok(slugs.includes('coonoor-plant-nursery'));
   assert.ok(slugs.includes('lakshmi-kamal-care-india'));
   assert.ok(slugs.includes('coonoor-ooty-plant-nursery'));
+  assert.ok(slugs.includes('best-online-plant-store-south-india'));
+  assert.ok(slugs.includes('online-plant-store-kerala'));
+  assert.ok(slugs.includes('online-plant-store-tamil-nadu'));
+  assert.ok(slugs.includes('online-plant-store-karnataka'));
 });
 
 test('each content hub has crawlable answer sections, FAQs, and canonical path data', () => {
@@ -223,4 +230,114 @@ test('all relatedHubSlugs resolve to valid content hubs and Lakshmi Kamal hub ra
   ]);
 
   assert.equal(matches[0].id, '6');
+});
+
+function flattenHubCopy(hub) {
+  return [
+    hub.title,
+    hub.h1,
+    hub.metaDescription,
+    hub.intro,
+    hub.answer,
+    ...(hub.sections || []).flatMap((section) => [
+      section.heading,
+      ...(section.body || []),
+      ...(section.bullets || []),
+      section.table?.caption || '',
+      ...(section.table?.headers || []),
+      ...((section.table?.rows || []).flat()),
+    ]),
+    ...(hub.faqs || []).flatMap((faq) => [faq.question, faq.answer]),
+  ].join(' ');
+}
+
+test('South India flagship, tri-state, and metro hubs include valid comparison tables and genuine regional guidance', () => {
+  const tableHubSlugs = [
+    'best-online-plant-store-south-india',
+    'online-plant-store-kerala',
+    'online-plant-store-tamil-nadu',
+    'online-plant-store-karnataka',
+    'plant-delivery-bangalore',
+    'plant-delivery-chennai',
+  ];
+
+  for (const slug of tableHubSlugs) {
+    const hub = getContentHubBySlug(slug);
+    assert.ok(hub, `${slug} should exist`);
+
+    const tableSections = (hub.sections || []).filter((section) => section.table);
+    assert.ok(tableSections.length >= 1, `${slug} should contain at least one section with a comparison table`);
+
+    for (const section of tableSections) {
+      const { headers, rows } = section.table;
+      assert.ok(Array.isArray(headers) && headers.length >= 3, `${slug} table should have at least 3 headers`);
+      assert.ok(Array.isArray(rows) && rows.length >= 3, `${slug} table should have at least 3 rows`);
+      for (const row of rows) {
+        assert.ok(Array.isArray(row), `${slug} table row must be an array`);
+        assert.equal(row.length, headers.length, `${slug} table row length should match headers length`);
+      }
+    }
+  }
+
+  const keralaText = flattenHubCopy(getContentHubBySlug('online-plant-store-kerala'));
+  assert.match(keralaText, /Kochi/);
+  assert.match(keralaText, /Thiruvananthapuram/);
+  assert.match(keralaText, /Kozhikode/);
+
+  const tamilNaduText = flattenHubCopy(getContentHubBySlug('online-plant-store-tamil-nadu'));
+  assert.match(tamilNaduText, /Chennai/);
+  assert.match(tamilNaduText, /Coimbatore/);
+  assert.match(tamilNaduText, /Madurai/);
+
+  const karnatakaText = flattenHubCopy(getContentHubBySlug('online-plant-store-karnataka'));
+  assert.match(karnatakaText, /Bengaluru/);
+  assert.match(karnatakaText, /Mysuru/);
+  assert.match(karnatakaText, /Mangaluru/);
+
+  const flagshipText = flattenHubCopy(getContentHubBySlug('best-online-plant-store-south-india'));
+  assert.match(flagshipText, /₹49/);
+  assert.match(flagshipText, /bare-root/i);
+  assert.match(flagshipText, /reseller|mega-store|markup/i);
+  assert.match(flagshipText, /wet-pot|wet soil|rot/i);
+});
+
+test('guide topic classification and reading-time estimator include regional terms and table words', () => {
+  const deliveryTopic = GUIDE_TOPICS.find((topic) => topic.id === 'delivery');
+  assert.equal(deliveryTopic?.label, 'Delivery & Cities');
+  assert.ok(deliveryTopic?.terms.includes('kerala'));
+  assert.ok(deliveryTopic?.terms.includes('tamil nadu'));
+  assert.ok(deliveryTopic?.terms.includes('karnataka'));
+
+  const buyingTopic = GUIDE_TOPICS.find((topic) => topic.id === 'buying');
+  assert.ok(buyingTopic?.terms.includes('store'));
+  assert.ok(buyingTopic?.terms.includes('return gift'));
+
+  const tableWordBlock = Array.from({ length: 180 }, () => 'bengaluru').join(' ');
+  const hubFixture = {
+    slug: 'sample-guide',
+    title: 'Sample Guide',
+    h1: 'Sample guide',
+    metaDescription: 'Sample description',
+    intro: Array.from({ length: 260 }, () => 'succulent').join(' '),
+    answer: Array.from({ length: 260 }, () => 'succulent').join(' '),
+    sections: [
+      {
+        heading: 'Comparison',
+        body: [],
+        table: {
+          caption: 'Kerala Tamil Nadu Karnataka transit comparison',
+          headers: ['Region', 'Transit', 'Notes'],
+          rows: [
+            ['Kerala', '2-3 days', tableWordBlock],
+            ['Tamil Nadu', '1-2 days', tableWordBlock],
+            ['Karnataka', '2-3 days', tableWordBlock],
+          ],
+        },
+      },
+    ],
+    faqs: [],
+  };
+
+  assert.equal(getContentHubTopicLabel(hubFixture), 'Delivery & Cities');
+  assert.ok(estimateContentHubReadMinutes(hubFixture) >= 5, 'table cells should contribute to estimated read minutes');
 });

@@ -430,6 +430,16 @@ export const CONTENT_HUBS = Object.freeze([
           'Covered Bangalore balconies often suit succulents, cactus, Jade, Crassula, Aloe, Haworthia and hanging plants when there is bright light and airflow.',
           'If your balcony receives harsh direct afternoon sun, introduce newly delivered plants gradually instead of moving them straight into the hottest spot.',
         ],
+        table: {
+          caption: 'Bengaluru apartment balcony exposures and plant matching',
+          headers: ['Balcony Exposure', 'Light & Airflow', 'Best Plant Picks', 'Bengaluru Watering Note'],
+          rows: [
+            ['East-facing covered balcony', '3–4 hrs gentle morning sun, mild breeze', 'Echeveria, Sempervivum, Jade, Crassula, Sedum', 'Water every 7–10 days once gritty mix dries fully'],
+            ['South / West high-rise balcony', 'Strong afternoon glare and dry wind', 'Columnar & flowering cacti, Aloe, hardy Agave-type rosettes', 'Acclimate over 7 days; check faster wind drying in summer'],
+            ['Bright utility or window ledge', 'Filtered daylight without direct rain', 'Haworthia, Peperomia, Gasteria, Sansevieria', 'Water every 10–14 days; keep pot holes clear'],
+            ['Open terrace edge (rain-exposed)', 'Full sky light plus monsoon showers', 'Hardy Sedum, Jade, cactus under rain overhang', 'Shift under cover during June–October wet spells'],
+          ],
+        },
       },
       {
         heading: 'Support after delivery',
@@ -452,7 +462,7 @@ export const CONTENT_HUBS = Object.freeze([
         answer: 'Succulents, cactus plants, Jade, Crassula, Aloe, Haworthia and hanging plants can work well in bright covered balconies.',
       },
     ],
-    relatedHubSlugs: ['low-water-balcony-plants', 'buy-succulents-online-india', 'hanging-plants-balcony'],
+    relatedHubSlugs: ['online-plant-store-karnataka', 'best-online-plant-store-south-india', 'low-water-balcony-plants', 'hanging-plants-balcony'],
   },
   {
     slug: 'plant-delivery-chennai',
@@ -482,6 +492,16 @@ export const CONTENT_HUBS = Object.freeze([
           'Humidity slows drying, so avoid daily watering. Use drainage holes, bright light and airflow so succulent and cactus roots do not stay wet.',
           'During rainy spells, keep plants away from direct rain splash and reduce watering until the potting mix dries properly.',
         ],
+        table: {
+          caption: 'Seasonal succulent & cactus care calendar for Chennai coastal homes',
+          headers: ['Chennai Season', 'Weather Challenge', 'Balcony Placement', 'Watering & Soil Rule'],
+          rows: [
+            ['Apr–Jun (Agni Nakshatram summer)', '38–42°C heat with warm coastal breeze', 'Morning sun only; shade from harsh 12–4 PM glare', 'Deep soak once dry (every 6–9 days) in 65% gritty mix'],
+            ['Jul–Sep (SW monsoon showers)', 'Warm muggy air and intermittent evening rain', 'Bright airy covered balcony with ceiling/cross breeze', 'Stretch gaps to 10–14 days; never leave water in saucers'],
+            ['Oct–Dec (NE monsoon deluge)', 'Multi-day cyclones, 85%+ humidity, low sun', 'Dry inner balcony ledge shielded from wind-driven rain', 'Pause watering for 2–3 weeks if humid; clear dead leaves'],
+            ['Jan–Mar (Mild coastal winter)', 'Pleasant 24–31°C sun and cleaner sea breeze', 'Brightest east or south balcony rail for compact growth', 'Best repotting window after bare-root Coonoor delivery'],
+          ],
+        },
       },
       {
         heading: 'Good Chennai plant choices',
@@ -504,7 +524,7 @@ export const CONTENT_HUBS = Object.freeze([
         answer: 'Yes, cactus plants can grow in bright, airy spots with gritty soil and protection from repeated rain.',
       },
     ],
-    relatedHubSlugs: ['monsoon-succulent-care', 'cactus-care-india', 'buy-succulents-online-india'],
+    relatedHubSlugs: ['online-plant-store-tamil-nadu', 'best-online-plant-store-south-india', 'monsoon-succulent-care', 'cactus-care-india'],
   },
   {
     slug: 'low-maintenance-balcony-plants',
@@ -882,7 +902,294 @@ export const CONTENT_HUBS = Object.freeze([
         answer: 'Keep newly delivered plants in bright shade for a few days, pot them in fast-draining gritty soil, introduce morning sun gradually, and water only after the potting mix dries fully.',
       },
     ],
-    relatedHubSlugs: ['coonoor-plant-nursery', 'buy-succulents-online-india', 'plant-delivery-bangalore', 'plant-delivery-chennai'],
+    relatedHubSlugs: ['coonoor-plant-nursery', 'best-online-plant-store-south-india', 'online-plant-store-tamil-nadu', 'online-plant-store-kerala'],
+  },
+  {
+    slug: 'best-online-plant-store-south-india',
+    title: 'Best Online Plant Store in South India: Nilgiris Grower Guide',
+    h1: 'Best online plant store in South India: farm-direct Nilgiris succulents, cacti & indoor plants',
+    metaDescription: 'Order farm-direct succulents, cacti & indoor plants from ₹49 across South India. Coonoor Nilgiris bare-root packing with 1–3 day delivery to TN, KA, KL, TS & AP.',
+    intro: 'Choosing an online plant store in South India comes down to two things most buyers only discover after unboxing: whether the plants were hardened by an actual grower or resold from a dark city warehouse, and whether they travel dry enough to survive warm southern transit without stem rot. Grown in Coonoor, The Nilgiris (Tamil Nadu), our catalogue ships directly across Tamil Nadu, Karnataka, Kerala, Telangana, and Andhra Pradesh with varieties starting from ₹49.',
+    answer: 'For buyers in South India, a farm-direct Nilgiris nursery beats national mega-store resellers on price (varieties from ₹49 vs ₹249+ wet-pot markups), transit speed (1–2 days to Bangalore and Tamil Nadu; 2–3 days across Kerala, Karnataka, Telangana, and Andhra Pradesh from Monday and Wednesday dispatch), and rot-safe bare-root packing.',
+    image: GUIDE_IMAGE_ASSETS.group,
+    imageAlt: 'Farm-direct Nilgiris succulents and cacti at Rosary Plant House for South India delivery',
+    productFilters: {
+      categories: ['Succulent', 'Cactus', 'Echeveria', 'Haworthia', 'Jade', 'Crassula', 'Aloe', 'Indoor', 'Hanging'],
+      keywords: ['south india', 'succulent', 'cactus', 'echeveria', 'haworthia', 'jade', 'aloe', 'indoor', 'hanging'],
+      watering: ['Low', 'Moderate/Medium', 'Moderate', 'Medium'],
+    },
+    sections: [
+      {
+        heading: 'Farm-direct Nilgiris nursery vs national mega-store resellers',
+        body: [
+          'Large pan-India plant aggregators price entry-level succulents at ₹249 to ₹399 because they bundle heavy plastic pots, saturated cocopeat, and multi-tier warehouse handling into every SKU. When a watered pot sits inside a sealed carton for five to seven days across warm highway hubs, wet soil steams around the root collar and triggers mushy translucent leaves before the box even reaches you.',
+          'Shipping directly from Coonoor in The Nilgiris flips both economics and plant survival. Cool mountain nights and high-elevation light build compact rosettes and thick stems, while bare-root packing — wrapping dry roots in tissue, cotton, and light cocopeat — eliminates wet-pot rot and keeps individual varieties affordable from ₹49 onwards (no pot included unless specifically stated on the product page).',
+        ],
+        table: {
+          caption: 'Comparing online plant buying options for South Indian homes',
+          headers: ['Buying Factor', 'Nilgiris Farm-Direct (Coonoor)', 'National Mega-Store Reseller', 'Unlabelled Local Roadside Stall'],
+          rows: [
+            ['Starting plant price', 'From ₹49 per plant (recommend 5+ plants per parcel)', '₹249–₹499+ with bundled pot & aggregator markup', '₹100–₹250 depending on city seasonal stock'],
+            ['Transit method & rot risk', 'Dry bare-root in tissue, cotton & cocopeat; minimal rot risk', 'Shipped in damp/wet nursery pots; high heat-steam rot risk', 'Potted in heavy red clay that compacts on balconies'],
+            ['South India transit time', '1–2 days (TN & Bangalore); 2–3 days (KL, KA, TS, AP)', '4–8 days across multi-warehouse courier hubs', 'Same-day carry, limited to 5–10 common varieties'],
+            ['Plant acclimation & ID', 'Nilgiris elevation-grown with verified botanical names', 'Polyhouse-forced foliage often stretched in dark storage', 'Rarely labelled by species or light requirement'],
+            ['Post-delivery support', 'Direct grower WhatsApp (9 AM–9 PM daily) + damage policy', 'Ticket chatbot with generic watering templates', 'No after-sale replacement or care troubleshooting'],
+          ],
+        },
+      },
+      {
+        heading: 'Dispatch schedule, South India ETAs, and bare-root unboxing',
+        body: [
+          'Every order is prepared fresh after payment and dispatched on the nearest Monday or Wednesday when payment is completed by the previous day. Avoiding late-week dispatch prevents live plants from sitting idle in Sunday courier sorting hubs.',
+          'From Coonoor, parcels reach Tamil Nadu and Bangalore in 1–2 days from dispatch, wider Kerala, Karnataka, Telangana, and Andhra Pradesh in 2–3 days, and other serviceable major Indian cities in 4–5 days. DTDC is our default courier, while Speed Post or Professional Courier can be considered on request with delay risk handled by the customer.',
+        ],
+        bullets: [
+          'Prepaid orders via GPay, PayTM, PhonePe, or net banking (cash on delivery is not available).',
+          'A minimum of 5 plants is recommended so location-based delivery charges stay economical.',
+          'Unbox into bright shade, pot into dry gritty mix, and wait 3–5 days before the first watering.',
+        ],
+      },
+      {
+        heading: 'Matching plants to South India’s coastal, plateau, and plains climates',
+        body: [
+          'South India spans four distinct growing environments within a two-day courier radius. Deccan plateau apartments in Bengaluru, Mysuru, and Hyderabad enjoy dry breezes that suit sun-loving Echeveria, Sempervivum, Sedum, and flowering cacti. Humid coastal belts in Chennai, Kochi, Mangaluru, and Visakhapatnam reward rain-sheltered Haworthia, Gasteria, Aloe, Jade, and gritty 65% mineral mixes.',
+          'If any plant suffers genuine transit damage, record an unboxing video (preferred; photos are also accepted) on the delivery day or the following day. Transit-damaged plants are replaced with your next order, or refunded if you prefer.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Why are bare-root succulents safer to ship across South India than potted plants?',
+        answer: 'Wet soil sealed inside a dark courier carton heats up in South Indian weather and rots fine succulent roots within 48 hours. Bare-root shipping wraps dry, rested roots in breathable tissue, cotton, and cocopeat where needed so plants arrive firm and ready for clean, fast-draining soil.',
+      },
+      {
+        question: 'How fast does delivery reach Tamil Nadu, Karnataka, Kerala, Telangana, and Andhra Pradesh?',
+        answer: 'From Monday and Wednesday dispatch (for orders paid by the previous day), expected delivery is 1–2 days for Bangalore and Tamil Nadu, and 2–3 days across Kerala, Karnataka, Telangana, and Andhra Pradesh.',
+      },
+      {
+        question: 'Is cash on delivery (COD) available for South India plant orders?',
+        answer: 'No, cash on delivery is not available because refused COD return parcels kill live plants in reverse transit. You can pay securely via GPay, PayTM, PhonePe, or net banking.',
+      },
+      {
+        question: 'Do ₹49+ online plants come with pots?',
+        answer: 'Plants are shipped bare-rooted without pots unless a pot is explicitly mentioned on that product listing. This keeps both plant pricing and parcel weight low while preventing cracked pots and wet-soil transit damage.',
+      },
+    ],
+    relatedHubSlugs: ['online-plant-store-kerala', 'online-plant-store-tamil-nadu', 'online-plant-store-karnataka', 'coonoor-ooty-plant-nursery'],
+  },
+  {
+    slug: 'online-plant-store-kerala',
+    title: 'Online Plant Store in Kerala: Monsoon-Safe Succulents & Cacti',
+    h1: 'Online plant store for Kerala: Nilgiris succulents, cacti & indoor plants delivered in 2–3 days',
+    metaDescription: 'Buy succulents, cacti & indoor plants online in Kerala from Coonoor (Nilgiris). Bare-root 2–3 day delivery to Kochi, Thiruvananthapuram, Kozhikode & Thrissur.',
+    intro: 'Growing succulents and cacti in Kerala works reliably once you stop following North Indian or European care advice. Between the heavy Southwest monsoon (Edavappathi) from June to September and the Northeast monsoon (Thulavarsham) through October and November, Kerala homes experience months of 80–90% humidity where standard nursery red soil stays soggy for weeks. Shipping just across the Western Ghats from Coonoor in The Nilgiris, we deliver bare-root, mountain-hardened plants across Kerala in 2–3 days from dispatch.',
+    answer: 'Rosary Plant House delivers Nilgiris-grown succulents, cacti, and indoor plants across Kerala — including Kochi, Thiruvananthapuram, Kozhikode, Thrissur, Kottayam, Palakkad, Kannur, and Kollam — in 2–3 days from Monday and Wednesday dispatch. Grow them on rain-sheltered verandahs or sit-outs in terracotta pots with 65–70% mineral grit.',
+    image: GUIDE_IMAGE_ASSETS.delivery,
+    imageAlt: 'Bare-root Nilgiris succulents packed at Rosary Plant House for Kerala monsoon-safe delivery',
+    productFilters: {
+      categories: ['Haworthia', 'Aloe', 'Jade', 'Crassula', 'Cactus', 'Succulent', 'Indoor', 'Hanging', 'Peperomia'],
+      keywords: ['kerala', 'kochi', 'monsoon', 'haworthia', 'aloe', 'jade', 'peperomia', 'hanging', 'indoor'],
+      watering: ['Low', 'Moderate/Medium', 'Moderate', 'Medium'],
+    },
+    sections: [
+      {
+        heading: 'Kerala delivery across Kochi, Thiruvananthapuram, Kozhikode & district towns',
+        body: [
+          'Because Coonoor sits right above the Nilgiri–Wayanad–Palakkad corridor, parcels dispatched on Monday and Wednesday (for payments completed by the previous day) reach Kerala addresses in 2–3 days from dispatch. We regularly serve apartment and independent-home growers in Kochi (Ernakulam), Thiruvananthapuram, Kozhikode, Thrissur, Kottayam, Palakkad, Kannur, and Kollam.',
+          'DTDC is our default courier for fast urban and highway pin codes. For semi-urban panchayats or hillside towns where India Post has stronger last-mile reach, Speed Post or Professional Courier can be considered on request (with any courier delay risk handled by the customer). Cash on delivery is not available; orders are prepaid via GPay, PayTM, PhonePe, or net banking.',
+        ],
+      },
+      {
+        heading: 'Thriving through Edavappathi & Thulavarsham: verandah and sit-out horticulture',
+        body: [
+          'In Kerala, open courtyard rain is the number-one killer of rosette succulents. Instead of open terraces, use your covered sit-out, east-facing verandah parapet, or airy apartment balcony recessed behind a roof overhang where bright sky glare enters without wind-driven rain splash.',
+          'Skip Kerala garden red earth (laterite loam) and pure cocopeat — both hold moisture during Edavappathi and Thulavarsham. Pot bare-root arrivals into unglazed terracotta or slotted plastic pots filled with 65–70% mineral grit (pumice, perlite, charcoal chips, or washed coarse river sand) and only 30–35% sifted compost or cocopeat.',
+        ],
+        table: {
+          caption: 'Kerala micro-climate plant guide from coastal plains to the Palakkad Gap',
+          headers: ['Kerala Zone & Cities', 'Humidity & Rain Profile', 'Recommended Varieties', 'Verandah & Potting Strategy'],
+          rows: [
+            ['Coastal belt (Kochi, Thiruvananthapuram, Kozhikode, Kollam, Kannur)', 'High year-round sea humidity + heavy Edavappathi rain', 'Haworthia, Aloe, Gasteria, Sansevieria, Peperomia, hardy cacti', '70% mineral grit in terracotta; bright sit-out away from sea-wind spray'],
+            ['Central midlands (Thrissur, Kottayam, Pathanamthitta, Malappuram)', 'Dense monsoon cloud cover followed by warm humid sun breaks', 'Jade, Crassula, Haworthia, trailing Sedum, Gymnocalycium cacti', 'Raise pots on airy stands; pause watering 14–21 days during continuous rain'],
+            ['Palakkad Gap & drier eastern belt (Palakkad, Chittur)', 'Breezier dry summer heat with shorter rain stagnation', 'Echeveria, Sempervivum, columnar cacti, Jade, Aloe', 'Morning sun with afternoon summer shade; 60% gritty succulent mix'],
+          ],
+        },
+      },
+      {
+        heading: 'Bare-root unboxing and monsoon rot prevention in Kerala',
+        body: [
+          'Plants arrive bare-rooted (no pot unless stated), cushioned individually in dry tissue, cotton, and cocopeat as needed so humidity never festers inside the parcel. Unwrap every plant immediately on arrival, brush off loose packing fibres, and rest them on newspaper under a ceiling fan for a day before potting into dry gritty mix.',
+          'If a parcel ever arrives with transit damage, share an unboxing video (preferred; photos also accepted) on the delivery day or the next day on WhatsApp (+91 79040 50237, 9 AM to 9 PM daily) for a replacement with your next order or a refund if required.',
+        ],
+        bullets: [
+          'Never leave water trays under pots during June–November monsoon months.',
+          'Clear dried lower leaves promptly so mealybugs and damp fungus find no hiding spots.',
+          'Water only when a wooden skewer pushed deep into the pot comes out bone dry.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'How many days does plant delivery take from Coonoor to Kerala?',
+        answer: 'Delivery across Kerala typically takes 2–3 days from dispatch. Paid orders confirmed by Sunday or Tuesday are dispatched on Monday or Wednesday respectively.',
+      },
+      {
+        question: 'Can I request India Post Speed Post for my Kerala pin code?',
+        answer: 'DTDC is our default courier across Kerala, and Speed Post or Professional Courier can be considered on request if it serves your local post office better, with courier delay risk handled by the customer.',
+      },
+      {
+        question: 'Which succulents survive Kerala’s heavy monsoon humidity best?',
+        answer: 'Haworthia, Gasteria, ornamental Aloe, Jade (Crassula ovata), Sansevieria, Peperomia, and Gymnocalycium cacti handle Kerala humidity best when kept under a rain-sheltered sit-out or balcony in a 65–70% gritty terracotta pot.',
+      },
+      {
+        question: 'Should I water bare-root plants right after they arrive in Kerala?',
+        answer: 'No. Pot them into dry, gritty soil first and keep them in bright shade with good fan or breeze airflow for 4–5 days before giving a light first watering.',
+      },
+    ],
+    relatedHubSlugs: ['best-online-plant-store-south-india', 'monsoon-succulent-care', 'root-rot-succulent-care', 'coonoor-ooty-plant-nursery'],
+  },
+  {
+    slug: 'online-plant-store-tamil-nadu',
+    title: 'Online Plant Store in Tamil Nadu: Nilgiris Nursery Delivery',
+    h1: 'Online plant store in Tamil Nadu: Coonoor Nilgiris succulents, cacti & gift plants in 1–2 days',
+    metaDescription: 'Shop Nilgiris-grown succulents, cacti & balcony plants online across Tamil Nadu. 1–2 day bare-root delivery from Coonoor to Chennai, Coimbatore, Madurai & Trichy.',
+    intro: 'Ordering live plants inside Tamil Nadu from a Nilgiris nursery gives you the shortest transit window in the country — just 1–2 days from Coonoor down to the plains. Whether you are styling a humid sea-breeze balcony in Chennai, a breezy verandah in Coimbatore, or a sun-baked terrace edge in Madurai, Trichy, or Salem, mountain-grown succulents and cacti settle smoothly when matched to your district’s summer and Northeast monsoon rhythm.',
+    answer: 'From our nursery in Coonoor (The Nilgiris), Rosary Plant House delivers bare-root succulents, cacti, and indoor plants across Tamil Nadu — including Chennai, Coimbatore, Madurai, Trichy, Salem, Erode, Tiruppur, Vellore, and Tirunelveli — in 1–2 days from Monday and Wednesday dispatch, with varieties starting at ₹49.',
+    image: GUIDE_IMAGE_ASSETS.ceramic,
+    imageAlt: 'Nilgiris succulents and gift-ready plants from Rosary Plant House for Tamil Nadu delivery',
+    productFilters: {
+      categories: ['Succulent', 'Cactus', 'Echeveria', 'Jade', 'Crassula', 'Aloe', 'Haworthia', 'Indoor', 'Hanging'],
+      keywords: ['tamil nadu', 'chennai', 'coimbatore', 'coonoor', 'succulent', 'cactus', 'jade', 'aloe', 'gift'],
+      watering: ['Low', 'Moderate/Medium', 'Moderate', 'Medium'],
+    },
+    sections: [
+      {
+        heading: '1–2 day intra-state dispatch across Chennai, Coimbatore, Madurai & Trichy',
+        body: [
+          'Because Rosary Plant House grows and packs right in Samayapuram, Alwarpet, Coonoor (643102), intra-state Tamil Nadu parcels spend minimal hours on the road. Orders paid by Sunday or Tuesday leave on Monday or Wednesday via DTDC (with Speed Post or Professional Courier available on request at customer delay risk), reaching Coimbatore and the Kongu belt overnight and Chennai, Madurai, Trichy, Salem, Vellore, and Tirunelveli within 1–2 days.',
+          'Plants travel bare-rooted in tissue, cotton, and cocopeat (no pot included unless mentioned) to prevent cracked planters and wet-soil rot. Payments are accepted via GPay, PayTM, PhonePe, and net banking; cash on delivery is not available.',
+        ],
+      },
+      {
+        heading: 'Micro-climate care: coastal Chennai vs Coimbatore foothills vs Madurai & Trichy heat',
+        body: [
+          'Tamil Nadu has three distinct succulent calendars. Coastal Chennai and Chengalpattu combine year-round humidity with heavy October–December Northeast monsoon cyclones, demanding airy covered balconies and fast-draining mineral grit. Coimbatore, Pollachi, and Erode enjoy milder Western Ghats breezes where rosette Echeveria and Sempervivum colour up vividly.',
+          'Across interior plains such as Madurai, Trichy, Karur, Salem, and Tirunelveli, dry April–June Agni Nakshatram afternoons climb past 40°C. Give plants bright 7–11 AM morning sun and shield them from direct afternoon slab heat behind a 35–50% shade net or recessed east balcony wall.',
+        ],
+        table: {
+          caption: 'Tamil Nadu regional climate guide & Coonoor delivery overview',
+          headers: ['Tamil Nadu Region', 'Transit ETA', 'Best Nilgiris Plant Picks', 'Key Seasonal Adjustment'],
+          rows: [
+            ['Coastal Coromandel (Chennai, Tambaram, OMR, Thoothukudi)', '1–2 days', 'Haworthia, Aloe, Jade, Crassula, Gymnocalycium & Mammillaria cacti', 'Keep dry & rain-sheltered during Oct–Dec NE monsoon cyclones'],
+            ['Kongu & Ghats foothills (Coimbatore, Tiruppur, Erode, Pollachi)', '1–2 days', 'Echeveria, Sempervivum (Lakshmi Kamal), Sedum, hanging succulents', 'Ideal year-round morning sun; water every 7–10 days in gritty mix'],
+            ['Central & Southern plains (Madurai, Trichy, Salem, Vellore, Tirunelveli)', '1–2 days', 'Cacti, Jade, Aloe, Crassula, Sansevieria, hardy Sedum', 'Block harsh 12–4 PM summer glare; soak deeply once pot dries fully'],
+          ],
+        },
+      },
+      {
+        heading: 'Live succulent Thamboolam & return gifts for Tamil Nadu weddings and housewarmings',
+        body: [
+          'Compact Nilgiris succulents, Jade (Kuberakshi), and Lakshmi Kamal rosettes are popular across Chennai, Coimbatore, and Madurai for eco-friendly wedding Thamboolam bags, Grahapravesam (housewarming) favours, and corporate desk gifts. Because bare-root plants start from ₹49, hosts can pair healthy mountain-grown rosettes with locally sourced terracotta or ceramic cups without paying ₹250+ per piece to city gift resellers.',
+          'For multi-plant gifting advice or variety selection, message our Coonoor nursery team on WhatsApp (+91 79040 50237, 9 AM–9 PM daily) at least one dispatch cycle ahead so plants can settle for a few days before your event.',
+        ],
+        bullets: [
+          'Order at least 5+ plants to make delivery charges economical across Tamil Nadu.',
+          'Include a simple care tag advising guests to keep gifts by a bright window and water once a week.',
+          'Report any rare transit damage with an unboxing video on delivery day or the next day for support.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'How fast do plants reach Chennai, Coimbatore, and Madurai from Coonoor?',
+        answer: 'Expected delivery across Tamil Nadu is 1–2 days from dispatch. Orders paid by the previous day are dispatched every Monday and Wednesday.',
+      },
+      {
+        question: 'Can Nilgiris succulents survive hot summers in Madurai, Trichy, or Chennai?',
+        answer: 'Yes, when acclimated in bright shade for 4–5 days after unboxing, potted in a gritty fast-draining mix, and given morning sun with afternoon shade during peak April–June summer heat.',
+      },
+      {
+        question: 'Can I order bulk succulents for Thamboolam or return gifts in Tamil Nadu?',
+        answer: 'Yes. Many Tamil Nadu buyers order bare-root compact succulents, Jade, and Haworthia from ₹49+ and pot them locally into small ceramic or terracotta planters for wedding and housewarming return gifts. Message us on WhatsApp to plan dispatch timing.',
+      },
+      {
+        question: 'How do I protect balcony succulents during Tamil Nadu’s Oct–Dec Northeast monsoon?',
+        answer: 'Shift pots back from balcony railings so cyclonic rain cannot soak the soil, remove saucers, ensure 60%+ mineral grit in the mix, and stretch watering gaps to 2–3 weeks during overcast humid spells.',
+      },
+    ],
+    relatedHubSlugs: ['best-online-plant-store-south-india', 'plant-delivery-chennai', 'coonoor-ooty-plant-nursery', 'ceramic-pot-succulents'],
+  },
+  {
+    slug: 'online-plant-store-karnataka',
+    title: 'Online Plant Store in Karnataka: Nilgiris Succulents & Cacti',
+    h1: 'Online plant store in Karnataka: 1–2 day Bengaluru & 2–3 day Mysuru, Mangaluru & Hubballi delivery',
+    metaDescription: 'Buy Nilgiris-grown succulents, cacti & indoor plants online in Karnataka. Fast 1–2 day Bangalore & 2–3 day Mysuru, Mangaluru & Hubballi-Dharwad bare-root delivery.',
+    intro: 'Karnataka offers some of India’s best succulent-growing weather on the southern plateau alongside some of its heaviest monsoon rainfall along the Karavali coast. Shipping directly down the Nilgiris–Mysuru highway from Coonoor, our bare-root succulents, cacti, and indoor plants reach Bengaluru in 1–2 days and Mysuru, Mangaluru, Udupi, Hubballi-Dharwad, Belagavi, and Shivamogga in 2–3 days from dispatch.',
+    answer: 'Rosary Plant House ships farm-direct Nilgiris succulents, cacti, and balcony plants across Karnataka: 1–2 days from dispatch to Bengaluru, and 2–3 days across Mysuru, Mangaluru, Udupi, Hubballi-Dharwad, Belagavi, and Tumakuru on Monday and Wednesday dispatch cycles.',
+    image: GUIDE_IMAGE_ASSETS.hanging,
+    imageAlt: 'Balcony succulents and hanging plants from Rosary Plant House for Karnataka homes',
+    productFilters: {
+      categories: ['Succulent', 'Cactus', 'Echeveria', 'Jade', 'Crassula', 'Haworthia', 'Aloe', 'Hanging', 'Indoor'],
+      keywords: ['karnataka', 'bangalore', 'bengaluru', 'balcony', 'succulent', 'cactus', 'echeveria', 'jade', 'hanging'],
+      watering: ['Low', 'Moderate/Medium', 'Moderate', 'Medium'],
+    },
+    sections: [
+      {
+        heading: 'Fast Coonoor-to-Karnataka transit: Bengaluru, Mysuru, coastal & northern hubs',
+        body: [
+          'Coonoor sits just across the Nilgiris–Bandipur–Gundlupet border from southern Karnataka, allowing live parcels to bypass long multi-state air or rail delays. Paid orders completed by Sunday or Tuesday dispatch on Monday or Wednesday, arriving in Bengaluru within 1–2 days and across Mysuru, Mangaluru, Udupi, Hubballi-Dharwad, Belagavi, Shivamogga, Davanagere, and Kalaburagi in 2–3 days.',
+          'DTDC handles standard deliveries, with Speed Post or Professional Courier considered on request for Malnad or semi-urban towns (delay risk handled by the customer). Every plant travels bare-rooted in dry tissue, cotton, and cocopeat — no pot unless stated — and orders are prepaid via GPay, PayTM, PhonePe, or net banking (no COD).',
+        ],
+      },
+      {
+        heading: 'Plateau balconies vs coastal Karavali rain vs North Karnataka dry heat',
+        body: [
+          'A single care routine will not work across all of Karnataka. High-rise apartment balconies in Bengaluru and garden verandahs in Mysuru enjoy mild nights (15–22°C) where rosette Echeveria, Sempervivum, trailing Sedum, and flowering cacti thrive year-round with simple rain cover.',
+          'Along the Karavali coast in Mangaluru, Udupi, and Manipal, relentless June–September Konkan monsoon downpours require sheltered sit-outs, terracotta pots, and 70% mineral grit. Conversely, in Hubballi-Dharwad, Belagavi, Ballari, and Kalaburagi, dry summer heat rewards morning east-balcony light, afternoon shade, and deeper watering once pots dry completely.',
+        ],
+        table: {
+          caption: 'Karnataka micro-climate care & delivery matrix from Coonoor',
+          headers: ['Karnataka Zone & Cities', 'Delivery ETA', 'Top Nilgiris Varieties', 'Local Balcony & Soil Guidance'],
+          rows: [
+            ['Bengaluru high-rise & apartment balconies', '1–2 days', 'Echeveria, Sempervivum, Sedum, Jade, Haworthia, hanging strings', 'Great elevation breeze; watch windy upper-floor drying & Oct rain splash'],
+            ['Mysuru, Mandya, Hassan & Southern Plateau', '2–3 days', 'Full rosette succulent range, flowering cacti, Crassula, Aloe', 'Bright east/south verandahs with 60% gritty mix give peak rosette colour'],
+            ['Coastal Karavali (Mangaluru, Udupi, Manipal, Karwar)', '2–3 days', 'Haworthia, Gasteria, Aloe, Sansevieria, Peperomia, Gymnocalycium', 'Keep strictly under roof overhang in June–Sept; use 70% pumice/sand grit'],
+            ['North Interior (Hubballi-Dharwad, Belagavi, Kalaburagi)', '2–3 days', 'Cacti, Jade, Aloe, Crassula, hardy Sedum', 'Morning sun up to 11:30 AM; shield from dry 38–41°C April–May afternoon glare'],
+          ],
+        },
+      },
+      {
+        heading: 'Unboxing bare-root plants and nursery support for Karnataka buyers',
+        body: [
+          'Unpack your bare-root parcel promptly, rest plants in bright shade away from direct afternoon glass glare, and pot into a dry porous succulent mix. Wait 3–5 days before watering so tiny root hairs callous cleanly after transit.',
+          'We recommend ordering at least 5 plants per box for economical shipping. Should any plant arrive damaged in transit, send an unboxing video (preferred; photos accepted) on delivery day or the following day via WhatsApp (+91 79040 50237, 9 AM–9 PM daily) for replacement with your next order or a refund.',
+        ],
+        bullets: [
+          'Varieties start from ₹49 farm-direct with transparent botanical labels.',
+          'High-floor Bengaluru balconies dry faster in Jan–Apr winds — test soil depth before watering.',
+          'Keep coastal Mangaluru and Malnad pots off wet floor tiles to preserve bottom airflow.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'How long does plant delivery take to Bengaluru vs Mysuru or Mangaluru?',
+        answer: 'From Monday and Wednesday dispatch (for payments completed by the previous day), delivery takes 1–2 days to Bengaluru and 2–3 days to Mysuru, Mangaluru, Udupi, Hubballi-Dharwad, and wider Karnataka.',
+      },
+      {
+        question: 'Why do Nilgiris succulents adapt so well to Bengaluru and Mysuru homes?',
+        answer: 'Coonoor’s cool mountain nights and bright elevation sun produce compact, sturdy rosettes that transition very naturally to Bengaluru and Mysuru’s 750–920m plateau climate with minimal shock.',
+      },
+      {
+        question: 'Can I grow succulents in coastal Mangaluru or Udupi?',
+        answer: 'Yes. Choose humidity-tolerant Haworthia, Aloe, Gasteria, Jade, Peperomia, and hardy cacti, pot them in 70% mineral grit inside draining terracotta pots, and keep them on a rain-protected sit-out or balcony during the Southwest monsoon.',
+      },
+      {
+        question: 'What payment methods are accepted for Karnataka orders?',
+        answer: 'Orders can be paid via GPay, PayTM, PhonePe, or net banking. Cash on delivery is not available.',
+      },
+    ],
+    relatedHubSlugs: ['best-online-plant-store-south-india', 'plant-delivery-bangalore', 'low-water-balcony-plants', 'monsoon-succulent-care'],
   },
 ]);
 
@@ -1273,8 +1580,32 @@ export const GUIDE_TOPICS = Object.freeze([
   { id: 'monsoon', label: 'Monsoon', terms: ['monsoon', 'rain', 'humid'] },
   { id: 'pests', label: 'Pests', terms: ['pest', 'mealybug', 'fungus', 'fungal', 'insect'] },
   { id: 'beginners', label: 'Beginners', terms: ['beginner', 'low maintenance', 'easy', 'simple'] },
-  { id: 'buying', label: 'Buying', terms: ['buy', 'ordering', 'price', 'choos'] },
-  { id: 'delivery', label: 'Delivery', terms: ['deliver', 'dispatch', 'packing', 'transit', 'shipping'] },
+  { id: 'buying', label: 'Buying', terms: ['buy', 'ordering', 'price', 'choos', 'store', 'gift', 'return gift'] },
+  {
+    id: 'delivery',
+    label: 'Delivery & Cities',
+    terms: [
+      'deliver',
+      'dispatch',
+      'packing',
+      'transit',
+      'shipping',
+      'kerala',
+      'tamil nadu',
+      'karnataka',
+      'south india',
+      'bangalore',
+      'bengaluru',
+      'chennai',
+      'hyderabad',
+      'mumbai',
+      'pune',
+      'delhi',
+      'kolkata',
+      'kochi',
+      'coimbatore',
+    ],
+  },
 ]);
 
 function contentHubTopicText(hub = {}) {
@@ -1284,9 +1615,14 @@ function contentHubTopicText(hub = {}) {
     hub.h1,
     hub.metaDescription,
     hub.answer,
-    ...(hub.sections || []).map((section) => section.heading),
+    ...(hub.sections || []).flatMap((section) => [
+      section.heading,
+      section.table?.caption,
+      ...(section.table?.headers || []),
+      ...((section.table?.rows || []).flat()),
+    ]),
     ...(hub.productFilters?.keywords || []),
-  ].join(' ').toLowerCase();
+  ].filter(Boolean).join(' ').toLowerCase();
 }
 
 function countTermHits(text, term) {
@@ -1321,9 +1657,12 @@ export function estimateContentHubReadMinutes(hub = {}) {
       section.heading,
       ...(section.body || []),
       ...(section.bullets || []),
+      section.table?.caption,
+      ...(section.table?.headers || []),
+      ...((section.table?.rows || []).flat()),
     ]),
     ...(hub.faqs || []).flatMap((faq) => [faq.question, faq.answer]),
-  ].join(' ').split(/\s+/).filter(Boolean).length;
+  ].filter(Boolean).join(' ').split(/\s+/).filter(Boolean).length;
 
   return Math.max(3, Math.round(words / 200));
 }

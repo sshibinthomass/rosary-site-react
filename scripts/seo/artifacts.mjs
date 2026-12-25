@@ -697,6 +697,17 @@ function renderContentHubLinks(hubs = CONTENT_HUBS, limit = 6) {
     .join('\n');
 }
 
+function renderHubSectionTable(table) {
+  if (!Array.isArray(table?.headers) || table.headers.length === 0) return '';
+  const rows = Array.isArray(table.rows) ? table.rows : [];
+
+  return `<table>
+      ${table.caption ? `<caption>${escapeHtml(table.caption)}</caption>` : ''}
+      <thead><tr>${table.headers.map((header) => `<th scope="col">${escapeHtml(header)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${(Array.isArray(row) ? row : []).map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('\n')}</tbody>
+    </table>`;
+}
+
 function renderHubSections(hub) {
   return (hub.sections || [])
     .map((section) => `<section>
@@ -705,6 +716,7 @@ function renderHubSections(hub) {
     ${Array.isArray(section.bullets) && section.bullets.length > 0
       ? `<ul>${section.bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join('\n')}</ul>`
       : ''}
+    ${renderHubSectionTable(section.table)}
   </section>`)
     .join('\n');
 }

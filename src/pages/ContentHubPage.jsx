@@ -237,6 +237,40 @@ export default function ContentHubPage() {
                 ))}
               </ul>
             )}
+            {Array.isArray(section.table?.headers) && section.table.headers.length > 0 && (
+              <div className="mt-4 overflow-x-auto rounded-[20px] border border-[var(--border-color)] bg-[var(--bg-secondary)]">
+                <table className="w-full min-w-[520px] border-collapse text-left text-[13px] leading-snug">
+                  {section.table.caption && (
+                    <caption className="border-b border-[var(--border-color)] px-4 py-2.5 text-left text-xs font-semibold text-[var(--text-secondary)]">
+                      {section.table.caption}
+                    </caption>
+                  )}
+                  <thead className="bg-[var(--bg-tertiary)] text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-primary)]">
+                    <tr>
+                      {section.table.headers.map((header) => (
+                        <th key={header} scope="col" className="border-b border-[var(--border-color)] px-3.5 py-2.5">
+                          {header}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-color)] text-[var(--text-secondary)]">
+                    {(section.table.rows || []).map((row, rowIndex) => (
+                      <tr key={`${section.heading}-row-${rowIndex}`}>
+                        {(Array.isArray(row) ? row : []).map((cell, cellIndex) => (
+                          <td
+                            key={`${section.heading}-cell-${rowIndex}-${cellIndex}`}
+                            className={`px-3.5 py-2.5 align-top ${cellIndex === 0 ? 'font-semibold text-[var(--text-primary)]' : ''}`}
+                          >
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </section>
         ))}
 

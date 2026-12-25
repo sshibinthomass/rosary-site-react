@@ -807,6 +807,36 @@ test('static content hub pages expose article answers, FAQs, product links, and 
   assert.match(html, /"@type":"BreadcrumbList"/);
 });
 
+test('static content hub HTML renders semantic escaped comparison tables', () => {
+  const baseHub = getContentHubBySlug('succulents-in-india');
+  const hubWithTable = {
+    ...baseHub,
+    sections: [
+      {
+        heading: 'Store comparison',
+        body: ['Direct comparison of shipping methods.'],
+        table: {
+          caption: 'Compare A & B',
+          headers: ['Store', 'ETA <Days>'],
+          rows: [['Rosary', '1-2 & bare-root']],
+        },
+      },
+    ],
+  };
+
+  const html = buildStaticContentHubHtml({
+    indexHtml: appShellHtml,
+    hub: hubWithTable,
+    products: [],
+    baseUrl: 'https://rosaryplanthouse.com',
+  });
+
+  assert.match(html, /<table>/);
+  assert.match(html, /<caption>Compare A &amp; B<\/caption>/);
+  assert.match(html, /<thead>\s*<tr>\s*<th scope="col">Store<\/th>\s*<th scope="col">ETA &lt;Days&gt;<\/th>\s*<\/tr>\s*<\/thead>/);
+  assert.match(html, /<tbody>\s*<tr>\s*<td>Rosary<\/td>\s*<td>1-2 &amp; bare-root<\/td>\s*<\/tr>\s*<\/tbody>/);
+});
+
 test('static guides index page lists every content hub with crawlable schema', () => {
   const html = buildStaticGuidesIndexHtml({
     indexHtml: appShellHtml,

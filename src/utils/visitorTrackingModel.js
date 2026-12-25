@@ -271,11 +271,22 @@ export function resolveVisitorLocation({ headers = {}, timezone = '' } = {}) {
   };
 }
 
+function matchesHostDomain(host, domain) {
+  return host === domain || host.endsWith(`.${domain}`);
+}
+
 export function classifyTrafficSource({ referrer = '', utmSource = '', currentOrigin = '' } = {}) {
   const utm = String(utmSource || '').trim().toLowerCase();
   if (utm) {
     if (utm.includes('insta') || utm === 'ig') return 'Instagram';
     if (utm.includes('whatsapp') || utm === 'wa') return 'WhatsApp';
+    if (utm.includes('chatgpt') || utm.includes('openai')) return 'ChatGPT';
+    if (utm.includes('perplexity')) return 'Perplexity';
+    if (utm.includes('claude') || utm.includes('anthropic')) return 'Claude';
+    if (utm.includes('gemini') || utm.includes('bard')) return 'Google Gemini';
+    if (utm.includes('copilot')) return 'Microsoft Copilot';
+    if (utm.includes('brave')) return 'Brave Search';
+    if (utm.includes('duckduckgo')) return 'DuckDuckGo';
     if (utm.includes('google')) return 'Google Search';
     if (utm.includes('facebook') || utm === 'fb') return 'Facebook';
     if (utm.includes('youtube') || utm === 'yt') return 'YouTube';
@@ -306,6 +317,17 @@ export function classifyTrafficSource({ referrer = '', utmSource = '', currentOr
   }
   if (host.includes('instagram.com')) return 'Instagram';
   if (host.includes('whatsapp.com') || host === 'wa.me') return 'WhatsApp';
+  if (matchesHostDomain(host, 'chatgpt.com') || matchesHostDomain(host, 'openai.com')) return 'ChatGPT';
+  if (matchesHostDomain(host, 'perplexity.ai')) return 'Perplexity';
+  if (matchesHostDomain(host, 'claude.ai') || matchesHostDomain(host, 'anthropic.com')) return 'Claude';
+  if (matchesHostDomain(host, 'gemini.google.com') || matchesHostDomain(host, 'bard.google.com')) {
+    return 'Google Gemini';
+  }
+  if (matchesHostDomain(host, 'copilot.microsoft.com') || matchesHostDomain(host, 'edgeservices.bing.com')) {
+    return 'Microsoft Copilot';
+  }
+  if (matchesHostDomain(host, 'search.brave.com')) return 'Brave Search';
+  if (matchesHostDomain(host, 'duckduckgo.com')) return 'DuckDuckGo';
   if (host.includes('google.')) return 'Google Search';
   if (host.includes('bing.com')) return 'Bing Search';
   if (host.includes('facebook.com') || host === 'fb.com' || host === 'm.facebook.com' || host === 'l.facebook.com') {

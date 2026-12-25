@@ -116,6 +116,50 @@ test('classifies referrer and UTM parameters into clean acquisition sources and 
   });
 });
 
+test('classifies AI search referrers and UTM tokens while preserving organic search attribution', () => {
+  // ChatGPT
+  assert.equal(classifyTrafficSource({ referrer: 'https://chatgpt.com/' }), 'ChatGPT');
+  assert.equal(classifyTrafficSource({ referrer: 'https://chat.openai.com/' }), 'ChatGPT');
+  assert.equal(classifyTrafficSource({ referrer: '', utmSource: 'chatgpt.com' }), 'ChatGPT');
+  assert.equal(classifyTrafficSource({ utmSource: 'openai' }), 'ChatGPT');
+
+  // Perplexity
+  assert.equal(classifyTrafficSource({ referrer: 'https://www.perplexity.ai/search/best-plants' }), 'Perplexity');
+  assert.equal(classifyTrafficSource({ utmSource: 'perplexity' }), 'Perplexity');
+
+  // Claude
+  assert.equal(classifyTrafficSource({ referrer: 'https://claude.ai/chat/123' }), 'Claude');
+  assert.equal(classifyTrafficSource({ utmSource: 'claude' }), 'Claude');
+  assert.equal(classifyTrafficSource({ utmSource: 'anthropic' }), 'Claude');
+
+  // Google Gemini vs Google Search
+  assert.equal(classifyTrafficSource({ referrer: 'https://gemini.google.com/app' }), 'Google Gemini');
+  assert.equal(classifyTrafficSource({ referrer: 'https://bard.google.com/' }), 'Google Gemini');
+  assert.equal(classifyTrafficSource({ utmSource: 'gemini' }), 'Google Gemini');
+  assert.equal(classifyTrafficSource({ utmSource: 'google_gemini' }), 'Google Gemini');
+  assert.equal(classifyTrafficSource({ utmSource: 'bard' }), 'Google Gemini');
+  assert.equal(classifyTrafficSource({ referrer: 'https://www.google.co.in/' }), 'Google Search');
+
+  // Microsoft Copilot vs Bing Search
+  assert.equal(classifyTrafficSource({ referrer: 'https://copilot.microsoft.com/' }), 'Microsoft Copilot');
+  assert.equal(classifyTrafficSource({ referrer: 'https://edgeservices.bing.com/edgesvc/chat' }), 'Microsoft Copilot');
+  assert.equal(classifyTrafficSource({ utmSource: 'copilot' }), 'Microsoft Copilot');
+  assert.equal(classifyTrafficSource({ referrer: 'https://www.bing.com/search?q=plants' }), 'Bing Search');
+
+  // Brave Search & DuckDuckGo
+  assert.equal(classifyTrafficSource({ referrer: 'https://search.brave.com/search?q=rosary' }), 'Brave Search');
+  assert.equal(classifyTrafficSource({ utmSource: 'brave' }), 'Brave Search');
+  assert.equal(classifyTrafficSource({ referrer: 'https://duckduckgo.com/' }), 'DuckDuckGo');
+  assert.equal(classifyTrafficSource({ utmSource: 'duckduckgo' }), 'DuckDuckGo');
+
+  // Preserved existing sources and fallbacks
+  assert.equal(classifyTrafficSource({}), 'Direct');
+  assert.equal(classifyTrafficSource({ referrer: 'https://m.facebook.com/' }), 'Facebook');
+  assert.equal(classifyTrafficSource({ referrer: 'https://youtu.be/dQw4w9WgXcQ' }), 'YouTube');
+  assert.equal(classifyTrafficSource({ referrer: 'https://example.org/blog' }), 'example.org');
+  assert.equal(classifyTrafficSource({ utmSource: 'monsoon_sale' }), 'Monsoon Sale');
+});
+
 test('appends visitor trace events idempotently, caps timeline length, and sets 30-day retention', () => {
   const t0 = '2026-12-24T10:00:00.000Z';
   const t1 = '2026-12-24T10:01:15.000Z';

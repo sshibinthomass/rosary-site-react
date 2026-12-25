@@ -438,7 +438,7 @@ test('static public pages replace the SPA shell with route-specific crawlable HT
   const pages = [
     ['home', /<title>Buy Succulents, Cacti &amp; Indoor Plants Online India \| Coonoor Nursery \| Rosary Plant House<\/title>/, /<img src="\/home\/hero-natural-nursery-1200\.webp" alt="Rosary Plant House natural nursery collection" width="1200" height="600" \/>[\s\S]*<a href="\/shop"><img src="\/home\/browse-every-plant-natural-900\.webp" alt="Browse all plants at Rosary Plant House" width="900" height="507" \/>Shop all plants<\/a>/],
     ['shop', /<title>Shop Succulents, Cacti and Indoor Plants \| Rosary Plant House<\/title>/, /<main class="seo-shop-page"/],
-    ['faq', /<title>Help &amp; FAQ \| Rosary Plant House<\/title>/, /All over South India and major cities in North India/],
+    ['faq', /<title>Help &amp; FAQ \| Rosary Plant House<\/title>/, /All over South India \(Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh\) and major cities across India/],
     ['contact', /<title>Contact Rosary Plant House \| Rosary Plant House<\/title>/, /WhatsApp support: Every day, 9 AM to 9 PM/],
     ['about', /<title>About Rosary Plant House \| Rosary Plant House<\/title>/, /nursery in Coonoor, The Nilgiris/],
     ['reviews', /<title>Customer Reviews \| Rosary Plant House<\/title>/, /healthy plants and careful packing/],
@@ -547,7 +547,7 @@ test('static FAQ content reuses the verified policy facts', () => {
     baseUrl: 'https://rosaryplanthouse.com',
   });
 
-  assert.match(html, /All over South India and major cities in North India/);
+  assert.match(html, /All over South India \(Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh\) and major cities across India/);
   assert.match(html, /Cash on delivery is not available/);
   assert.match(html, /Video is preferred; photos are also accepted/);
   assert.match(html, /refund can be processed if the customer needs it/);

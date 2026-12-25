@@ -5,7 +5,7 @@ export const SITE_POLICY = Object.freeze({
   path: '/policies',
   url: `${SITE_URL}/policies`,
   shipping: {
-    serviceArea: 'All over South India and major cities in North India',
+    serviceArea: 'All over South India (Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh) and major cities across India',
     dispatchDays: 'Monday and Wednesday',
     dispatchTiming: 'Plants are dispatched after payment on the nearest Monday or Wednesday when payment is completed by the previous day.',
     packaging: 'Plants are sent bare-rooted and packed with tissue, cotton, and cocopeat depending on the plant.',
@@ -14,8 +14,9 @@ export const SITE_POLICY = Object.freeze({
     deliveryEtaFromDispatch: [
       { area: 'Bangalore', eta: '1-2 days from dispatch' },
       { area: 'Tamil Nadu', eta: '1-2 days from dispatch' },
+      { area: 'Kerala & Karnataka', eta: '2-3 days from dispatch' },
       { area: 'South India', eta: '2-3 days from dispatch' },
-      { area: 'Other serviceable major cities', eta: '4-5 days from dispatch' },
+      { area: 'Major Indian cities', eta: '4-5 days from dispatch' },
     ],
   },
   payment: {

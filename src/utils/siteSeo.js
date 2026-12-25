@@ -1,3 +1,4 @@
+import reviewsData from '../data/reviews.json' with { type: 'json' };
 import {
   SITE_NAME,
   SITE_POLICY,
@@ -91,15 +92,64 @@ export function buildCustomerFaqSections() {
   ];
 }
 
-export function buildOrganizationSchema() {
+const SOUTH_INDIA_STATES = Object.freeze([
+  'Tamil Nadu',
+  'Kerala',
+  'Karnataka',
+  'Telangana',
+  'Andhra Pradesh',
+]);
+
+const SERVICEABLE_CITIES = Object.freeze([
+  'Bengaluru',
+  'Chennai',
+  'Kochi',
+  'Thiruvananthapuram',
+  'Kozhikode',
+  'Coimbatore',
+  'Mysuru',
+  'Mangaluru',
+  'Madurai',
+  'Hyderabad',
+  'Mumbai',
+  'Pune',
+  'New Delhi',
+  'Kolkata',
+  'Ahmedabad',
+]);
+
+export function buildAggregateRatingSummary(reviews = reviewsData) {
+  if (!Array.isArray(reviews) || reviews.length === 0) return null;
+
+  const ratings = reviews
+    .map((review) => Number(review?.rating))
+    .filter((rating) => Number.isFinite(rating) && rating > 0);
+
+  if (ratings.length === 0) return null;
+
+  const average = ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length;
+
+  return {
+    '@type': 'AggregateRating',
+    ratingValue: Number(average.toFixed(2)),
+    reviewCount: ratings.length,
+    bestRating: 5,
+    worstRating: 1,
+  };
+}
+
+export function buildOrganizationSchema({ reviews = reviewsData } = {}) {
+  const aggregateRating = buildAggregateRatingSummary(reviews);
+
   return {
     '@context': 'https://schema.org',
     '@type': 'OnlineStore',
     additionalType: 'https://schema.org/GardenStore',
     '@id': `${SITE_URL}/#organization`,
     name: SITE_NAME,
-    description: 'Rosary Plant House is a Coonoor and Ooty (The Nilgiris) plant nursery growing succulents, cacti, and indoor plants with pan-India delivery.',
+    description: 'Rosary Plant House is a farm-direct online plant store and nursery in Coonoor and Ooty (The Nilgiris), growing succulents, cacti, and indoor plants with safe delivery across Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh, and major cities across India.',
     url: SITE_URL,
+    hasMap: 'https://maps.app.goo.gl/h5ziUGAuvC4FZZqn8',
     telephone: '+91 7904050237',
     email: SITE_POLICY.support.email,
     address: {
@@ -118,7 +168,10 @@ export function buildOrganizationSchema() {
     areaServed: [
       { '@type': 'Country', name: 'India' },
       { '@type': 'AdministrativeArea', name: 'The Nilgiris, Tamil Nadu' },
+      ...SOUTH_INDIA_STATES.map((name) => ({ '@type': 'State', name })),
+      ...SERVICEABLE_CITIES.map((name) => ({ '@type': 'City', name })),
     ],
+    ...(aggregateRating ? { aggregateRating } : {}),
     sameAs: [
       'https://instagram.com/rosary_plant_house',
       'https://facebook.com/rosaryplanthouse',
@@ -147,8 +200,16 @@ export function buildOrganizationSchema() {
         SITE_POLICY.shipping.courier,
       ].join(' '),
       shippingDestination: [
-        { '@type': 'DefinedRegion', addressCountry: 'IN', addressRegion: 'South India' },
-        { '@type': 'DefinedRegion', addressCountry: 'IN', name: 'Major cities in North India' },
+        {
+          '@type': 'DefinedRegion',
+          addressCountry: 'IN',
+          addressRegion: 'South India (Tamil Nadu, Kerala, Karnataka, Telangana, Andhra Pradesh)',
+        },
+        {
+          '@type': 'DefinedRegion',
+          addressCountry: 'IN',
+          name: 'Major cities across India',
+        },
       ],
     },
     hasMerchantReturnPolicy: {

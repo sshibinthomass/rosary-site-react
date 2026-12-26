@@ -50,8 +50,8 @@ const SHOP_CATEGORY_BACKGROUNDS = Object.freeze({
 
 /** Sort orders offered by the dropdown next to the result count. The first is the default. */
 const SORT_OPTIONS = Object.freeze([
-  { id: 'newest', label: 'Newest first' },
   { id: 'oldest', label: 'Oldest first' },
+  { id: 'newest', label: 'Newest first' },
   { id: 'price-asc', label: 'Price: low to high' },
   { id: 'price-desc', label: 'Price: high to low' },
   { id: 'name-asc', label: 'Name A–Z' },

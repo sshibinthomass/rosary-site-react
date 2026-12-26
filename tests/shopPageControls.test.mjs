@@ -124,8 +124,8 @@ test('shop loads the whole catalogue so the id sorts can be trusted', () => {
   assert.match(shopPageSource, /getSortableProductId\(a\) - getSortableProductId\(b\)/);
 });
 
-test('the shop opens on the newest plants first', () => {
-  assert.match(shopPageSource, /const SORT_OPTIONS = Object\.freeze\(\[\s*\{ id: 'newest'/);
+test('the shop opens on the oldest plants first', () => {
+  assert.match(shopPageSource, /const SORT_OPTIONS = Object\.freeze\(\[\s*\{ id: 'oldest'/);
   assert.match(shopPageSource, /useState\(SORT_OPTIONS\[0\]\.id\)/);
 });
 

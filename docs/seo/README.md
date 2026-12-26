@@ -263,3 +263,18 @@ npm run gsc -- query --days 500 --dimensions query,page --limit 100
 # Inspect indexing status of a specific URL
 npm run gsc -- inspect https://rosaryplanthouse.com/guides/cactus-care-india
 ```
+
+---
+
+## 9. Bi-Weekly Monitor & Iterate Checklist (15 Minutes Every 2 Weeks)
+
+Run this routine every **2 weeks** (1st and 15th of the month) to track **Google, Gemini, ChatGPT, Claude, and Perplexity** visibility across **Kerala, Tamil Nadu, Karnataka, South India, and major Indian metros**:
+
+1. **Refresh Google Search Console data:** Run `node .agents/skills/google-search-console/scripts/collect-full-report.mjs`, compare clicks/impressions/CTR against the previous snapshot, and update this file (`docs/seo/README.md`).
+2. **Check indexing of South India & metro hubs:** Inspect `/guides/best-online-plant-store-south-india`, `/guides/online-plant-store-kerala`, `/guides/online-plant-store-tamil-nadu`, `/guides/online-plant-store-karnataka`, `/guides/plant-delivery-chennai`, `/guides/plant-delivery-bangalore`, `/guides/plant-delivery-hyderabad`, `/guides/plant-delivery-mumbai`, `/guides/plant-delivery-pune`, `/guides/plant-delivery-delhi-ncr`, and `/guides/plant-delivery-kolkata` via `npm run gsc -- inspect <url>`.
+3. **Review AI search visibility dashboards:**
+   - **Bing Webmaster Tools → AI Performance (BETA)** (Copilot / ChatGPT-adjacent citations)
+   - **Google Search Console → Generative AI features (Beta)** (AI Overviews)
+   - **Site Tracking (`/admin/site-tracking`)** for `ChatGPT`, `Google Gemini`, `Claude`, `Perplexity`, and `Microsoft Copilot` referrals by Indian state and city.
+4. **Broadcast updates when catalog/guides change:** Run `npm run seo:indexnow` after publishing new guides or major product updates, and verify **Google Merchant Center (`5942964321`)** stays at `0` unapproved/policy errors.
+5. **Iterate on quick wins:** Sharpen `<title>`, meta descriptions, and HTML comparison tables on any guide/category sitting in positions `4–15` with high impressions and low CTR.

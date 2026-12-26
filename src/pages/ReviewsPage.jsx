@@ -4,6 +4,7 @@ import reviewsData from '../data/reviews.json';
 import SEO from '../components/SEO';
 import Icon, { GoogleMark } from '../components/Icon';
 import { ChipRail, DeepPanel, PageBar } from '../components/storefront';
+import { buildOrganizationSchema } from '../utils/siteSeo';
 
 const GOOGLE_REVIEWS_URL = 'https://maps.app.goo.gl/h5ziUGAuvC4FZZqn8';
 const FACEBOOK_REVIEWS_URL = 'https://www.facebook.com/rosaryplanthouse/reviews';
@@ -24,29 +25,22 @@ const allFiveStars = reviewsData.every((review) => review.rating === 5);
 const roundedCount = Math.floor(reviewsData.length / 10) * 10;
 
 const reviewSchema = {
-  "@context": "https://schema.org",
-  "@type": "Product",
-  "name": "Rosary Plant House Shopping Experience",
-  "image": "https://rosaryplanthouse.com/hero-bg.jpg",
-  "description": "Customer reviews and feedback for Rosary Plant House, Coonoor.",
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": averageRating.toFixed(1),
-    "reviewCount": reviewsData.length
-  },
-  "review": reviewsData.map(rev => ({
-    "@type": "Review",
-    "author": {
-      "@type": "Person",
-      "name": rev.author
+  ...buildOrganizationSchema({ reviews: reviewsData }),
+  image: 'https://rosaryplanthouse.com/og-image.jpg',
+  description: 'Customer reviews and feedback for Rosary Plant House, Coonoor, The Nilgiris.',
+  review: reviewsData.map((rev) => ({
+    '@type': 'Review',
+    author: {
+      '@type': 'Person',
+      name: rev.author,
     },
-    "reviewRating": {
-      "@type": "Rating",
-      "ratingValue": rev.rating,
-      "bestRating": "5"
+    reviewRating: {
+      '@type': 'Rating',
+      ratingValue: Number(rev.rating) || 5,
+      bestRating: 5,
     },
-    "reviewBody": rev.text
-  }))
+    reviewBody: rev.text,
+  })),
 };
 
 function StarRow({ className = '' }) {

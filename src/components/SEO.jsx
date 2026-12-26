@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import {
   buildProductStructuredData,
@@ -29,6 +30,17 @@ export default function SEO({
     ? 'noindex,follow'
     : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
   const productSchema = productData ? buildProductStructuredData(productData) : null;
+  const hasClientSchema = Boolean(productSchema || schemaData);
+
+  // React 19 react-helmet-async hoists <script> tags without data-rh, so remove
+  // pre-rendered static JSON-LD once client schema mounts to prevent duplicate
+  // entities (e.g., multiple aggregateRating nodes on #organization).
+  useLayoutEffect(() => {
+    if (!hasClientSchema || typeof document === 'undefined') return;
+    document
+      .querySelectorAll('script[type="application/ld+json"]:not([data-seo-client="true"])')
+      .forEach((node) => node.remove());
+  }, [hasClientSchema]);
 
   return (
     <Helmet>
@@ -53,14 +65,14 @@ export default function SEO({
 
       {/* Structured Data (JSON-LD) for Products */}
       {productSchema && (
-        <script type="application/ld+json">
+        <script type="application/ld+json" data-seo-client="true">
           {JSON.stringify(productSchema)}
         </script>
       )}
 
       {/* Custom Structured Data (JSON-LD) */}
       {schemaData && (
-        <script type="application/ld+json">
+        <script type="application/ld+json" data-seo-client="true">
           {JSON.stringify(schemaData)}
         </script>
       )}

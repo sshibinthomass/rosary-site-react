@@ -375,3 +375,16 @@ test('footer exposes South India and city delivery hub links while keeping botto
     );
   }
 });
+
+test('SEO removes pre-rendered static JSON-LD when client schema mounts and ReviewsPage uses OnlineStore schema', () => {
+  const seoSource = readText('src/components/SEO.jsx');
+  const reviewsSource = readText('src/pages/ReviewsPage.jsx');
+
+  assert.match(seoSource, /data-seo-client="true"/);
+  assert.match(seoSource, /script\[type="application\/ld\+json"\]:not\(\[data-seo-client="true"\]\)/);
+  assert.match(seoSource, /useLayoutEffect/);
+
+  assert.match(reviewsSource, /import\s*\{[^}]*buildOrganizationSchema[^}]*\}\s*from\s*'\.\.\/utils\/siteSeo';/);
+  assert.match(reviewsSource, /buildOrganizationSchema\(\{\s*reviews:\s*reviewsData\s*\}\)/);
+  assert.doesNotMatch(reviewsSource, /"@type":\s*"Product"|'@type':\s*'Product'/);
+});

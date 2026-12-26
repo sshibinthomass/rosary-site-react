@@ -1,6 +1,7 @@
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { resolveImageUrl } from './imageCompressor';
+import { escapeHtml } from './htmlEscape';
 import { CURRENCY } from '../config/constants';
 
 const ITEMS_PER_PAGE = 10;
@@ -84,19 +85,19 @@ export const generateInvoicePDF = async (orderData, items, getDisplayName) => {
     const tableHtml = itemsWithBase64Images.map((item, index) => `
       <tr style="border-bottom: 1px solid #e5e7eb;">
         <td style="padding: 12px 8px; text-align: left;">${startIndex + index + 1}</td>
-        <td style="padding: 12px 8px; text-align: left;">${item.productId || ''}</td>
+        <td style="padding: 12px 8px; text-align: left;">${escapeHtml(item.productId || '')}</td>
         <td style="padding: 12px 8px; text-align: left;">
           <div style="display: flex; align-items: center; gap: 12px;">
             ${item.base64 
-                ? `<img src="${item.base64}" style="width: 40px; height: 40px; border-radius: 4px; object-fit: cover;" />` 
+                ? `<img src="${escapeHtml(item.base64)}" style="width: 40px; height: 40px; border-radius: 4px; object-fit: cover;" />` 
                 : `<div style="width: 40px; height: 40px; border-radius: 4px; background-color: #f3f4f6;"></div>`
              }
-            <span style="font-weight: 500;">${getDisplayName(item)}</span>
+            <span style="font-weight: 500;">${escapeHtml(getDisplayName(item))}</span>
           </div>
         </td>
-        <td style="padding: 12px 8px; text-align: center;">${item.quantity}</td>
-        <td style="padding: 12px 8px; text-align: right;">${CURRENCY.replace('₹', 'Rs. ')}${item.price}</td>
-        <td style="padding: 12px 8px; text-align: right;">${CURRENCY.replace('₹', 'Rs. ')}${(item.price * item.quantity).toLocaleString('en-IN')}</td>
+        <td style="padding: 12px 8px; text-align: center;">${escapeHtml(item.quantity)}</td>
+        <td style="padding: 12px 8px; text-align: right;">${CURRENCY.replace('₹', 'Rs. ')}${escapeHtml(item.price)}</td>
+        <td style="padding: 12px 8px; text-align: right;">${CURRENCY.replace('₹', 'Rs. ')}${escapeHtml((item.price * item.quantity).toLocaleString('en-IN'))}</td>
       </tr>
     `).join('');
 
@@ -110,7 +111,7 @@ export const generateInvoicePDF = async (orderData, items, getDisplayName) => {
         <div style="margin-bottom: 30px; display: flex; justify-content: space-between; align-items: flex-start;">
           <div>
             <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 10px;">
-              ${logoBase64 ? `<img src="${logoBase64}" style="width: 60px; height: 60px; object-fit: contain;" />` : ''}
+              ${logoBase64 ? `<img src="${escapeHtml(logoBase64)}" style="width: 60px; height: 60px; object-fit: contain;" />` : ''}
               <div>
                 <h1 style="font-size: 26px; font-weight: bold; margin: 0; color: #111827;">Rosary Plant House</h1>
                 <p style="font-size: 13px; color: #4b5563; margin: 4px 0 0 0;">Hand-picked Plants from the Queen of Hills</p>
@@ -129,15 +130,15 @@ export const generateInvoicePDF = async (orderData, items, getDisplayName) => {
             <table style="display: inline-block; font-size: 13px; color: #4b5563;">
               <tr>
                 <td style="text-align: right; padding-right: 15px; padding-bottom: 5px;"><strong>Order ID:</strong></td>
-                <td style="text-align: left; padding-bottom: 5px;">${orderData.orderId || 'Plant Tester'}</td>
+                <td style="text-align: left; padding-bottom: 5px;">${escapeHtml(orderData.orderId || 'Plant Tester')}</td>
               </tr>
               <tr>
                 <td style="text-align: right; padding-right: 15px; padding-bottom: 5px;"><strong>Date:</strong></td>
-                <td style="text-align: left; padding-bottom: 5px;">${orderData.dateFormatted}</td>
+                <td style="text-align: left; padding-bottom: 5px;">${escapeHtml(orderData.dateFormatted)}</td>
               </tr>
               <tr>
                 <td style="text-align: right; padding-right: 15px;"><strong>Total Items:</strong></td>
-                <td style="text-align: left;">${totalQuantity}</td>
+                <td style="text-align: left;">${escapeHtml(totalQuantity)}</td>
               </tr>
             </table>
           </div>
@@ -147,14 +148,14 @@ export const generateInvoicePDF = async (orderData, items, getDisplayName) => {
 
       if (orderData.customer) {
         const c = orderData.customer;
-        const addressLines = [c.address, c.district, c.state, c.pincode].filter(Boolean).join(', ');
-        const contactLine = [c.phone, c.whatsapp].filter(Boolean).filter((val, i, arr) => arr.indexOf(val) === i).join(' / ');
+        const addressLines = escapeHtml([c.address, c.district, c.state, c.pincode].filter(Boolean).join(', '));
+        const contactLine = escapeHtml([c.phone, c.whatsapp].filter(Boolean).filter((val, i, arr) => arr.indexOf(val) === i).join(' / '));
         
         headerHtml += `
           <div style="margin-bottom: 30px;">
             <h3 style="font-size: 14px; font-weight: bold; color: #374151; margin: 0 0 8px 0; text-transform: uppercase;">Billed To:</h3>
             <div style="font-size: 14px; color: #111827; padding: 12px; background-color: #f9fafb; border-radius: 6px; border: 1px dashed #d1d5db; display: inline-block; min-width: 250px;">
-              <strong>${c.name || 'Customer'}</strong><br/>
+              <strong>${escapeHtml(c.name || 'Customer')}</strong><br/>
               ${addressLines}<br/>
               ${contactLine ? `${contactLine}` : ''}
             </div>
@@ -189,7 +190,7 @@ export const generateInvoicePDF = async (orderData, items, getDisplayName) => {
         footerHtml += `
           <tr style="background-color: #f9fafb;">
             <td colspan="5" style="padding: 8px 8px; text-align: right; font-size: 14px; color: #16a34a;">
-              Discount (${orderData.promoCode || 'Promo'})
+              Discount (${escapeHtml(orderData.promoCode || 'Promo')})
             </td>
             <td style="padding: 8px 8px; text-align: right; font-size: 14px; color: #16a34a;">
               -${CURRENCY.replace('₹', 'Rs. ')}${discountAmount.toLocaleString('en-IN')}

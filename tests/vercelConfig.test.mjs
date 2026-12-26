@@ -109,3 +109,33 @@ test('Vercel config rewrites only supported SPA routes and has no soft-404 catch
   assert.equal(rewrites.has('/(.*)'), false);
   assert.equal(config.rewrites.some((entry) => entry.destination === '/404.html'), false);
 });
+
+test('Vercel config enforces Mumbai region, security headers, safe asset caching, and canonical redirects', () => {
+  const config = buildVercelConfig([publishedProduct]);
+  assert.deepEqual(config.regions, ['bom1']);
+
+  const globalHeadersEntry = config.headers.find((entry) => entry.source === '/(.*)');
+  assert.ok(globalHeadersEntry, 'global security headers should be configured on /(.*)');
+  const globalHeaders = new Map(globalHeadersEntry.headers.map((h) => [h.key, h.value]));
+  assert.equal(globalHeaders.get('X-Frame-Options'), 'DENY');
+  assert.equal(globalHeaders.get('X-Content-Type-Options'), 'nosniff');
+  assert.equal(globalHeaders.get('Referrer-Policy'), 'strict-origin-when-cross-origin');
+  assert.equal(globalHeaders.get('Permissions-Policy'), 'camera=(), microphone=(), geolocation=()');
+  assert.equal(globalHeaders.get('Strict-Transport-Security'), 'max-age=63072000; includeSubDomains; preload');
+  assert.match(globalHeaders.get('Content-Security-Policy-Report-Only'), /default-src 'self'/);
+  assert.match(globalHeaders.get('Content-Security-Policy-Report-Only'), /fonts\.googleapis\.com/);
+  assert.match(globalHeaders.get('Content-Security-Policy-Report-Only'), /api\.open-meteo\.com/);
+
+  assert.equal(config.headers.some((entry) => entry.source === '/assets/(.*)'), false);
+  assert.ok(config.headers.some((entry) => entry.source === '/assets/(.*)\\.(js|css|webp|jpg|jpeg|png|svg|woff2)'));
+
+  const redirects = new Map(config.redirects.map((entry) => [entry.source, entry]));
+  assert.deepEqual(redirects.get('/category/cactus'), { source: '/category/cactus', destination: '/category/Cactus', permanent: true });
+  assert.deepEqual(redirects.get('/category/Limited'), { source: '/category/Limited', destination: '/shop?category=Limited', permanent: true });
+  assert.deepEqual(redirects.get('/category/limited'), { source: '/category/limited', destination: '/shop?category=Limited', permanent: true });
+  assert.deepEqual(redirects.get('/shop/'), { source: '/shop/', destination: '/shop', permanent: true });
+  assert.deepEqual(redirects.get('/guides/'), { source: '/guides/', destination: '/guides', permanent: true });
+  assert.deepEqual(redirects.get('/category/:cat/'), { source: '/category/:cat/', destination: '/category/:cat', permanent: true });
+  assert.deepEqual(redirects.get('/guides/:slug/'), { source: '/guides/:slug/', destination: '/guides/:slug', permanent: true });
+  assert.deepEqual(redirects.get('/plant/:slug([^/]+-[^/]+)'), { source: '/plant/:slug([^/]+-[^/]+)', destination: '/plant/:slug/', permanent: true });
+});

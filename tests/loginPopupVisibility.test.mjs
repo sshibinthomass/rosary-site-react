@@ -10,35 +10,37 @@ const loginPopupSource = fs.readFileSync(
   'utf8'
 );
 
-test('a signed-out visitor is offered sign-in every time they open the site', () => {
-  // Dismissing used to be remembered for the whole tab session, so a visitor
-  // who closed it once was never asked again until they opened a new tab.
-  assert.doesNotMatch(loginPopupSource, /loginPopupDismissed/);
-  assert.doesNotMatch(loginPopupSource, /sessionStorage/);
+test('dismissing the sign-in sheet persists in localStorage for 30 days', () => {
+  assert.match(loginPopupSource, /const DISMISS_STORAGE_KEY = 'rph_login_popup_dismissed_at';/);
+  assert.match(loginPopupSource, /const DISMISS_TTL_MS = 30 \* 24 \* 60 \* 60 \* 1000;/);
+  assert.match(loginPopupSource, /window\.localStorage\.getItem\(DISMISS_STORAGE_KEY\)/);
+  assert.match(loginPopupSource, /window\.localStorage\.setItem\(DISMISS_STORAGE_KEY, String\(Date\.now\(\)\)\)/);
 });
 
-test('the wait is counted from the page opening, not from auth resolving', () => {
-  // Auth is deferred on public pages until the visitor interacts or ten idle
-  // seconds pass, so gating the timer on it pushed the sheet ~27s out.
-  assert.match(loginPopupSource, /setTimeout\(\(\) => setWaited\(true\), 4000\)/);
-  assert.match(loginPopupSource, /\}, \[\]\);/);
-  assert.doesNotMatch(loginPopupSource, /if \(loading \|\| user\) return undefined;/);
+test('sign-in sheet is gated behind 45s+ delay and real engagement (scroll or navigation)', () => {
+  assert.match(loginPopupSource, /const ENGAGEMENT_DELAY_MS = 45000;/);
+  assert.match(loginPopupSource, /setTimeout\(\(\) => setWaited\(true\), ENGAGEMENT_DELAY_MS\)/);
+  assert.match(loginPopupSource, /pathname !== initialPathnameRef\.current/);
+  assert.match(loginPopupSource, /window\.scrollY > 120/);
+  assert.doesNotMatch(loginPopupSource, /setTimeout\(\(\) => setWaited\(true\), 4000\)/);
 });
 
-test('the sheet still stays out of the way once it is closed or signed in', () => {
-  assert.match(loginPopupSource, /const handleClose = \(\) => \{\s*setDismissed\(true\);\s*\};/);
+test('the sheet stays out of the way once dismissed, signed in, or on order pages', () => {
+  assert.match(loginPopupSource, /const handleClose = useCallback\(\(\) => \{[\s\S]*?setDismissed\(true\);/);
   assert.match(
     loginPopupSource,
-    /const visible = waited && !dismissed && !loading && !user && !pathname\.startsWith\('\/order\/'\);/
+    /const visible = waited && engaged && !dismissed && !loading && !user && !pathname\.startsWith\('\/order\/'\);/
   );
   assert.match(loginPopupSource, /if \(!visible\) return null;/);
 });
 
-test('the desktop sheet is a centred two-column card, not a cropped phone sheet', () => {
+test('the desktop sheet is a centred two-column card with dialog accessibility and focus trap', () => {
   assert.match(loginPopupSource, /md:items-center/);
   assert.match(loginPopupSource, /md:grid md:max-w-3xl md:grid-cols-\[1\.05fr_1fr\] md:rounded-\[28px\]/);
-  // The drag handle means nothing with a mouse; a close button and Escape do.
+  assert.match(loginPopupSource, /role="dialog"/);
+  assert.match(loginPopupSource, /aria-modal="true"/);
   assert.match(loginPopupSource, /flex justify-center md:hidden/);
   assert.match(loginPopupSource, /aria-label="Close"/);
   assert.match(loginPopupSource, /event\.key === 'Escape'/);
+  assert.match(loginPopupSource, /event\.key === 'Tab'/);
 });

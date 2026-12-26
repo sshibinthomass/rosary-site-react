@@ -7,8 +7,7 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
-  serverTimestamp,
-  increment
+  serverTimestamp
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
 
@@ -105,12 +104,23 @@ export async function deletePromoCode(code) {
   await deleteDoc(doc(db, COLLECTION, key));
 }
 
-export async function incrementPromoUsage(code) {
+export async function incrementPromoUsage(code, orderId) {
   try {
-    const key = code.toUpperCase().trim();
-    await updateDoc(doc(db, COLLECTION, key), { usageCount: increment(1) });
-  } catch (err) {
-    // Non-critical — don't block order creation
-    console.warn('Could not increment promo usage:', err);
+    const normalizedCode = String(code || '').toUpperCase().trim();
+    if (!normalizedCode || typeof fetch !== 'function') return;
+
+    const payload = { code: normalizedCode };
+    if (orderId) {
+      payload.orderId = String(orderId).trim();
+    }
+
+    await fetch('/api/promo-usage', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+      keepalive: true,
+    });
+  } catch {
+    // Non-critical — silently ignore offline/local dev failures without disrupting checkout
   }
 }

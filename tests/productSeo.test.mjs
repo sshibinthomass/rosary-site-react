@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  buildFaqStructuredData,
   buildProductCareSections,
+  buildProductFaqs,
   buildProductStructuredData,
   extractProductIdFromParam,
   findDuplicateProductSeoIdentities,
@@ -121,7 +123,8 @@ test('product detail descriptions use enriched data instead of Firebase descript
   assert.equal(merged.careGuide.quickAnswer, 'New enriched quick answer.');
   assert.deepEqual(merged.faqs, [{ question: 'New question?', answer: 'New answer.' }]);
   assert.equal(getProductLongDescription(merged), 'New enriched long description for the individual plant page.');
-  assert.equal(getProductMetaDescription(merged), 'New enriched SEO description.');
+  assert.match(getProductMetaDescription(merged), /Buy Bergeranthus live title at ₹49, bare-root from Coonoor, ships across India/);
+  assert.ok(getProductMetaDescription(merged).length <= 155);
 });
 
 test('saleable product meta titles lead with buying intent', () => {
@@ -305,11 +308,17 @@ test('product structured data includes merchant offer details and canonical URL'
   assert.equal(schema.url, 'https://rosaryplanthouse.com/plant/1-sempervivum-tectorum/');
   assert.equal(schema.offers.priceCurrency, 'INR');
   assert.equal(schema.offers.price, 69);
+  assert.match(schema.offers.priceValidUntil, /^\d{4}-12-31$/);
   assert.equal(schema.offers.availability, 'https://schema.org/InStock');
   assert.equal(schema.offers.itemCondition, 'https://schema.org/NewCondition');
   assert.equal(schema.offers.seller['@id'], 'https://rosaryplanthouse.com/#organization');
   assert.deepEqual(schema.offers.shippingDetails, {
     '@type': 'OfferShippingDetails',
+    shippingRate: {
+      '@type': 'MonetaryAmount',
+      value: 100,
+      currency: 'INR',
+    },
     shippingDestination: {
       '@type': 'DefinedRegion',
       addressCountry: 'IN',
@@ -338,7 +347,8 @@ test('product structured data includes merchant offer details and canonical URL'
     'https://schema.org/MerchantReturnFiniteReturnWindow'
   );
   assert.equal(schema.offers.hasMerchantReturnPolicy.merchantReturnDays, 2);
-  assert.equal(schema.offers.hasMerchantReturnPolicy.returnMethod, 'https://schema.org/ReturnByMail');
+  assert.equal(schema.offers.hasMerchantReturnPolicy.returnFees, 'https://schema.org/FreeReturn');
+  assert.equal('returnMethod' in schema.offers.hasMerchantReturnPolicy, false);
   assert.equal(schema.brand.name, 'Rosary Plant House');
   assert.equal(schema.name, 'Red tip – Large Rosette');
   assert.equal(schema.size, 'Large Rosette');
@@ -361,7 +371,38 @@ test('product structured data omits offers when unpriced and fallback meta descr
     ...unpricedProduct,
     salesPrice: 99,
   });
-  assert.match(pricedFallbackDesc, /Rs\. 99/);
-  assert.match(pricedFallbackDesc, /Coonoor nursery/i);
-  assert.match(pricedFallbackDesc, /delivered across India/i);
+  assert.match(pricedFallbackDesc, /₹99/);
+  assert.match(pricedFallbackDesc, /bare-root from Coonoor/i);
+  assert.match(pricedFallbackDesc, /ships across India/i);
+  assert.ok(pricedFallbackDesc.length <= 155);
+});
+
+test('product FAQs replace repetitive boilerplate with plant-specific care and buying facts', () => {
+  const product = {
+    id: '1',
+    commonName: 'Sempervivum tectorum',
+    size: '2 inch',
+    category: 'Succulent',
+    salesPrice: 69,
+    available: true,
+    careGuide: {
+      sunlight: '4-6 hours of gentle direct sun.',
+      watering: 'Water thoroughly after the mix dries.',
+      potDrainage: 'Use a pot with a drainage hole.',
+    },
+    faqs: [
+      { question: 'Can it grow indoors?', answer: 'It can, but only in a very bright window with some direct sun.' },
+      { question: 'Does it make offsets?', answer: 'Yes, healthy Sempervivum forms baby rosettes around the mother plant.' },
+    ],
+  };
+
+  const faqs = buildProductFaqs(product);
+  assert.ok(faqs.some((f) => /4-6 hours of gentle direct sun/i.test(f.answer)));
+  assert.ok(faqs.some((f) => /₹69/.test(f.answer) && /Succulent/.test(f.answer)));
+  assert.ok(faqs.some((f) => /2 inch/.test(f.answer)));
+  assert.ok(faqs.every((f) => !/^It can, but only in a very bright window/i.test(f.answer)));
+
+  const faqSchema = buildFaqStructuredData(product);
+  assert.equal(faqSchema['@type'], 'FAQPage');
+  assert.ok(faqSchema.mainEntity.length >= 4);
 });

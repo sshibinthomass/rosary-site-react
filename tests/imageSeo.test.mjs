@@ -56,7 +56,9 @@ test('package and Vercel expose image SEO verification and cache product images'
   assert.match(packageJson.scripts.prebuild, /seo:image-audit/);
 
   const vercelConfig = buildVercelConfig([]);
-  const salePlantHeader = vercelConfig.headers.find((entry) => entry.source === '/sale_plants/(.*)');
+  const salePlantHeader = vercelConfig.headers.find((entry) =>
+    entry.source === '/sale_plants/(.*)' || entry.source.startsWith('/sale_plants/(.*)\\.')
+  );
   assert.ok(salePlantHeader, 'missing /sale_plants cache header');
   assert.deepEqual(salePlantHeader.headers, [{
     key: 'Cache-Control',

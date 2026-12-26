@@ -28,15 +28,18 @@ const BASE_URL = 'https://rosaryplanthouse.com'; // Change this if the domain is
 async function generateSitemap() {
   console.log('Fetching products for sitemap...');
   
-  // Base URLs
+  // Base URLs (public indexable pages only; private routes and /insta-reviews excluded)
   const urls = [
     `${BASE_URL}/`,
+    `${BASE_URL}/shop`,
     `${BASE_URL}/about`,
     `${BASE_URL}/contact`,
     `${BASE_URL}/faq`,
+    `${BASE_URL}/policies`,
     `${BASE_URL}/reviews`,
-    `${BASE_URL}/cart`
+    `${BASE_URL}/guides`,
   ];
+  const lastmod = new Date().toISOString().slice(0, 10);
   
   try {
     const productsRef = collection(db, 'products');
@@ -45,7 +48,7 @@ async function generateSitemap() {
     
     let productCount = 0;
     snapshot.forEach(doc => {
-      urls.push(`${BASE_URL}/plant/${doc.id}`);
+      urls.push(`${BASE_URL}/plant/${doc.id}/`);
       productCount++;
     });
 
@@ -55,8 +58,7 @@ async function generateSitemap() {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(url => `  <url>
     <loc>${url}</loc>
-    <changefreq>weekly</changefreq>
-    <priority>${url === `${BASE_URL}/` ? '1.0' : '0.8'}</priority>
+    <lastmod>${lastmod}</lastmod>
   </url>`).join('\n')}
 </urlset>`;
 

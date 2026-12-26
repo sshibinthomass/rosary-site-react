@@ -8,6 +8,8 @@ import { CURRENCY } from '../config/constants';
 import { useToast } from '../context/ToastContext';
 import OrderItemEditor from '../components/OrderItemEditor';
 import { generateInvoicePDF } from '../utils/pdfGenerator';
+import { escapeHtml } from '../utils/htmlEscape';
+import { generateQrCodeDataUri } from '../utils/qrCodeSvg';
 import logoImg from '../assets/logo.png';
 
 const ORDER_STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
@@ -163,12 +165,14 @@ export default function AdminOrdersPage() {
     const addressLabelsHtml = selected
       .map((order) => {
         const customer = order.customer || {};
-        const name = customer.name || 'Customer';
-        const addressLines = [
-          customer.address
-        ]
-          .filter(Boolean)
-          .join('<br />');
+        const name = escapeHtml(customer.name || 'Customer');
+        const addressLines = customer.address
+          ? String(customer.address)
+              .split(/\r?\n/)
+              .map((line) => escapeHtml(line.trim()))
+              .filter(Boolean)
+              .join('<br />')
+          : '';
 
         const phone = (customer.phone || '').trim();
         const whatsapp = (customer.whatsapp || '').trim();
@@ -181,12 +185,17 @@ export default function AdminOrdersPage() {
         } else if (customer.userId) {
           contactDisplay = `User: ${customer.userId}`;
         }
+        const safeContactDisplay = escapeHtml(contactDisplay);
+        const safeOrderId = escapeHtml(order.orderId || order.id);
+        const safeState = escapeHtml(customer.state || '');
+        const safePincode = escapeHtml(customer.pincode || '');
 
         const orderUrl = getOrderUrl(order.id);
-        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(orderUrl)}`;
-        const instaQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=${encodeURIComponent('https://instagram.com/rosary_plant_house')}`;
+        const qrUrl = escapeHtml(generateQrCodeDataUri(orderUrl, { size: 150 }));
+        const instaQrUrl = escapeHtml(generateQrCodeDataUri('https://instagram.com/rosary_plant_house', { size: 80 }));
         
-        const logoUrl = logoImg.startsWith('http') ? logoImg : (logoImg.startsWith('/') ? window.location.origin + logoImg : window.location.origin + '/' + logoImg);
+        const rawLogoUrl = logoImg.startsWith('http') ? logoImg : (logoImg.startsWith('/') ? window.location.origin + logoImg : window.location.origin + '/' + logoImg);
+        const logoUrl = escapeHtml(rawLogoUrl);
 
         // Calculate item total excluding delivery & discounts
         const itemsTotal = (order.items || []).reduce((sum, item) => sum + (item.price * item.quantity), 0);
@@ -200,7 +209,7 @@ export default function AdminOrdersPage() {
               <div class="label-header">
                 <div class="label-title">Rosary Plant House</div>
                 <div class="label-order-id">
-                  <span class="label-order-id-value">${order.orderId || order.id}</span>
+                  <span class="label-order-id-value">${safeOrderId}</span>
                 </div>
               </div>
               <div class="label-body">
@@ -212,7 +221,7 @@ export default function AdminOrdersPage() {
                     <div>The Nilgiris,</div>
                     <div>Tamil Nadu</div>
                     <br />
-                    <div><span class="field-label">Pincode :</span> 643101</div>
+                    <div><span class="field-label">Pincode :</span> 643102</div>
                     <div><span class="field-label">Phone :</span> 7904050237</div>
                   </div>
                 </div>
@@ -222,14 +231,14 @@ export default function AdminOrdersPage() {
                     <div class="customer-name">${name}</div>
                     ${addressLines ? `<div class="customer-address">${addressLines}</div>` : ''}
                     <div>
-                      <span class="field-label">State :</span> ${customer.state || ''}
+                      <span class="field-label">State :</span> ${safeState}
                     </div>
                     <div style="font-weight: bold; font-size: 15px;">
-                      <span class="field-label">Pincode :</span> ${customer.pincode || ''}
+                      <span class="field-label">Pincode :</span> ${safePincode}
                     </div>
                     ${
-                      contactDisplay
-                        ? `<div class="customer-phone"><span class="field-label">Phone :</span> ${contactDisplay}</div>`
+                      safeContactDisplay
+                        ? `<div class="customer-phone"><span class="field-label">Phone :</span> ${safeContactDisplay}</div>`
                         : ''
                     }
                   </div>
@@ -244,7 +253,7 @@ export default function AdminOrdersPage() {
             <div class="thank-you-card">
               <div class="thank-you-header">
                 <div class="header-logo-container">
-                  <img src="${logoUrl}" alt="Logo" class="header-logo" onerror="this.style.display='none'" />
+                  <img src="${logoUrl}" alt="Logo" class="header-logo" />
                   <div class="header-text-container">
                     <h2>Dear Plant Parent, Thank You! 🌿</h2>
                     <p class="tagline">Bringing Nature's Finest Succulents & Plants to You</p>
@@ -255,7 +264,7 @@ export default function AdminOrdersPage() {
               <div class="thank-you-content">
                 <div class="thank-you-text">
                   <h3>Order Details</h3>
-                  <div class="detail-row"><span>Order ID:</span> <strong>${order.orderId || order.id}</strong></div>
+                  <div class="detail-row"><span>Order ID:</span> <strong>${safeOrderId}</strong></div>
                   <div class="detail-row"><span>Items:</span> <strong>${totalItemsQuantity} plants</strong></div>
                   
                   ${isLargeOrder ? `
@@ -595,11 +604,6 @@ export default function AdminOrdersPage() {
           <div class="labels-wrapper">
             ${addressLabelsHtml}
           </div>
-          <script>
-            window.onload = function () {
-              window.print();
-            };
-          </script>
         </body>
       </html>
     `;
@@ -607,6 +611,20 @@ export default function AdminOrdersPage() {
     printWindow.document.open();
     printWindow.document.write(html);
     printWindow.document.close();
+
+    let printed = false;
+    const triggerPrint = () => {
+      if (printed) return;
+      printed = true;
+      try {
+        printWindow.focus();
+        printWindow.print();
+      } catch {
+        // Ignore if the print window was closed before finishing load
+      }
+    };
+    printWindow.addEventListener('load', triggerPrint, { once: true });
+    setTimeout(triggerPrint, 300);
   };
 
   const handleBulkArchiveSelected = async () => {

@@ -42,7 +42,7 @@
   --color-forest: #3d472b;
   --color-forest-light: #56633f;
   --color-forest-dark: #272e1b;
-  --color-terracotta: #c67139;
+  --color-terracotta: #9e5324;
   --color-terracotta-light: #d67f48;
   --color-cream: #f5ead8;
   --color-cream-dark: #ebddc5;
@@ -340,15 +340,19 @@ h1, h2, h3, h4 {
 
   .btn-primary {
     background: var(--color-terracotta);
-    color: #f5ead8;
+    color: #fff9f0;
   }
 
   .btn-primary:hover:not(:disabled) {
-    background: var(--color-accent-600);
+    background: var(--color-accent-700);
   }
 
   .dark .btn-primary {
     color: #201e1d;
+  }
+
+  .dark .btn-primary:hover:not(:disabled) {
+    background: var(--color-terracotta-light);
   }
 
   .btn-secondary {
@@ -372,11 +376,19 @@ h1, h2, h3, h4 {
 
   .btn-accent {
     background: var(--color-terracotta);
-    color: #f5ead8;
+    color: #fff9f0;
   }
 
   .btn-accent:hover:not(:disabled) {
-    background: var(--color-accent-600);
+    background: var(--color-accent-700);
+  }
+
+  .dark .btn-accent {
+    color: #201e1d;
+  }
+
+  .dark .btn-accent:hover:not(:disabled) {
+    background: var(--color-terracotta-light);
   }
 
   .btn-ink {
@@ -464,7 +476,7 @@ h1, h2, h3, h4 {
   .chip-active {
     background: var(--color-terracotta);
     border-color: var(--color-terracotta);
-    color: #f5ead8;
+    color: #fff9f0;
   }
 
   .dark .chip-active {

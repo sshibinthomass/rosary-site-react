@@ -11,26 +11,54 @@ import {
   limit
 } from 'firebase/firestore';
 import { ref, deleteObject } from 'firebase/storage';
-import { db, storage } from '../config/firebase';
-import { mergeProductWithLocalEnrichment } from '../utils/productSeo';
+import { mergeProductWithLocalEnrichment } from '../utils/productSeo.js';
+import { normalizeCatalogProduct } from '../utils/productPresentation.js';
 import {
+  PRODUCT_CACHE_PREFIX,
   clearProductCacheStorage,
   readProductCache,
   writeProductCache,
-} from '../utils/productCache';
+} from '../utils/productCache.js';
+import { createCatalogRefreshEvent } from '../utils/catalogRefresh.js';
+
+let firebasePromise = null;
+async function getFirebase() {
+  if (!firebasePromise) {
+    firebasePromise = import('../config/firebase.js');
+  }
+  return firebasePromise;
+}
 
 const COLLECTION_NAME = 'products';
+const VALID_NUMERIC_PRODUCT_ID_RE = /^\d+$/;
+const FRESH_CACHE_TTL_MS = 5 * 60 * 1000;
+const STALE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
 let localProductsByIdPromise = null;
+const localProductByIdCache = new Map();
+const memoryProductCache = new Map();
+const inFlightProductFetches = new Map();
+const inFlightBackgroundReconciles = new Set();
 
-async function getLocalProductsById() {
-  if (localProductsByIdPromise) return localProductsByIdPromise;
+function isValidNumericProductId(productId) {
+  return VALID_NUMERIC_PRODUCT_ID_RE.test(String(productId ?? '').trim());
+}
 
-  localProductsByIdPromise = (async () => {
-    if (typeof fetch !== 'function') return new Map();
+function getDefaultFetch() {
+  return typeof fetch === 'function' ? fetch : null;
+}
+
+async function getLocalProductsById(fetchImpl = getDefaultFetch()) {
+  if (localProductsByIdPromise && fetchImpl === getDefaultFetch()) {
+    return localProductsByIdPromise;
+  }
+
+  const promise = (async () => {
+    if (typeof fetchImpl !== 'function') return new Map();
 
     try {
-      const response = await fetch('/product-seo-index.json', { cache: 'force-cache' });
-      if (!response.ok) return new Map();
+      const response = await fetchImpl('/product-seo-index.json', { cache: 'force-cache' });
+      if (!response?.ok) return new Map();
       const products = await response.json();
       return new Map((products || []).map((product) => [String(product.id), product]));
     } catch (error) {
@@ -39,33 +67,237 @@ async function getLocalProductsById() {
     }
   })();
 
-  return localProductsByIdPromise;
+  if (fetchImpl === getDefaultFetch()) {
+    localProductsByIdPromise = promise;
+  }
+
+  return promise;
+}
+
+/**
+ * Fetches single-product SEO metadata from `/seo/products/${id}.json` (~3-5 KB)
+ * first, falling back to `/product-seo-index.json` ONLY if the per-product file
+ * returns 404/fails. Skips fetching altogether for invalid/non-numeric IDs.
+ */
+export async function fetchLocalProductSeoById(productId, fetchImpl = getDefaultFetch()) {
+  const normalizedId = String(productId ?? '').trim();
+  if (!isValidNumericProductId(normalizedId)) {
+    return null;
+  }
+
+  const useDefaultCache = fetchImpl === getDefaultFetch();
+  if (useDefaultCache && localProductByIdCache.has(normalizedId)) {
+    return localProductByIdCache.get(normalizedId);
+  }
+
+  const lookupPromise = (async () => {
+    if (typeof fetchImpl !== 'function') return null;
+
+    try {
+      const response = await fetchImpl(`/seo/products/${normalizedId}.json`, {
+        cache: 'force-cache',
+      });
+      if (response?.ok) {
+        const contentType = response.headers?.get?.('content-type') || '';
+        if (!contentType || contentType.toLowerCase().includes('json')) {
+          const data = await response.json();
+          if (data && typeof data === 'object' && !Array.isArray(data) && String(data.id ?? normalizedId) === normalizedId) {
+            return data;
+          }
+        }
+      }
+    } catch {
+      // Fall through to legacy index fallback below.
+    }
+
+    const localProductsById = await getLocalProductsById(fetchImpl);
+    return localProductsById.get(normalizedId) || null;
+  })();
+
+  if (useDefaultCache) {
+    localProductByIdCache.set(normalizedId, lookupPromise);
+  }
+
+  return lookupPromise;
+}
+
+/** Test/admin helper to clear in-memory single-product SEO lookup caches. */
+export function resetLocalProductSeoCache() {
+  localProductsByIdPromise = null;
+  localProductByIdCache.clear();
 }
 
 async function getLocalProductById(productId) {
-  const localProductsById = await getLocalProductsById();
-  return localProductsById.get(String(productId));
+  return fetchLocalProductSeoById(productId);
 }
 
 function getProductCacheStorage() {
   return typeof localStorage === 'undefined' ? null : localStorage;
 }
 
+function normalizeProductList(products) {
+  if (!Array.isArray(products)) return [];
+  return products.map((product) => normalizeCatalogProduct(product));
+}
+
+function filterProductsByCategory(products, category) {
+  if (!category || category === 'All') return products;
+  const lowerCategory = category.toLowerCase();
+  if (['indoor', 'hanging', 'mother', 'combo'].includes(lowerCategory)) {
+    return products.filter((product) => product?.[lowerCategory] === true);
+  }
+  return products.filter((product) => product?.category === category);
+}
+
+function readRawCacheEntry(cacheKey) {
+  const memEntry = memoryProductCache.get(cacheKey);
+  if (memEntry && Array.isArray(memEntry.data)) {
+    return memEntry;
+  }
+
+  const storage = getProductCacheStorage();
+  if (!storage) return null;
+
+  try {
+    const raw = storage.getItem(`${PRODUCT_CACHE_PREFIX}${cacheKey}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed?.data) && typeof parsed?.timestamp === 'number') {
+      memoryProductCache.set(cacheKey, parsed);
+      return parsed;
+    }
+  } catch {
+    // Ignore malformed cache entries; readProductCache handles cleanup.
+  }
+
+  return null;
+}
+
 /** Call this after adding/updating/deleting products to keep the cache fresh. */
 export function clearProductCache() {
+  memoryProductCache.clear();
   clearProductCacheStorage(getProductCacheStorage());
 }
 
-/** Internal helper: Gets valid parsed cache or null */
-function getLocalCache(cacheKey) {
-  return readProductCache(getProductCacheStorage(), cacheKey);
+/** Internal helper: Gets valid fresh parsed cache or null */
+function getLocalCache(cacheKey, now = Date.now()) {
+  const memEntry = memoryProductCache.get(cacheKey);
+  if (memEntry && Array.isArray(memEntry.data) && now - memEntry.timestamp < FRESH_CACHE_TTL_MS) {
+    return normalizeProductList(memEntry.data);
+  }
+
+  const cached = readProductCache(getProductCacheStorage(), cacheKey, now, FRESH_CACHE_TTL_MS);
+  if (cached) {
+    const normalized = normalizeProductList(cached);
+    memoryProductCache.set(cacheKey, { timestamp: now, data: normalized });
+    return normalized;
+  }
+
+  return null;
 }
 
-/** Internal helper: Sets cache */
-function setLocalCache(cacheKey, data) {
-  writeProductCache(getProductCacheStorage(), cacheKey, data);
+/** Internal helper: Gets stale-while-revalidate snapshot up to 24h old */
+function getStaleLocalCache(cacheKey, now = Date.now()) {
+  const entry = readRawCacheEntry(cacheKey);
+  if (entry && now - entry.timestamp < STALE_CACHE_TTL_MS) {
+    return normalizeProductList(entry.data);
+  }
+  return null;
 }
 
+/** Internal helper: Sets both memory and localStorage cache */
+function setLocalCache(cacheKey, data, now = Date.now()) {
+  const normalized = normalizeProductList(data);
+  memoryProductCache.set(cacheKey, { timestamp: now, data: normalized });
+  writeProductCache(getProductCacheStorage(), cacheKey, normalized, now);
+  return normalized;
+}
+
+/**
+ * Synchronous cache hydration helper for storefront views.
+ * Returns normalized cached products immediately (fresh or stale) or null.
+ */
+export function getCachedProductsSync(category = null) {
+  const cacheKey = category || 'All';
+  const direct = getLocalCache(cacheKey) || getStaleLocalCache(cacheKey);
+  if (direct) return direct;
+
+  if (cacheKey !== 'All') {
+    const allCached = getLocalCache('All') || getStaleLocalCache('All');
+    if (allCached) {
+      return filterProductsByCategory(allCached, category);
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Synchronous single-product cache hydration helper.
+ */
+export function getCachedProductByIdSync(productId) {
+  const normalizedId = String(productId ?? '').trim();
+  if (!normalizedId) return null;
+
+  const allCached = getCachedProductsSync(null);
+  if (!allCached) return null;
+
+  const match = allCached.find((product) => String(product.id) === normalizedId);
+  return match ? normalizeCatalogProduct(match) : null;
+}
+
+function getCatalogSignature(products = []) {
+  return products
+    .map((p) => `${p.id}:${p.salesPrice ?? p.price ?? ''}:${p.available ?? ''}:${p.qtyAvailable ?? ''}:${p.inStock ?? ''}:${p.title ?? ''}`)
+    .join('|');
+}
+
+async function fetchProductsFromFirestore(category = null) {
+  const { db } = await getFirebase();
+  let q = collection(db, COLLECTION_NAME);
+
+  if (category && category !== 'All') {
+    const lowerCategory = category.toLowerCase();
+    if (['indoor', 'hanging', 'mother', 'combo'].includes(lowerCategory)) {
+      q = query(q, where(lowerCategory, '==', true), where('available', '==', true));
+    } else {
+      q = query(q, where('category', '==', category), where('available', '==', true));
+    }
+  } else {
+    q = query(q, where('available', '==', true));
+  }
+
+  const snapshot = await getDocs(q);
+  const products = snapshot.docs.map((docSnap) =>
+    normalizeCatalogProduct({
+      id: docSnap.id,
+      ...docSnap.data(),
+    })
+  );
+  return products.sort((a, b) => parseInt(a.id, 10) - parseInt(b.id, 10));
+}
+
+function reconcileProductsInBackground(category, cacheKey, previousData) {
+  if (inFlightBackgroundReconciles.has(cacheKey)) return;
+  inFlightBackgroundReconciles.add(cacheKey);
+
+  fetchProductsFromFirestore(category)
+    .then((freshProducts) => {
+      const stored = setLocalCache(cacheKey, freshProducts);
+      if (
+        typeof window !== 'undefined' &&
+        getCatalogSignature(previousData) !== getCatalogSignature(stored)
+      ) {
+        window.dispatchEvent(createCatalogRefreshEvent('background-reconcile'));
+      }
+    })
+    .catch((error) => {
+      console.warn('Background catalog reconciliation skipped:', error);
+    })
+    .finally(() => {
+      inFlightBackgroundReconciles.delete(cacheKey);
+    });
+}
 
 /**
  * Fast first-page fetch using Firestore limit().
@@ -74,7 +306,16 @@ function setLocalCache(cacheKey, data) {
  * Returns { products: [...], hasMore: boolean }
  */
 export async function getProductsPage(category = null, pageSize = 20) {
+  const cachedAll = getCachedProductsSync(category);
+  if (cachedAll && cachedAll.length > 0) {
+    return {
+      products: cachedAll.slice(0, pageSize),
+      hasMore: cachedAll.length > pageSize,
+    };
+  }
+
   try {
+    const { db } = await getFirebase();
     const constraints = [where('available', '==', true), limit(pageSize + 1)];
     if (category && category !== 'All') {
       const lowerCategory = category.toLowerCase();
@@ -86,12 +327,14 @@ export async function getProductsPage(category = null, pageSize = 20) {
     }
     const q = query(collection(db, COLLECTION_NAME), ...constraints);
     const snapshot = await getDocs(q);
-    const all = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const all = snapshot.docs.map((docSnap) =>
+      normalizeCatalogProduct({ id: docSnap.id, ...docSnap.data() })
+    );
     const hasMore = all.length > pageSize;
     // Slice to pageSize then sort numerically by ID
     const products = all
       .slice(0, pageSize)
-      .sort((a, b) => parseInt(a.id) - parseInt(b.id));
+      .sort((a, b) => parseInt(a.id, 10) - parseInt(b.id, 10));
     return { products, hasMore };
   } catch (error) {
     console.error('Error getting products page:', error);
@@ -103,54 +346,65 @@ export async function getProductsPage(category = null, pageSize = 20) {
 export async function getProducts(category = null) {
   const cacheKey = category || 'All';
 
-  // Return cached result if available and valid
+  // 1. Return fresh cached result immediately
   const cachedData = getLocalCache(cacheKey);
   if (cachedData) {
     return cachedData;
   }
 
-  try {
-    let q = collection(db, COLLECTION_NAME);
-    
-    // Build query with available filter
-    if (category && category !== 'All') {
-      const lowerCategory = category.toLowerCase();
-      if (['indoor', 'hanging', 'mother', 'combo'].includes(lowerCategory)) {
-        q = query(q, where(lowerCategory, '==', true), where('available', '==', true));
-      } else {
-        q = query(q, where('category', '==', category), where('available', '==', true));
-      }
-    } else {
-      q = query(q, where('available', '==', true));
+  // 2. If requesting a specific category and 'All' is freshly cached, filter in-memory
+  if (cacheKey !== 'All') {
+    const freshAll = getLocalCache('All');
+    if (freshAll) {
+      return filterProductsByCategory(freshAll, category);
     }
-    
-    const snapshot = await getDocs(q);
-    const products = snapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    }));
-    // Sort by ID (numeric)
-    const sorted = products.sort((a, b) => parseInt(a.id) - parseInt(b.id));
-
-    // Store in cache
-    setLocalCache(cacheKey, sorted);
-    return sorted;
-  } catch (error) {
-    console.error('Error getting products:', error);
-    throw error;
   }
+
+  // 3. Stale-while-revalidate: return stale snapshot immediately to avoid blank
+  //    skeletons, then silently reconcile with fresh Firestore data in background.
+  const staleData = getStaleLocalCache(cacheKey)
+    || (cacheKey !== 'All' ? (() => {
+      const staleAll = getStaleLocalCache('All');
+      return staleAll ? filterProductsByCategory(staleAll, category) : null;
+    })() : null);
+
+  if (staleData) {
+    reconcileProductsInBackground(category, cacheKey, staleData);
+    return staleData;
+  }
+
+  // 4. Deduplicate concurrent cold fetches for the same cacheKey
+  if (inFlightProductFetches.has(cacheKey)) {
+    return inFlightProductFetches.get(cacheKey);
+  }
+
+  const fetchPromise = fetchProductsFromFirestore(category)
+    .then((sorted) => setLocalCache(cacheKey, sorted))
+    .catch((error) => {
+      console.error('Error getting products:', error);
+      throw error;
+    })
+    .finally(() => {
+      inFlightProductFetches.delete(cacheKey);
+    });
+
+  inFlightProductFetches.set(cacheKey, fetchPromise);
+  return fetchPromise;
 }
 
 // Get ALL products (for admin - includes unavailable)
 export async function getAllProducts() {
   try {
+    const { db } = await getFirebase();
     const snapshot = await getDocs(collection(db, COLLECTION_NAME));
-    const products = snapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    }));
+    const products = snapshot.docs.map((docSnap) =>
+      normalizeCatalogProduct({
+        id: docSnap.id,
+        ...docSnap.data(),
+      })
+    );
     // Sort by ID (numeric)
-    return products.sort((a, b) => parseInt(a.id) - parseInt(b.id));
+    return products.sort((a, b) => parseInt(a.id, 10) - parseInt(b.id, 10));
   } catch (error) {
     console.error('Error getting all products:', error);
     throw error;
@@ -159,15 +413,49 @@ export async function getAllProducts() {
 
 // Get single product by ID
 export async function getProductById(productId) {
+  const normalizedId = String(productId ?? '').trim();
+  if (!normalizedId) return null;
+
   try {
-    const localProduct = await getLocalProductById(productId);
-    const docRef = doc(db, COLLECTION_NAME, productId);
-    const docSnap = await getDoc(docRef);
-    
-    if (docSnap.exists()) {
-      return mergeProductWithLocalEnrichment({ id: docSnap.id, ...docSnap.data() }, localProduct);
+    // Fast path: hydrate from cached catalog + per-product SEO JSON (~3-5 KB)
+    // and reconcile with Firestore in the background.
+    const cachedProduct = getCachedProductByIdSync(normalizedId);
+    if (cachedProduct) {
+      const localProduct = await getLocalProductById(normalizedId);
+      // Silently refresh single doc in the background without blocking render
+      getFirebase()
+        .then(({ db }) => getDoc(doc(db, COLLECTION_NAME, normalizedId)))
+        .catch(() => {});
+      return normalizeCatalogProduct(
+        mergeProductWithLocalEnrichment(cachedProduct, localProduct)
+      );
     }
-    return localProduct || null;
+
+    // Cold path: fetch per-product SEO JSON and Firestore document in parallel
+    const [localResult, docResult] = await Promise.allSettled([
+      getLocalProductById(normalizedId),
+      getFirebase().then(({ db }) => getDoc(doc(db, COLLECTION_NAME, normalizedId))),
+    ]);
+
+    const localProduct = localResult.status === 'fulfilled' ? localResult.value : null;
+
+    if (docResult.status === 'fulfilled' && docResult.value.exists()) {
+      const merged = mergeProductWithLocalEnrichment(
+        { id: docResult.value.id, ...docResult.value.data() },
+        localProduct
+      );
+      return normalizeCatalogProduct(merged);
+    }
+
+    if (localProduct) {
+      return normalizeCatalogProduct(localProduct);
+    }
+
+    if (docResult.status === 'rejected') {
+      throw docResult.reason;
+    }
+
+    return null;
   } catch (error) {
     console.error('Error getting product:', error);
     throw error;
@@ -185,6 +473,7 @@ export async function addProduct(productData) {
     };
     normalized.imageUrl = normalized.imageUrls.length ? normalized.imageUrls[0] : (productData.imageUrl || '');
 
+    const { db } = await getFirebase();
     const docRef = await addDoc(collection(db, COLLECTION_NAME), {
       ...normalized,
       createdAt: new Date(),
@@ -202,7 +491,7 @@ export async function addProduct(productData) {
 export async function updateProduct(productId, productData) {
   try {
     const normalized = { ...productData };
-    
+
     // Only update image data if it was provided in the update payload
     if ('imageUrls' in productData || 'imageUrl' in productData) {
       normalized.imageUrls = Array.isArray(productData.imageUrls) && productData.imageUrls.length
@@ -211,6 +500,7 @@ export async function updateProduct(productId, productData) {
       normalized.imageUrl = normalized.imageUrls.length ? normalized.imageUrls[0] : (productData.imageUrl || '');
     }
 
+    const { db } = await getFirebase();
     const docRef = doc(db, COLLECTION_NAME, productId);
     await updateDoc(docRef, {
       ...normalized,
@@ -232,8 +522,11 @@ function isFirebaseStorageUrl(url) {
 /** Deletes an array of Firebase Storage image URLs. Silently skips non-Storage URLs. */
 export async function deleteStorageImages(imageUrls = []) {
   const urls = Array.isArray(imageUrls) ? imageUrls : [imageUrls];
+  const storageUrls = urls.filter(isFirebaseStorageUrl);
+  if (storageUrls.length === 0) return;
+  const { storage } = await getFirebase();
   await Promise.all(
-    urls.filter(isFirebaseStorageUrl).map(async (url) => {
+    storageUrls.map(async (url) => {
       try {
         await deleteObject(ref(storage, url));
       } catch (err) {
@@ -251,6 +544,7 @@ export async function deleteProduct(productId, imageUrls) {
       : imageUrls ? [imageUrls] : [];
     await deleteStorageImages(urls);
 
+    const { db } = await getFirebase();
     const docRef = doc(db, COLLECTION_NAME, productId);
     await deleteDoc(docRef);
     clearProductCache();

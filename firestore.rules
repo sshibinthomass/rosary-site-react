@@ -7,8 +7,9 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isSignedIn() && 
-             request.auth.token.email in ['sshibinthomass@gmail.com', 'rosaryplanthouse@gmail.com'];
+      return isSignedIn()
+             && request.auth.token.email_verified == true
+             && request.auth.token.email in ['sshibinthomass@gmail.com', 'rosaryplanthouse@gmail.com'];
     }
 
     function isValidCheckoutAttemptAdminUpdate() {
@@ -78,15 +79,79 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Promo codes: public read for checkout validation, admin write
+    // Promo codes: single-code lookup for checkout validation, admin-only listing and writes
     match /promoCodes/{code} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if isAdmin();
       allow write: if isAdmin();
+    }
+
+    function isValidOrderCustomer(customer) {
+      return customer is map
+             && customer.keys().hasOnly([
+               'userId', 'name', 'phone', 'whatsapp', 'address', 'pincode', 'district', 'state'
+             ])
+             && (!customer.keys().hasAny(['name']) || (customer.name is string && customer.name.size() <= 200))
+             && (!customer.keys().hasAny(['phone']) || (customer.phone is string && customer.phone.size() <= 40))
+             && (!customer.keys().hasAny(['whatsapp']) || (customer.whatsapp is string && customer.whatsapp.size() <= 40))
+             && (!customer.keys().hasAny(['address']) || (customer.address is string && customer.address.size() <= 1000))
+             && (!customer.keys().hasAny(['pincode']) || (customer.pincode is string && customer.pincode.size() <= 20))
+             && (!customer.keys().hasAny(['district']) || (customer.district is string && customer.district.size() <= 120))
+             && (!customer.keys().hasAny(['state']) || (customer.state is string && customer.state.size() <= 120));
+    }
+
+    function isValidOrderCreate() {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+               'orderId', 'items', 'totalAmount', 'customer', 'status', 'createdAt'
+             ])
+             && data.keys().hasOnly([
+               'orderId', 'orderUrl', 'items', 'totalAmount', 'totalItems',
+               'promoCode', 'discountAmount', 'discountType', 'discountValue', 'originalAmount',
+               'customer', 'status', 'createdAt', 'updatedAt'
+             ])
+             && data.orderId is string
+             && data.orderId.size() >= 3
+             && data.orderId.size() <= 64
+             && (!data.keys().hasAny(['orderUrl']) || (data.orderUrl is string && data.orderUrl.size() <= 300))
+             && data.items is list
+             && data.items.size() > 0
+             && data.items.size() <= 100
+             && data.totalAmount is number
+             && data.totalAmount > 0
+             && data.totalAmount <= 10000000
+             && (!data.keys().hasAny(['totalItems']) || (data.totalItems is int && data.totalItems > 0 && data.totalItems <= 10000))
+             && (!data.keys().hasAny(['promoCode']) || (data.promoCode is string && data.promoCode.size() <= 64))
+             && (!data.keys().hasAny(['discountAmount']) || (data.discountAmount is number && data.discountAmount >= 0))
+             && (!data.keys().hasAny(['discountType']) || data.discountType == null || (data.discountType is string && data.discountType.size() <= 32))
+             && (!data.keys().hasAny(['discountValue']) || (data.discountValue is number && data.discountValue >= 0))
+             && (!data.keys().hasAny(['originalAmount']) || (data.originalAmount is number && data.originalAmount > 0))
+             && isValidOrderCustomer(data.customer)
+             && (
+               isAdmin()
+               || !data.customer.keys().hasAny(['userId'])
+               || data.customer.userId == null
+               || (isSignedIn() && data.customer.userId == request.auth.uid)
+             )
+             && data.status == 'pending'
+             && data.createdAt == request.time
+             && (!data.keys().hasAny(['updatedAt']) || data.updatedAt == request.time);
+    }
+
+    function isValidOrderCustomerUpdate() {
+      let data = request.resource.data;
+      return isSignedIn()
+             && resource.data.customer.userId != null
+             && resource.data.customer.userId == request.auth.uid
+             && data.diff(resource.data).affectedKeys().hasOnly(['customer', 'updatedAt'])
+             && isValidOrderCustomer(data.customer)
+             && data.customer.userId == resource.data.customer.userId
+             && data.updatedAt == request.time;
     }
 
     // Orders
     match /orders/{orderId} {
-      allow create: if true;
+      allow create: if isValidOrderCreate();
 
       // Anyone with the unique order link can view a single order.
       // Listing all orders (e.g. admin dashboard) stays restricted.
@@ -96,10 +161,7 @@ service cloud.firestore {
             && resource.data.customer.userId != null
             && resource.data.customer.userId == request.auth.uid);
 
-      allow update: if isAdmin()
-        || (isSignedIn()
-            && resource.data.customer.userId != null
-            && resource.data.customer.userId == request.auth.uid);
+      allow update: if isAdmin() || isValidOrderCustomerUpdate();
 
       // Preserve issued order links. Archiving is an update, never a client delete.
       allow delete: if false;
@@ -133,6 +195,11 @@ service cloud.firestore {
              && data.startedAt is timestamp
              && data.updatedAt is timestamp
              && data.expiresAt is timestamp
+             && data.updatedAt >= data.startedAt
+             && data.expiresAt > data.updatedAt
+             && data.startedAt <= request.time + duration.value(5, 'm')
+             && data.updatedAt <= request.time + duration.value(5, 'm')
+             && data.expiresAt <= request.time + duration.value(35, 'd')
              && data.pageCount is int
              && data.pageCount >= 1
              && data.pageCount <= 500
@@ -162,6 +229,7 @@ service cloud.firestore {
       return isValidVisitorSessionBase()
              && resource.data.writerUid == request.auth.uid
              && request.resource.data.startedAt == resource.data.startedAt
+             && request.resource.data.updatedAt >= resource.data.updatedAt
              && request.resource.data.expiresAt == resource.data.expiresAt
              && request.resource.data.pageCount >= resource.data.pageCount;
     }

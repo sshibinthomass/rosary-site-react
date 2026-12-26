@@ -17,7 +17,10 @@ export const GUIDE_IMAGE_ASSETS = Object.freeze({
   delivery: '/guides/guide-plant-delivery-packing.jpg',
 });
 
-export const CONTENT_HUBS = Object.freeze([
+export const DEFAULT_GUIDE_DATE_PUBLISHED = '2026-03-15';
+export const DEFAULT_GUIDE_DATE_MODIFIED = '2026-12-20';
+
+const RAW_CONTENT_HUBS = [
   {
     slug: 'succulents-in-india',
     title: 'Succulents in India: Complete Care, Soil & Buying Guide',
@@ -1698,7 +1701,15 @@ export const CONTENT_HUBS = Object.freeze([
     ],
     relatedHubSlugs: ['vishnu-kamal-kuberakshi-succulents-india', 'lakshmi-kamal-care-india', 'best-online-plant-store-south-india', 'ceramic-pot-succulents'],
   },
-]);
+];
+
+export const CONTENT_HUBS = Object.freeze(
+  RAW_CONTENT_HUBS.map((hub) => Object.freeze({
+    datePublished: DEFAULT_GUIDE_DATE_PUBLISHED,
+    dateModified: DEFAULT_GUIDE_DATE_MODIFIED,
+    ...hub,
+  }))
+);
 
 export const GUIDES_INDEX_PATH = '/guides';
 
@@ -2003,6 +2014,8 @@ export function buildContentHubSchemaItems(hub = {}, { baseUrl = PRODUCT_SEO_SIT
       '@type': 'Article',
       headline: hub.title,
       description: hub.metaDescription,
+      datePublished: hub.datePublished || DEFAULT_GUIDE_DATE_PUBLISHED,
+      dateModified: hub.dateModified || DEFAULT_GUIDE_DATE_MODIFIED,
       mainEntityOfPage: canonicalUrl,
       author: {
         '@type': 'Organization',

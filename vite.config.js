@@ -17,7 +17,23 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        globIgnores: [
+          '**/Admin*',
+          '**/pdfGenerator*',
+          '**/products-*',
+          '**/seedService*',
+          '**/index.es*',
+          '**/purify.es*',
+        ],
         navigateFallback: 'index.html',
+        navigateFallbackDenylist: [
+          /^\/api\//,
+          /\.html$/,
+          /^\/care(\/|$)/,
+          /^\/plant\/\d+\/?$/,
+          /^\/category\/[a-z]/,
+          /^\/(cart|wishlist|account|orders|admin)(\/|$)/,
+        ],
         runtimeCaching: [{
           urlPattern: /^https:\/\/(api|geocoding-api)\.open-meteo\.com\//,
           handler: 'NetworkFirst',

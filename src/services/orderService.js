@@ -18,13 +18,33 @@ import { getShareableSiteBaseUrl, ROSARY_SITE_BASE_URL } from '../utils/nativeAp
 
 const COLLECTION_NAME = 'orders';
 
+const ORDER_ID_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const ORDER_ID_RANDOM_LENGTH = 6;
+const ORDER_ID_UNBIASED_LIMIT = Math.floor(256 / ORDER_ID_ALPHABET.length) * ORDER_ID_ALPHABET.length;
+
 /**
  * Generate a unique order ID (e.g., RPH-20260118-ABC123)
  */
 export function generateOrderId() {
   const date = new Date();
   const dateStr = date.toISOString().slice(0, 10).replace(/-/g, '');
-  const randomStr = Math.random().toString(36).substring(2, 8).toUpperCase();
+  const cryptoObj = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+
+  let randomStr = '';
+  if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') {
+    const buffer = new Uint8Array(12);
+    while (randomStr.length < ORDER_ID_RANDOM_LENGTH) {
+      cryptoObj.getRandomValues(buffer);
+      for (let i = 0; i < buffer.length && randomStr.length < ORDER_ID_RANDOM_LENGTH; i++) {
+        if (buffer[i] < ORDER_ID_UNBIASED_LIMIT) {
+          randomStr += ORDER_ID_ALPHABET[buffer[i] % ORDER_ID_ALPHABET.length];
+        }
+      }
+    }
+  } else {
+    randomStr = Math.random().toString(36).substring(2, 8).toUpperCase().padEnd(ORDER_ID_RANDOM_LENGTH, '0');
+  }
+
   return `RPH-${dateStr}-${randomStr}`;
 }
 

@@ -40,6 +40,18 @@ function getSectionId(heading) {
     .replace(/^-+|-+$/g, '')}`;
 }
 
+function formatGuideDate(isoDate) {
+  if (!isoDate) return '';
+  const parsed = new Date(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  return parsed.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 function ProductTile({ product }) {
   const price = getProductPrice(product);
   const title = getStorefrontProductTitle(product);
@@ -50,6 +62,8 @@ function ProductTile({ product }) {
         src={getPrimaryProductImage(product)}
         alt={title}
         loading="lazy"
+        width="126"
+        height="126"
         className="washed h-[126px] w-[126px] rounded-[20px] object-cover"
         onError={(event) => {
           event.currentTarget.src = '/placeholder-plant.jpg';
@@ -175,27 +189,56 @@ export default function ContentHubPage() {
       </div>
 
       <article>
-        <p className="text-[10px] font-bold uppercase tracking-[0.11em] text-[var(--color-accent-700)] dark:text-[var(--color-accent-300)]">
+        <p className="text-xs font-bold uppercase tracking-[0.09em] text-[var(--color-accent-700)] dark:text-[var(--color-accent-300)]">
           {topicLabel} · {readMinutes} min read
         </p>
         <h1 className="mt-2 font-display text-[29px] leading-tight text-[var(--text-primary)]">{hub.h1}</h1>
-        <p className="mt-3 text-[13px] text-[var(--text-secondary)]">Written by the nursery</p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[var(--text-secondary)]">
+          <span>
+            Reviewed by the{' '}
+            <Link
+              to="/about"
+              className="font-semibold text-[var(--color-accent-700)] hover:underline dark:text-[var(--color-accent-300)]"
+            >
+              Rosary Plant House Coonoor nursery team
+            </Link>
+          </span>
+          {hub.dateModified && (
+            <>
+              <span aria-hidden="true">&middot;</span>
+              <span>
+                Last updated{' '}
+                <time dateTime={hub.dateModified} className="font-semibold text-[var(--text-primary)]">
+                  {formatGuideDate(hub.dateModified)}
+                </time>
+              </span>
+            </>
+          )}
+        </div>
 
         <div className="mt-4 overflow-hidden rounded-[28px]">
-          <img src={guideImage} alt={guideImageAlt} className="washed h-[210px] w-full object-cover" />
+          <img
+            src={guideImage}
+            alt={guideImageAlt}
+            loading="eager"
+            fetchPriority="high"
+            width="1200"
+            height="630"
+            className="washed h-[210px] w-full object-cover"
+          />
         </div>
 
         <p className="mt-4 text-[15px] leading-relaxed text-[var(--text-secondary)]">{hub.intro}</p>
 
         <section className="mt-4 rounded-[28px] bg-[var(--color-accent-200)] p-5">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.11em] text-[var(--color-accent-700)]">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.09em] text-[var(--color-accent-700)]">
             Short answer
           </p>
           <p className="text-[15px] leading-relaxed text-[var(--color-accent-900)]">{hub.answer}</p>
         </section>
 
         <nav className="mt-4 rounded-[24px] bg-[var(--bg-secondary)] px-[18px] py-4" aria-label="In this guide">
-          <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.11em] text-[var(--text-secondary)]">
+          <p className="mb-2.5 text-xs font-bold uppercase tracking-[0.09em] text-[var(--text-secondary)]">
             In this guide
           </p>
           <ol className="flex flex-col gap-2">

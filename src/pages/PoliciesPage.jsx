@@ -31,7 +31,10 @@ const POLICY_CARDS = [
       { label: 'Dispatch', value: SITE_POLICY.shipping.dispatchDays },
       { label: 'Cut-off', value: SITE_POLICY.shipping.dispatchTiming },
       { label: 'Courier', value: SITE_POLICY.shipping.courier },
-      { label: 'Charge', value: SITE_POLICY.shipping.deliveryCharge },
+      {
+        label: 'Charge',
+        value: `${SITE_POLICY.shipping.deliveryCharge} Typically ₹60–₹150 depending on location & parcel weight.`,
+      },
       { label: 'Service area', value: SITE_POLICY.shipping.serviceArea },
     ],
   },

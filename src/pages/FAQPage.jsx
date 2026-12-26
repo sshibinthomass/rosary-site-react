@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Icon from '../components/Icon';
 import SEO from '../components/SEO';
-import { ChipRail, DeepPanel, PageBar, WhatsAppButton } from '../components/storefront';
+import { DeepPanel, PageBar, WhatsAppButton } from '../components/storefront';
 import { buildWhatsAppLink } from '../utils/nurseryMessages';
 import { buildCustomerFaqSections } from '../utils/siteSeo';
 
@@ -87,20 +87,32 @@ export default function FAQPage() {
         If yours is not here, message us. We answer between 9 AM and 9 PM.
       </p>
 
-      <ChipRail
-        className="mt-4"
-        options={chipOptions}
-        value={category}
-        onChange={setCategory}
-        ariaLabel="Filter questions by category"
-      />
+      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter questions by category">
+        {chipOptions.map((option) => {
+          const selected = option.id === category;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => setCategory(option.id)}
+              aria-pressed={selected}
+              className={`chip ${selected ? 'chip-active' : ''}`}
+            >
+              {option.label}
+              {option.count != null && (
+                <span className={selected ? 'opacity-80' : 'text-[var(--text-muted)]'}>{option.count}</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
 
       <div className="mt-6 space-y-7">
         {visibleFaqs.map((section) => (
           <section key={section.category}>
-            <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.11em] text-[var(--color-accent-700)] dark:text-[var(--color-accent-300)]">
+            <h2 className="mb-2.5 font-sans text-xs font-bold uppercase tracking-[0.11em] text-[var(--color-accent-700)] dark:text-[var(--color-accent-300)]">
               {section.category}
-            </p>
+            </h2>
             <div className="space-y-2.5">
               {section.items.map((item) => (
                 <FaqCard key={item.q} question={item.q} answer={item.a} />

@@ -88,3 +88,55 @@ test('a page without a controlling worker repairs registration even when the has
   assert.equal(result.updated, true);
   assert.deepEqual(harness.registrations, ['/sw.js?release=hash-release-a']);
 });
+
+test('service-worker checks are throttled via sessionStorage within 10 minutes when controlled', async () => {
+  const harness = createHarness();
+  const sessionMap = new Map();
+  let fetchCount = 0;
+  let clock = 1_000_000;
+  const sessionStorage = {
+    getItem: key => sessionMap.get(key) ?? null,
+    setItem: (key, value) => sessionMap.set(key, value),
+  };
+  const fetcher = async (url, options) => {
+    fetchCount += 1;
+    return harness.fetcher(url, options);
+  };
+
+  const first = await checkForServiceWorkerRelease({
+    serviceWorker: harness.serviceWorker,
+    storage: harness.storage,
+    sessionStorage,
+    fetcher,
+    digestSource: harness.digestSource,
+    now: () => clock,
+  });
+  assert.equal(first.updated, true);
+  assert.equal(fetchCount, 1);
+
+  clock += 5 * 60 * 1000;
+  const throttled = await checkForServiceWorkerRelease({
+    serviceWorker: harness.serviceWorker,
+    storage: harness.storage,
+    sessionStorage,
+    fetcher,
+    digestSource: harness.digestSource,
+    now: () => clock,
+  });
+  assert.equal(throttled.updated, false);
+  assert.equal(throttled.throttled, true);
+  assert.equal(fetchCount, 1);
+
+  clock += 6 * 60 * 1000;
+  harness.setSource('release-b');
+  const afterWindow = await checkForServiceWorkerRelease({
+    serviceWorker: harness.serviceWorker,
+    storage: harness.storage,
+    sessionStorage,
+    fetcher,
+    digestSource: harness.digestSource,
+    now: () => clock,
+  });
+  assert.equal(afterWindow.updated, true);
+  assert.equal(fetchCount, 2);
+});

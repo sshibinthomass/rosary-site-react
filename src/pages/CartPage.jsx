@@ -420,7 +420,7 @@ export default function CartPage() {
     : '';
 
   const checkoutConfirmationPanel = checkoutConfirmation ? (
-    <div className="animate-fade-in pb-40">
+    <div className="animate-fade-in mx-auto max-w-3xl pb-40 md:pb-16">
       <PageBar title="Place your order" fallbackTo="/" />
 
       <div className="flex flex-col items-center px-2 pb-2 pt-3 text-center">
@@ -565,8 +565,17 @@ export default function CartPage() {
         Damaged in transit? Send a video on the delivery day or the next and we replace it.
       </p>
 
-      <StickyBar>
-        <Link to="/" className="btn btn-primary flex-1">
+      <div className="mt-6 hidden gap-3 md:flex">
+        <Link to="/" className="btn btn-primary flex-1 !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]">
+          Keep shopping
+        </Link>
+        <Link to="/orders" className="btn btn-secondary shrink-0">
+          My orders
+        </Link>
+      </div>
+
+      <StickyBar className="md:hidden">
+        <Link to="/" className="btn btn-primary flex-1 !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]">
           Keep shopping
         </Link>
         <Link to="/orders" className="btn btn-secondary shrink-0">
@@ -613,7 +622,7 @@ export default function CartPage() {
                       {order.orderId || order.id}
                     </p>
                     <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                      {formatPendingOrderDate(order.createdAt)} · {order.totalItems || order.items?.length || 0} items · {CURRENCY}{orderTotal.toLocaleString('en-IN')}
+                      {formatPendingOrderDate(order.createdAt)} · {order.totalItems || order.items?.length || 0} {(order.totalItems || order.items?.length || 0) === 1 ? 'item' : 'items'} · {CURRENCY}{orderTotal.toLocaleString('en-IN')}
                     </p>
                   </div>
                   <div className="flex shrink-0 gap-2">
@@ -781,15 +790,15 @@ export default function CartPage() {
 
   const showSavedAddressCard = Boolean(user && savedProfile && !editingAddress);
 
-  const fieldLabel = 'mb-1.5 block text-[11px] font-bold uppercase tracking-[0.07em] text-[var(--text-secondary)]';
-  const pillField = 'w-full rounded-full border border-[var(--border-color)] bg-[var(--bg-tertiary)] px-[18px] text-sm text-[var(--text-primary)] outline-none transition-colors min-h-11 placeholder:text-[var(--text-muted)] focus:border-[var(--color-terracotta)] disabled:cursor-not-allowed disabled:border-transparent disabled:bg-[var(--bg-sunken)] disabled:text-[var(--text-muted)]';
-  const readOnlyField = 'w-full rounded-full bg-[var(--bg-sunken)] px-3.5 text-[13px] text-[var(--text-primary)] outline-none min-h-11';
+  const fieldLabel = 'mb-1.5 block text-xs font-bold uppercase tracking-[0.07em] text-[var(--text-secondary)]';
+  const pillField = 'w-full rounded-full border border-[var(--border-color)] bg-[var(--bg-tertiary)] px-[18px] text-base md:text-sm text-[var(--text-primary)] outline-none transition-colors min-h-11 placeholder:text-[var(--text-muted)] focus:border-[var(--color-terracotta)] disabled:cursor-not-allowed disabled:border-transparent disabled:bg-[var(--bg-sunken)] disabled:text-[var(--text-muted)]';
+  const readOnlyField = 'w-full rounded-full bg-[var(--bg-sunken)] px-3.5 text-base md:text-[13px] text-[var(--text-primary)] outline-none min-h-11';
 
   /* ------------------------------------------------------------------ */
   /* Screen B — Delivery details                                         */
   /* ------------------------------------------------------------------ */
   const deliveryScreen = (
-    <div ref={checkoutRef} className="animate-fade-in pb-40">
+    <div ref={checkoutRef} className="animate-fade-in mx-auto max-w-3xl pb-40 md:pb-16">
       <PageBar
         title="Delivery details"
         trailing={
@@ -871,7 +880,7 @@ export default function CartPage() {
 
           <div className="rounded-[28px] bg-[var(--bg-secondary)] p-5">
             <div className="flex items-baseline justify-between gap-4">
-              <span className="text-sm text-[var(--text-secondary)]">{plantCount} plants</span>
+              <span className="text-sm text-[var(--text-secondary)]">{plantCount} {plantCount === 1 ? 'plant' : 'plants'}</span>
               <span className="text-sm font-bold text-[var(--text-primary)]">
                 {CURRENCY}{inStockTotal.toLocaleString('en-IN')}
               </span>
@@ -971,7 +980,7 @@ export default function CartPage() {
               value={checkoutInfo.address}
               onChange={(e) => setCheckoutInfo(prev => ({ ...prev, address: e.target.value }))}
               rows={3}
-              className="w-full resize-y rounded-[24px] border border-[var(--border-color)] bg-[var(--bg-tertiary)] px-[18px] py-3.5 text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--color-terracotta)]"
+              className="w-full resize-y rounded-[24px] border border-[var(--border-color)] bg-[var(--bg-tertiary)] px-[18px] py-3.5 text-base text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--color-terracotta)] md:text-sm"
               placeholder="House, street, area"
             />
           </div>
@@ -1070,7 +1079,23 @@ export default function CartPage() {
         We keep your name, phone and address to pack the order. Nothing else.
       </p>
 
-      <StickyBar>
+      <div className="mt-5 hidden md:block">
+        <button
+          type="button"
+          onClick={handleCheckoutClick}
+          disabled={isSaving}
+          className="btn btn-sage w-full"
+        >
+          {isSaving ? (
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+          ) : (
+            <Icon name="whatsapp" filled className="h-[19px] w-[19px]" />
+          )}
+          {isSaving ? 'Opening WhatsApp…' : 'Send this order on WhatsApp'}
+        </button>
+      </div>
+
+      <StickyBar className="md:hidden">
         <button
           type="button"
           onClick={handleCheckoutClick}
@@ -1092,14 +1117,14 @@ export default function CartPage() {
   /* Screen A — Cart                                                     */
   /* ------------------------------------------------------------------ */
   const cartScreen = (
-    <div className="animate-fade-in pb-40">
+    <div className="animate-fade-in mx-auto max-w-5xl pb-40 md:pb-16">
       <PageBar
         title="Your cart"
         fallbackTo="/shop"
         trailing={
           <span className="flex shrink-0 items-center gap-3">
             <span className="text-[13px] font-semibold text-[var(--color-accent-700)]">
-              {plantCount} items
+              {plantCount} {plantCount === 1 ? 'item' : 'items'}
             </span>
             <button
               type="button"
@@ -1114,228 +1139,259 @@ export default function CartPage() {
 
       {pendingOrdersPanel}
 
-      {hasOutOfStockItems && (
-        <div className="mb-4 rounded-[28px] bg-[var(--color-accent-200)] p-5">
-          <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-secondary)] text-[var(--color-accent-700)]">
-              <Icon name="alert" className="h-[18px] w-[18px]" />
-            </span>
-            <div className="min-w-0">
-              <p className="font-display text-base text-[var(--color-accent-900)]">
-                Some plants in your cart are out of stock
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--color-accent-800)]">
-                They are shown below and will not be included in your total or order.
-              </p>
+      <div className="md:grid md:grid-cols-12 md:items-start md:gap-8">
+        <div className="md:col-span-7">
+          {hasOutOfStockItems && (
+            <div className="mb-4 rounded-[28px] bg-[var(--color-accent-200)] p-5">
+              <div className="flex items-start gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-secondary)] text-[var(--color-accent-700)]">
+                  <Icon name="alert" className="h-[18px] w-[18px]" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-display text-base text-[var(--color-accent-900)]">
+                    Some plants in your cart are out of stock
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--color-accent-800)]">
+                    They are shown below and will not be included in your total or order.
+                  </p>
+                </div>
+              </div>
+              <div className="mt-3.5 flex flex-col gap-2">
+                {outOfStockItems.map((item) => (
+                  <div
+                    key={item.productId}
+                    className="flex items-center gap-3 rounded-[20px] bg-[var(--bg-secondary)] p-2.5"
+                  >
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-[var(--bg-tertiary)]">
+                      <img
+                        src={resolveImageUrl(item.imageUrl) || '/placeholder-plant.jpg'}
+                        alt={getStorefrontProductTitle(item)}
+                        width="48"
+                        height="48"
+                        className="washed h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 text-[13px] font-bold text-[var(--text-primary)]">
+                        {getStorefrontProductTitle(item)}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                        Out of stock – cannot be ordered
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeFromCart(item.productId)}
+                      aria-label={`Remove ${getStorefrontProductTitle(item)} from cart`}
+                      className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-color)] px-3.5 text-[13px] font-bold text-[var(--color-accent-700)] transition-colors hover:bg-[var(--bg-tertiary)]"
+                    >
+                      <Icon name="x" className="h-4 w-4" />
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-          <div className="mt-3.5 flex flex-col gap-2">
-            {outOfStockItems.map((item) => (
+          )}
+
+          <div className="flex flex-col gap-3">
+            {inStockItems.map((item) => (
               <div
                 key={item.productId}
-                className="flex items-center gap-3 rounded-[20px] bg-[var(--bg-secondary)] p-2.5"
+                role="button"
+                tabIndex={0}
+                onClick={() => handleItemClick(item)}
+                onKeyDown={(e) => { if (e.key === 'Enter') handleItemClick(item); }}
+                className="flex cursor-pointer items-center gap-3 rounded-[28px] bg-[var(--bg-tertiary)] p-3 text-left"
               >
-                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-[var(--bg-tertiary)]">
+                <div className="h-[78px] w-[78px] shrink-0 overflow-hidden rounded-[20px] bg-[var(--bg-sunken)]">
                   <img
                     src={resolveImageUrl(item.imageUrl) || '/placeholder-plant.jpg'}
                     alt={getStorefrontProductTitle(item)}
+                    width="78"
+                    height="78"
                     className="washed h-full w-full object-cover"
+                    loading="lazy"
                   />
                 </div>
+
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-bold text-[var(--text-primary)]">
+                  <p className="line-clamp-2 font-display text-base leading-tight text-[var(--text-primary)]">
                     {getStorefrontProductTitle(item)}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
-                    Out of stock – cannot be ordered
+                  <p className="mt-1 truncate text-xs text-[var(--text-secondary)]">
+                    {[item.category, `#${item.productId}`, `${CURRENCY}${(item.price || 0).toLocaleString('en-IN')} each`]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </p>
+                  <div
+                    className="mt-2 flex items-center gap-2.5"
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    role="presentation"
+                  >
+                    <QuantityStepper
+                      size="sm"
+                      value={item.quantity}
+                      onDecrease={() => updateQuantity(item.productId, item.quantity - 1)}
+                      onIncrease={() => updateQuantity(item.productId, item.quantity + 1)}
+                      className="border-transparent bg-[var(--bg-secondary)]"
+                    />
+                    <span className="font-display text-[17px] text-[var(--text-primary)]">
+                      {CURRENCY}{((item.price || 0) * (item.quantity || 1)).toLocaleString('en-IN')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeFromCart(item.productId)}
+                      aria-label={`Remove ${getStorefrontProductTitle(item)} from cart`}
+                      className="ml-auto flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-color)] px-3.5 text-[13px] font-bold text-[var(--text-secondary)] transition-colors hover:border-[var(--color-accent-700)] hover:text-[var(--color-accent-700)]"
+                    >
+                      <Icon name="x" className="h-4 w-4" />
+                      Remove
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => removeFromCart(item.productId)}
-                  aria-label={`Remove ${getStorefrontProductTitle(item)} from cart`}
-                  className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-color)] px-3.5 text-[13px] font-bold text-[var(--color-accent-700)] transition-colors hover:bg-[var(--bg-tertiary)]"
-                >
-                  <Icon name="x" className="h-4 w-4" />
-                  Remove
-                </button>
               </div>
             ))}
           </div>
-        </div>
-      )}
 
-      <div className="flex flex-col gap-3">
-        {inStockItems.map((item) => (
-          <div
-            key={item.productId}
-            role="button"
-            tabIndex={0}
-            onClick={() => handleItemClick(item)}
-            onKeyDown={(e) => { if (e.key === 'Enter') handleItemClick(item); }}
-            className="flex cursor-pointer items-center gap-3 rounded-[28px] bg-[var(--bg-tertiary)] p-3 text-left"
-          >
-            <div className="h-[78px] w-[78px] shrink-0 overflow-hidden rounded-[20px] bg-[var(--bg-sunken)]">
-              <img
-                src={resolveImageUrl(item.imageUrl) || '/placeholder-plant.jpg'}
-                alt={getStorefrontProductTitle(item)}
-                className="washed h-full w-full object-cover"
-                loading="lazy"
-              />
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-display text-base leading-tight text-[var(--text-primary)]">
-                {getStorefrontProductTitle(item)}
-              </p>
-              <p className="mt-1 truncate text-xs text-[var(--text-secondary)]">
-                {[item.category, `#${item.productId}`, `${CURRENCY}${(item.price || 0).toLocaleString('en-IN')} each`]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </p>
-              <div
-                className="mt-2 flex items-center gap-2.5"
-                onClick={(e) => e.stopPropagation()}
-                onKeyDown={(e) => e.stopPropagation()}
-                role="presentation"
-              >
-                <QuantityStepper
-                  size="sm"
-                  value={item.quantity}
-                  onDecrease={() => updateQuantity(item.productId, item.quantity - 1)}
-                  onIncrease={() => updateQuantity(item.productId, item.quantity + 1)}
-                  className="border-transparent bg-[var(--bg-secondary)]"
+          {promoEnabled && !promoInfo && (
+            <div className="mt-4">
+              <div className="flex gap-2.5">
+                <input
+                  type="text"
+                  value={promoCode}
+                  onChange={(e) => { setPromoCode(e.target.value.toUpperCase()); setPromoError(''); }}
+                  onKeyDown={(e) => e.key === 'Enter' && handleApplyPromo()}
+                  placeholder="Promo code"
+                  aria-label="Promo code"
+                  className="min-h-11 flex-1 rounded-full border border-[var(--border-color)] bg-[var(--bg-tertiary)] px-[18px] text-base uppercase text-[var(--text-primary)] outline-none transition-colors placeholder:normal-case placeholder:text-[var(--text-secondary)] focus:border-[var(--color-terracotta)] md:text-sm"
                 />
-                <span className="font-display text-[17px] text-[var(--text-primary)]">
-                  {CURRENCY}{((item.price || 0) * (item.quantity || 1)).toLocaleString('en-IN')}
-                </span>
                 <button
                   type="button"
-                  onClick={() => removeFromCart(item.productId)}
-                  aria-label={`Remove ${getStorefrontProductTitle(item)} from cart`}
-                  className="ml-auto flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-color)] px-3.5 text-[13px] font-bold text-[var(--text-secondary)] transition-colors hover:border-[var(--color-accent-700)] hover:text-[var(--color-accent-700)]"
+                  onClick={handleApplyPromo}
+                  disabled={promoLoading || !promoCode.trim()}
+                  className="btn btn-secondary shrink-0 px-5"
                 >
-                  <Icon name="x" className="h-4 w-4" />
-                  Remove
+                  {promoLoading ? (
+                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  ) : 'Apply'}
                 </button>
               </div>
+              {promoError ? (
+                <p className="mt-2 text-xs text-[var(--color-accent-700)]">{promoError}</p>
+              ) : (
+                <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                  Codes go out on{' '}
+                  <a
+                    href={INSTAGRAM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[var(--color-accent-700)] hover:underline"
+                  >
+                    Instagram
+                  </a>
+                  {' '}first.
+                </p>
+              )}
+            </div>
+          )}
+
+          {promoEnabled && promoInfo && (
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-full bg-[var(--color-sage-200)] px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[var(--color-sage-900)]">{promoInfo.code}</p>
+                <p className="mt-0.5 text-xs text-[var(--color-sage-800)]">
+                  −{CURRENCY}{promoInfo.discount.toLocaleString('en-IN')} saved
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleRemovePromo}
+                className="shrink-0 rounded-full bg-[var(--bg-secondary)] px-3.5 py-1.5 text-xs font-bold text-[var(--color-sage-900)]"
+              >
+                Remove
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Right-hand sticky summary column on desktop */}
+        <aside className="mt-4 md:col-span-5 md:sticky md:top-24 md:mt-0">
+          <div className="rounded-[28px] bg-[var(--bg-secondary)] p-5">
+            <div className="flex items-baseline justify-between gap-4">
+              <span className="text-sm text-[var(--text-secondary)]">
+                {plantCount} {plantCount === 1 ? 'plant' : 'plants'}
+              </span>
+              <span className="text-sm font-bold text-[var(--text-primary)]">
+                {CURRENCY}{inStockTotal.toLocaleString('en-IN')}
+              </span>
+            </div>
+
+            {promoInfo && (
+              <div className="flex items-baseline justify-between gap-4 pt-2.5 text-sm text-[var(--color-sage-800)]">
+                <span>Discount</span>
+                <span className="font-bold">
+                  −{CURRENCY}{promoInfo.discount.toLocaleString('en-IN')}
+                </span>
+              </div>
+            )}
+
+            <div className="flex justify-between gap-4 py-2.5">
+              <span className="text-sm text-[var(--text-secondary)]">Delivery charge</span>
+              <span className="text-right text-[13px] text-[var(--text-secondary)]">
+                We tell you on WhatsApp<br />before you pay
+              </span>
+            </div>
+
+            <div className="flex items-baseline justify-between gap-4">
+              <span className="font-display text-lg text-[var(--text-primary)]">Plants total</span>
+              <span className="font-display text-2xl text-[var(--text-primary)]">
+                {CURRENCY}{plantsTotal.toLocaleString('en-IN')}
+              </span>
+            </div>
+
+            <div className="mt-5 hidden md:block">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCheckout(true);
+                  setTimeout(() => {
+                    checkoutRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }, 100);
+                }}
+                className="btn btn-primary w-full !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]"
+              >
+                Continue · {CURRENCY}{plantsTotal.toLocaleString('en-IN')}
+              </button>
+              <p className="mt-2 text-center text-xs text-[var(--text-secondary)]">
+                Nothing is charged yet
+              </p>
             </div>
           </div>
-        ))}
-      </div>
 
-      {promoEnabled && !promoInfo && (
-        <div className="mt-4">
-          <div className="flex gap-2.5">
-            <input
-              type="text"
-              value={promoCode}
-              onChange={(e) => { setPromoCode(e.target.value.toUpperCase()); setPromoError(''); }}
-              onKeyDown={(e) => e.key === 'Enter' && handleApplyPromo()}
-              placeholder="Promo code"
-              aria-label="Promo code"
-              className="min-h-11 flex-1 rounded-full border border-[var(--border-color)] bg-[var(--bg-tertiary)] px-[18px] text-sm uppercase text-[var(--text-primary)] outline-none transition-colors placeholder:normal-case placeholder:text-[var(--text-secondary)] focus:border-[var(--color-terracotta)]"
-            />
-            <button
-              type="button"
-              onClick={handleApplyPromo}
-              disabled={promoLoading || !promoCode.trim()}
-              className="btn btn-secondary shrink-0 px-5"
-            >
-              {promoLoading ? (
-                <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-              ) : 'Apply'}
-            </button>
-          </div>
-          {promoError ? (
-            <p className="mt-2 text-xs text-[var(--color-accent-700)]">{promoError}</p>
-          ) : (
-            <p className="mt-2 text-xs text-[var(--text-secondary)]">
-              Codes go out on{' '}
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[var(--color-accent-700)] hover:underline"
-              >
-                Instagram
-              </a>
-              {' '}first.
-            </p>
-          )}
-        </div>
-      )}
-
-      {promoEnabled && promoInfo && (
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-full bg-[var(--color-sage-200)] px-4 py-3">
-          <div className="min-w-0">
-            <p className="text-xs font-bold text-[var(--color-sage-900)]">{promoInfo.code}</p>
-            <p className="mt-0.5 text-xs text-[var(--color-sage-800)]">
-              −{CURRENCY}{promoInfo.discount.toLocaleString('en-IN')} saved
+          <div className="mt-3 flex items-start gap-3 rounded-[28px] bg-[var(--color-sage-200)] px-5 py-[18px]">
+            <Icon name="gift" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[var(--color-sage-700)]" />
+            <p className="text-[13px] leading-relaxed text-[var(--color-sage-900)]">
+              {hasFreePlant ? (
+                'Your free plant is included.'
+              ) : (
+                <>
+                  Add <span className="font-bold">{CURRENCY}{freePlantRemaining.toLocaleString('en-IN')}</span>
+                  {' '}more and we drop in a free plant.
+                </>
+              )}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleRemovePromo}
-            className="shrink-0 rounded-full bg-[var(--bg-secondary)] px-3.5 py-1.5 text-xs font-bold text-[var(--color-sage-900)]"
-          >
-            Remove
-          </button>
-        </div>
-      )}
 
-      <div className="mt-4 rounded-[28px] bg-[var(--bg-secondary)] p-5">
-        <div className="flex items-baseline justify-between gap-4">
-          <span className="text-sm text-[var(--text-secondary)]">{plantCount} plants</span>
-          <span className="text-sm font-bold text-[var(--text-primary)]">
-            {CURRENCY}{inStockTotal.toLocaleString('en-IN')}
-          </span>
-        </div>
-
-        {promoInfo && (
-          <div className="flex items-baseline justify-between gap-4 pt-2.5 text-sm text-[var(--color-sage-800)]">
-            <span>Discount</span>
-            <span className="font-bold">
-              −{CURRENCY}{promoInfo.discount.toLocaleString('en-IN')}
-            </span>
-          </div>
-        )}
-
-        <div className="flex justify-between gap-4 py-2.5">
-          <span className="text-sm text-[var(--text-secondary)]">Delivery charge</span>
-          <span className="text-right text-[13px] text-[var(--text-secondary)]">
-            We tell you on WhatsApp<br />before you pay
-          </span>
-        </div>
-
-        <div className="flex items-baseline justify-between gap-4">
-          <span className="font-display text-lg text-[var(--text-primary)]">Plants total</span>
-          <span className="font-display text-2xl text-[var(--text-primary)]">
-            {CURRENCY}{plantsTotal.toLocaleString('en-IN')}
-          </span>
-        </div>
+          <p className="mt-4 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+            Plants ship bare-root, no pot unless the listing says so. Delivery is charged at cost and we
+            tell you the amount on WhatsApp before you pay.
+          </p>
+        </aside>
       </div>
 
-      <div className="mt-3 flex items-start gap-3 rounded-[28px] bg-[var(--color-sage-200)] px-5 py-[18px]">
-        <Icon name="gift" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[var(--color-sage-700)]" />
-        <p className="text-[13px] leading-relaxed text-[var(--color-sage-900)]">
-          {hasFreePlant ? (
-            'Your free plant is included.'
-          ) : (
-            <>
-              Add <span className="font-bold">{CURRENCY}{freePlantRemaining.toLocaleString('en-IN')}</span>
-              {' '}more and we drop in a free plant.
-            </>
-          )}
-        </p>
-      </div>
-
-      <p className="mt-4 text-[13px] leading-relaxed text-[var(--text-secondary)]">
-        Plants ship bare-root, no pot unless the listing says so. Delivery is charged at cost and we
-        tell you the amount on WhatsApp before you pay.
-      </p>
-
-      <StickyBar>
+      <StickyBar className="md:hidden">
         <div className="w-full">
           <button
             type="button"
@@ -1345,11 +1401,11 @@ export default function CartPage() {
                 checkoutRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }, 100);
             }}
-            className="btn btn-primary w-full"
+            className="btn btn-primary w-full !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]"
           >
             Continue · {CURRENCY}{plantsTotal.toLocaleString('en-IN')}
           </button>
-          <p className="mt-2 text-center text-[11px] text-[var(--text-secondary)]">
+          <p className="mt-2 text-center text-xs text-[var(--text-secondary)]">
             Nothing is charged yet
           </p>
         </div>

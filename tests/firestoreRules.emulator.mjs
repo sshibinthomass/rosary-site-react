@@ -36,6 +36,7 @@ before(async () => {
   publicDatabase = environment.unauthenticatedContext().firestore();
   adminDatabase = environment.authenticatedContext('admin-user', {
     email: 'sshibinthomass@gmail.com',
+    email_verified: true,
   }).firestore();
 
   await environment.withSecurityRulesDisabled(async (context) => {

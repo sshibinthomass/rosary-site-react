@@ -89,6 +89,15 @@ test('organization schema includes regional South India states, metro cities, Ag
   assert.match(schema.description, /Kerala, Tamil Nadu, Karnataka/i);
   assert.match(schema.description, /succulents, cacti, and indoor plants/i);
   assert.equal(schema.url, 'https://rosaryplanthouse.com');
+  assert.deepEqual(schema.logo, {
+    '@type': 'ImageObject',
+    url: 'https://rosaryplanthouse.com/apple-touch-icon.png',
+  });
+  assert.equal(schema.image, 'https://rosaryplanthouse.com/og-image.jpg');
+  assert.equal(schema.priceRange, '₹49 - ₹999');
+  assert.equal(schema.currenciesAccepted, 'INR');
+  assert.match(schema.paymentAccepted, /GPay/);
+  assert.equal(schema.openingHoursSpecification['@type'], 'OpeningHoursSpecification');
   assert.equal(schema.hasMap, 'https://maps.app.goo.gl/h5ziUGAuvC4FZZqn8');
   assert.equal(schema.telephone, '+91 7904050237');
   assert.deepEqual(schema.address, {
@@ -143,7 +152,7 @@ test('organization schema includes regional South India states, metro cities, Ag
     {
       '@type': 'DefinedRegion',
       addressCountry: 'IN',
-      addressRegion: 'South India (Tamil Nadu, Kerala, Karnataka, Telangana, Andhra Pradesh)',
+      addressRegion: ['IN-TN', 'IN-KL', 'IN-KA', 'IN-TS', 'IN-AP'],
     },
     {
       '@type': 'DefinedRegion',

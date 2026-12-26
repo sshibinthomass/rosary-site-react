@@ -1,3 +1,4 @@
+import { CATEGORIES } from '../src/config/constants.js';
 import { getProductPath, isSeoIndexable } from '../src/utils/productSeo.js';
 
 const PRIVATE_ROUTES = [
@@ -8,6 +9,47 @@ const PRIVATE_ROUTES = [
   '/order/(.*)',
   '/admin',
   '/admin/(.*)',
+];
+
+const CONTENT_SECURITY_POLICY_REPORT_ONLY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' data: blob: https:",
+  "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.gstatic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://va.vercel-scripts.com https://vitals.vercel-insights.com",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+].join('; ');
+
+const SECURITY_HEADERS = [
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+  { key: 'Content-Security-Policy-Report-Only', value: CONTENT_SECURITY_POLICY_REPORT_ONLY },
+];
+
+const TRAILING_SLASH_REDIRECTS = [
+  ['/shop/', '/shop'],
+  ['/guides/', '/guides'],
+  ['/about/', '/about'],
+  ['/contact/', '/contact'],
+  ['/faq/', '/faq'],
+  ['/policies/', '/policies'],
+  ['/reviews/', '/reviews'],
+  ['/insta-reviews/', '/insta-reviews'],
+  ['/category/:cat/', '/category/:cat'],
+  ['/guides/:slug/', '/guides/:slug'],
+];
+
+const CATEGORY_CASE_REDIRECTS = [
+  ...CATEGORIES
+    .filter((category) => category.toLowerCase() !== category)
+    .map((category) => [`/category/${category.toLowerCase()}`, `/category/${category}`]),
+  ['/category/Limited', '/shop?category=Limited'],
+  ['/category/limited', '/shop?category=Limited'],
 ];
 
 const HTML_REDIRECTS = [
@@ -87,13 +129,18 @@ export function buildVercelConfig(products) {
   return {
     $schema: 'https://openapi.vercel.sh/vercel.json',
     git: { deploymentEnabled: { 'gh-pages': false } },
+    regions: ['bom1'],
     headers: [
       {
-        source: '/assets/(.*)',
+        source: '/(.*)',
+        headers: SECURITY_HEADERS,
+      },
+      {
+        source: '/assets/(.*)\\.(js|css|webp|jpg|jpeg|png|svg|woff2)',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
       {
-        source: '/sale_plants/(.*)',
+        source: '/sale_plants/(.*)\\.(webp|jpg|jpeg|png)',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
       ...PRIVATE_ROUTES.map((source) => ({
@@ -108,8 +155,15 @@ export function buildVercelConfig(products) {
         destination: 'https://rosaryplanthouse.com/$1',
         permanent: true,
       },
+      ...TRAILING_SLASH_REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: true })),
+      ...CATEGORY_CASE_REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: true })),
       ...HTML_REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: true })),
       ...buildLegacyProductRedirects(products),
+      {
+        source: '/plant/:slug([^/]+-[^/]+)',
+        destination: '/plant/:slug/',
+        permanent: true,
+      },
     ],
     rewrites: [
       ...PRIVATE_ROUTES.map((source) => ({ source, destination: '/index.html' })),

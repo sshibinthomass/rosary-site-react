@@ -7,7 +7,6 @@ import {
   DeepPanel,
   EmptyState,
   PageBar,
-  PhotoBanner,
   WhatsAppButton,
 } from '../components/storefront';
 import { buildPlantAdviceMessage, buildPlantHelpMessage, buildWhatsAppLink } from '../utils/nurseryMessages';
@@ -79,17 +78,16 @@ function GuideRow({ entry }) {
         src={getContentHubImage(hub)}
         alt={getContentHubImageAlt(hub)}
         loading="lazy"
+        width="78"
+        height="78"
         className="washed h-[78px] w-[78px] shrink-0 rounded-[18px] object-cover"
       />
       <div className="min-w-0 flex-1">
-        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--color-accent-700)] dark:text-[var(--color-accent-300)]">
-          {topicLabel}
+        <p className="mb-1 text-xs font-bold uppercase tracking-[0.08em] text-[var(--color-accent-700)] dark:text-[var(--color-accent-300)]">
+          {topicLabel} &middot; {minutes} min read
         </p>
         <h3 className="font-display text-base leading-tight text-[var(--text-primary)]">{hub.title}</h3>
         <p className="mt-1.5 line-clamp-2 text-xs leading-snug text-[var(--text-secondary)]">{hub.metaDescription}</p>
-        <p className="mt-1.5 text-[11px] font-bold text-[var(--color-sage-700)] dark:text-[var(--color-sage-400)]">
-          {minutes} min read
-        </p>
       </div>
       <Icon name="chevron-right" className="h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
     </Link>
@@ -142,7 +140,7 @@ export default function GuidesPage() {
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search the guides"
           aria-label="Search the guides"
-          className="min-h-11 w-full rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] py-3 pl-11 pr-4 text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--color-terracotta)]"
+          className="min-h-11 w-full rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] py-3 pl-11 pr-4 text-base text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--color-terracotta)] md:text-sm"
         />
       </div>
 
@@ -173,13 +171,32 @@ export default function GuidesPage() {
         <>
           {featured && (
             <Link to={getContentHubPath(featured.hub)} className="mt-4 block">
-              <PhotoBanner
-                src={getContentHubImage(featured.hub)}
-                alt={getContentHubImageAlt(featured.hub)}
-                eyebrow="Start here"
-                title={featured.hub.title}
-                description={`${featured.minutes} min read`}
-              />
+              <div className="relative h-[240px] overflow-hidden rounded-[28px] sm:h-[260px]">
+                <img
+                  src={getContentHubImage(featured.hub)}
+                  alt={getContentHubImageAlt(featured.hub)}
+                  loading="eager"
+                  fetchPriority="high"
+                  width="1200"
+                  height="630"
+                  className="washed h-full w-full object-cover"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-tr from-[rgba(18,23,12,0.94)] via-[rgba(24,30,16,0.62)] to-[rgba(24,30,16,0.18)]"
+                />
+                <div className="absolute inset-x-5 bottom-5">
+                  <span className="mb-2 inline-block rounded-full bg-[var(--color-sage-100)] px-3 py-1 text-xs font-bold uppercase tracking-[0.08em] text-[var(--color-sage-900)]">
+                    Start here
+                  </span>
+                  <h2 className="font-display text-[25px] leading-tight text-[#f9f4ed] sm:text-[27px]">
+                    {featured.hub.title}
+                  </h2>
+                  <p className="mt-1.5 text-[13px] font-medium leading-relaxed text-[var(--color-sage-100)]">
+                    {featured.topicLabel} &middot; {featured.minutes} min read
+                  </p>
+                </div>
+              </div>
             </Link>
           )}
 

@@ -146,3 +146,30 @@ test('reviewed botanical decisions stay in SEO identity fields after storefront 
     assert.match(identityValues, new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `Missing reviewed identity for product ${id}`);
   }
 });
+
+test('audited species alignments stay consistent in both src/data and scripts products.json', () => {
+  const expectedAlignments = {
+    '6': { slug: 'lakshmi-kamal-sempervivum-6', plantName: /Lakshmi Kamal/i, scientificName: /Sempervivum/i },
+    '74': { slug: 'green-spider-plant-74', plantName: /Lemon Bean Bush/i, scientificName: /Senecio barbertonicus/i },
+    '105': { slug: 'variegated-agave-type-105', plantName: /Walking Iris/i, scientificName: /Iris/i },
+    '127': { slug: 'variegated-dwarf-umbrella-plant-127', plantName: /Aeonium Silver/i, scientificName: /Aeonium/i },
+    '152': { slug: 'green-spider-plant-152', plantName: /Lilyturf/i, scientificName: /Ophiopogon japonicus/i },
+    '186': { slug: 'zebra-haworthia-186', plantName: /Tiger Tooth Aloe/i, scientificName: /Aloe juvenna/i },
+    '199': { slug: 'green-spider-plant-199', plantName: /Aloe Vera/i, scientificName: /Aloe vera/i },
+    '220': { slug: 'variegated-baby-rubber-plant-220', plantName: /Peperomia Caperata/i, scientificName: /Peperomia caperata/i },
+  };
+
+  for (const [label, dataset] of [
+    ['src/data/products.json', products],
+    ['scripts/products.json', scriptProducts],
+  ]) {
+    const byId = new Map(dataset.map((product) => [String(product.id), product]));
+    for (const [id, expected] of Object.entries(expectedAlignments)) {
+      const product = byId.get(id);
+      assert.ok(product, `Missing product #${id} in ${label}`);
+      assert.equal(product.seo?.slug, expected.slug, `Slug must stay intact for #${id} in ${label}`);
+      assert.match(product.careGuide?.plantName || '', expected.plantName, `plantName mismatch for #${id} in ${label}`);
+      assert.match(product.careGuide?.scientificName || '', expected.scientificName, `scientificName mismatch for #${id} in ${label}`);
+    }
+  }
+});

@@ -3,6 +3,8 @@ import test from 'node:test';
 
 import {
   getStorefrontProductTitle,
+  normalizeCatalogName,
+  normalizeCatalogProduct,
   withStorefrontProductTitle,
 } from '../src/utils/productPresentation.js';
 
@@ -55,4 +57,46 @@ test('storefront product snapshots replace a legacy name without mutating the so
     name: 'Sempervivum tectorum – Small',
   });
   assert.equal(product.name, 'Red tip');
+});
+
+test('catalog name normalizer fixes known nursery spelling typos', () => {
+  assert.equal(normalizeCatalogName('Pepromia Long leaf'), 'Peperomia Long leaf');
+  assert.equal(normalizeCatalogName('Draft Umbrella'), 'Dwarf Umbrella');
+  assert.equal(normalizeCatalogName('Snake Draft Verigated'), 'Snake Dwarf Variegated');
+  assert.equal(normalizeCatalogName('Portulaka variegated'), 'Portulaca variegated');
+  assert.equal(normalizeCatalogName('doller'), 'Dollar');
+  assert.equal(normalizeCatalogName('Chlorophytm'), 'Chlorophytum');
+  assert.equal(normalizeCatalogName('Opentia yellow twist'), 'Opuntia yellow twist');
+});
+
+test('catalog name normalizer title-cases lowercase-starting plant names cleanly', () => {
+  assert.equal(normalizeCatalogName('arrowhead'), 'Arrowhead');
+  assert.equal(normalizeCatalogName('camp fire'), 'Camp Fire');
+  assert.equal(normalizeCatalogName('jade big leaf'), 'Jade Big Leaf');
+  assert.equal(normalizeCatalogName('aloe vera normal'), 'Aloe Vera');
+  assert.equal(normalizeCatalogName('lilyturf'), 'Lilyturf');
+  assert.equal(normalizeCatalogName('string of hearts'), 'String of Hearts');
+  assert.equal(normalizeCatalogName("medusa's head"), "Medusa's Head");
+  assert.equal(normalizeCatalogName('thick-leaved sedum'), 'Thick-Leaved Sedum');
+});
+
+test('curated identity overrides keep #6 as Lakshmi Kamal and #186 as Tiger Tooth Aloe', () => {
+  assert.equal(
+    getStorefrontProductTitle({
+      id: '6',
+      title: 'Sempervivum tectorum',
+      commonName: 'Lakshmi Kamal',
+      size: '(2"-3")',
+    }),
+    'Lakshmi Kamal – (2"-3")'
+  );
+
+  const normalized186 = normalizeCatalogProduct({
+    id: '186',
+    title: '(Big) Aloe juvenna',
+    commonName: 'Tiger Tooth Aloe (Big)',
+    size: '(4"-5")',
+  });
+  assert.equal(normalized186.title, 'Tiger Tooth Aloe');
+  assert.equal(getStorefrontProductTitle(normalized186), 'Tiger Tooth Aloe – (4"-5")');
 });

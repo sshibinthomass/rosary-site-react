@@ -34,8 +34,198 @@ import {
   getProductPath,
   isSeoIndexable,
 } from '../src/utils/productSeo.js';
+import { SITE_NAME, SITE_POLICY } from '../src/utils/sitePolicy.js';
 import { CATEGORIES } from '../src/config/constants.js';
 import { CONTENT_HUBS, GUIDE_IMAGE_ASSETS } from '../src/utils/contentHubs.js';
+
+const HOME_TITLE = 'Rosary Plant House | Succulents & Plants Online India';
+const HOME_DESCRIPTION = 'Buy bare-root succulents, cacti & indoor plants from ₹49, grown at our Coonoor nursery in The Nilgiris with safe live plant delivery across India.';
+
+function escapeHtmlAttr(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function truncateAtWord(text, maxLength) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLength) return clean;
+  const sliced = clean.slice(0, maxLength);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const trimmed = (lastSpace > Math.floor(maxLength * 0.55) ? sliced.slice(0, lastSpace) : sliced)
+    .replace(/[:;,.\-–—|&\s]+$/, '');
+  return trimmed;
+}
+
+export function addIdentifierExistsColumn(feedTsv = '') {
+  const lines = String(feedTsv).split(/\r?\n/);
+  if (lines.length === 0 || !lines[0].trim()) return feedTsv;
+  const headers = lines[0].split('\t');
+  if (headers.includes('identifier_exists')) return feedTsv;
+
+  const updatedLines = lines.map((line, index) => {
+    if (!line.trim()) return line;
+    if (index === 0) return `${line}\tidentifier_exists`;
+    return `${line}\tfalse`;
+  });
+  return updatedLines.join('\n');
+}
+
+export function cleanSitemapXml(xml = '') {
+  return String(xml)
+    .replace(/\s*<url>\s*<loc>[^<]*\/insta-reviews<\/loc>[\s\S]*?<\/url>/gi, '')
+    .replace(/\r?\n\s*<changefreq>[^<]*<\/changefreq>/gi, '')
+    .replace(/\r?\n\s*<priority>[^<]*<\/priority>/gi, '');
+}
+
+export function cleanLlmsTxt(text = '') {
+  return String(text).replace(/llms-full\.txt\./g, 'llms-full.txt');
+}
+
+export function tightenGuideTitle(rawTitle = '') {
+  const clean = String(rawTitle || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return SITE_NAME;
+  const withBrand = `${clean} | ${SITE_NAME}`;
+  if (withBrand.length <= 60) return withBrand;
+  if (clean.length <= 60) return clean;
+  return truncateAtWord(clean, 60);
+}
+
+export function tightenMetaDescription(rawDesc = '', maxLength = 155) {
+  const clean = String(rawDesc || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLength) return clean;
+  const trimmed = truncateAtWord(clean, maxLength - 1);
+  return trimmed.endsWith('.') ? trimmed : `${trimmed}.`;
+}
+
+function replaceMetaAndTitle(html, { title, description }) {
+  let updated = html;
+  if (title) {
+    const escapedTitle = escapeHtmlAttr(title);
+    updated = updated
+      .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapedTitle}</title>`)
+      .replace(/(<meta\s+property="og:title"\s+content=")[^"]*(")/i, `$1${escapedTitle}$2`)
+      .replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*(")/i, `$1${escapedTitle}$2`);
+  }
+  if (description) {
+    const escapedDesc = escapeHtmlAttr(description);
+    updated = updated
+      .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/i, `$1${escapedDesc}$2`)
+      .replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/i, `$1${escapedDesc}$2`)
+      .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*(")/i, `$1${escapedDesc}$2`);
+  }
+  return updated;
+}
+
+export function ensureImageDimensions(html, { width = 800, height = 800 } = {}) {
+  return String(html).replace(/<img\b([^>]*?)(\s*\/?)>/gi, (match, attrs, closing) => {
+    if (/\bwidth\s*=/i.test(attrs) && /\bheight\s*=/i.test(attrs)) return match;
+    const addWidth = /\bwidth\s*=/i.test(attrs) ? '' : ` width="${width}"`;
+    const addHeight = /\bheight\s*=/i.test(attrs) ? '' : ` height="${height}"`;
+    return `<img${attrs}${addWidth}${addHeight}${closing}>`;
+  });
+}
+
+export function enrichGuideHtml(html, { hub, lastmod = '', baseUrl = BASE_URL } = {}) {
+  const publicBase = baseUrl.replace(/\/$/, '');
+  const title = tightenGuideTitle(hub?.title || '');
+  const description = tightenMetaDescription(hub?.metaDescription || '', 155);
+  const dateModified = (lastmod ? String(lastmod).slice(0, 10) : new Date().toISOString().slice(0, 10));
+  const datePublished = hub?.datePublished || '2025-01-15';
+
+  let updated = replaceMetaAndTitle(html, { title, description });
+  updated = ensureImageDimensions(updated, { width: 1200, height: 800 });
+
+  updated = updated.replace(
+    /(<script\s+type="application\/ld\+json">)([\s\S]*?)(<\/script>)/i,
+    (match, open, jsonText, close) => {
+      try {
+        const parsed = JSON.parse(jsonText);
+        const items = Array.isArray(parsed) ? parsed : [parsed];
+        for (const item of items) {
+          if (item && item['@type'] === 'Article') {
+            item.datePublished = item.datePublished || datePublished;
+            item.dateModified = dateModified;
+            item.publisher = {
+              '@type': 'Organization',
+              '@id': `${publicBase}/#organization`,
+              name: SITE_NAME,
+              logo: {
+                '@type': 'ImageObject',
+                url: `${publicBase}/apple-touch-icon.png`,
+              },
+            };
+            item.author = {
+              '@type': 'Organization',
+              '@id': `${publicBase}/#organization`,
+              name: SITE_NAME,
+              url: publicBase,
+            };
+          }
+        }
+        return `${open}${JSON.stringify(Array.isArray(parsed) ? items : items[0])}${close}`;
+      } catch {
+        return match;
+      }
+    }
+  );
+
+  return updated;
+}
+
+export function enrichStaticPublicHtml(html, { page } = {}) {
+  let updated = html;
+
+  if (page === 'home') {
+    updated = replaceMetaAndTitle(updated, {
+      title: HOME_TITLE,
+      description: HOME_DESCRIPTION,
+    });
+  } else if (page === 'about') {
+    updated = replaceMetaAndTitle(updated, {
+      title: 'About Rosary Plant House | Coonoor Plant Nursery',
+      description: 'Women-led farm-direct plant nursery in Coonoor, The Nilgiris growing bare-root succulents, cacti & indoor plants for safe delivery across India.',
+    });
+    const enrichedAboutBody = `<main class="seo-about-page">
+  <nav aria-label="Primary"><a href="/">Home</a> · <a href="/shop">Shop Plants</a> · <a href="/guides">Care Guides</a> · <a href="/reviews">Reviews</a> · <a href="/policies">Policies</a> · <a href="/contact">Contact</a></nav>
+  <h1>About Rosary Plant House</h1>
+  <p>Rosary Plant House is a women-led, farm-direct nursery in Coonoor, The Nilgiris, Tamil Nadu, specializing in hardy succulents, cacti, indoor plants, and balcony plants shipped bare-root across South India and major Indian cities.</p>
+  <section>
+    <h2>Our Nursery Story</h2>
+    <p>Grown in the cool Nilgiris climate and packed bare-root with tissue, cotton, and cocopeat, our plants travel safely across Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh, and major metros with practical care guidance for Indian weather.</p>
+  </section>
+  <section>
+    <h2>Nursery Address &amp; Contact (NAP)</h2>
+    <p><strong>Rosary Plant House</strong> — Samayapuram, Alwarpet, Coonoor, The Nilgiris, Tamil Nadu 643102, India.</p>
+    <p>Phone / WhatsApp: <a href="${SITE_POLICY.support.whatsAppUrl}">${SITE_POLICY.support.phone}</a> · Email: <a href="mailto:${SITE_POLICY.support.email}">${SITE_POLICY.support.email}</a> · Hours: ${SITE_POLICY.support.whatsAppHours}.</p>
+  </section>
+</main>`;
+    updated = updated.replace(/<main class="seo-about-page">[\s\S]*?<\/main>/i, enrichedAboutBody);
+  } else if (page === 'contact') {
+    updated = replaceMetaAndTitle(updated, {
+      title: 'Contact Rosary Plant House | Coonoor Nursery',
+      description: 'Contact Rosary Plant House in Coonoor, The Nilgiris on WhatsApp (+91 79040 50237), email, or Google Maps. Support open every day, 9 AM to 9 PM.',
+    });
+    const enrichedContactBody = `<main class="seo-contact-page">
+  <nav aria-label="Primary"><a href="/">Home</a> · <a href="/shop">Shop Plants</a> · <a href="/about">About</a> · <a href="/guides">Care Guides</a> · <a href="/faq">FAQ</a> · <a href="/policies">Policies</a></nav>
+  <h1>Contact Rosary Plant House</h1>
+  <p>Reach our Coonoor nursery team for plant recommendations, bulk or return-gift enquiries, and live plant delivery support.</p>
+  <section>
+    <h2>Nursery Details (NAP)</h2>
+    <p><strong>Name:</strong> Rosary Plant House</p>
+    <p><strong>Address:</strong> Samayapuram, Alwarpet, Coonoor, The Nilgiris, Tamil Nadu 643102, India</p>
+    <p><strong>Phone / WhatsApp:</strong> <a href="${SITE_POLICY.support.whatsAppUrl}">${SITE_POLICY.support.phone}</a> (${SITE_POLICY.support.whatsAppHours})</p>
+    <p><strong>Email:</strong> <a href="mailto:${SITE_POLICY.support.email}">${SITE_POLICY.support.email}</a></p>
+    <p><strong>Directions:</strong> <a href="https://maps.app.goo.gl/h5ziUGAuvC4FZZqn8">View Coonoor nursery on Google Maps</a></p>
+  </section>
+</main>`;
+    updated = updated.replace(/<main class="seo-contact-page">[\s\S]*?<\/main>/i, enrichedContactBody);
+  }
+
+  return ensureImageDimensions(updated, { width: 800, height: 800 });
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -85,7 +275,7 @@ async function getSitemapLastmod() {
 }
 
 async function writeMerchantFeed(filePath, products) {
-  const feed = buildMerchantFeedTsv(products, { baseUrl: BASE_URL });
+  const feed = addIdentifierExistsColumn(buildMerchantFeedTsv(products, { baseUrl: BASE_URL }));
   if (hasMerchantFeedProductRows(feed)) {
     await fs.writeFile(filePath, feed, 'utf8');
     return;
@@ -93,10 +283,10 @@ async function writeMerchantFeed(filePath, products) {
 
   try {
     const existingFeed = await fs.readFile(filePath, 'utf8');
-    const normalizedFeed = existingFeed.replace(
+    const normalizedFeed = addIdentifierExistsColumn(existingFeed.replace(
       /(https?:\/\/[^\s\t/]+)\/public\/sale_plants\//g,
       '$1/sale_plants/'
-    );
+    ));
     if (normalizedFeed !== existingFeed) {
       await fs.writeFile(filePath, normalizedFeed, 'utf8');
     }
@@ -211,24 +401,45 @@ async function readFirebaseProducts() {
   return readFirebaseProductsWithClient();
 }
 
+async function writePerProductSeoFiles(targetDir, seoIndexProducts) {
+  const perProductDir = path.join(targetDir, 'seo', 'products');
+  await fs.mkdir(perProductDir, { recursive: true });
+  await Promise.all(
+    seoIndexProducts
+      .filter((product) => String(product?.id || '').trim())
+      .map((product) => {
+        const safeId = encodeURIComponent(String(product.id).trim());
+        return fs.writeFile(
+          path.join(perProductDir, `${safeId}.json`),
+          JSON.stringify(product),
+          'utf8'
+        );
+      })
+  );
+}
+
 async function writePublicArtifacts({ artifactProducts, seoIndexProducts, lastmod }) {
   await fs.mkdir(publicDir, { recursive: true });
-  await fs.writeFile(path.join(publicDir, 'sitemap.xml'), buildSitemapXml(artifactProducts, { baseUrl: BASE_URL, lastmod }), 'utf8');
+  await fs.writeFile(path.join(publicDir, 'sitemap.xml'), cleanSitemapXml(buildSitemapXml(artifactProducts, { baseUrl: BASE_URL, lastmod })), 'utf8');
   await fs.writeFile(path.join(publicDir, 'robots.txt'), buildRobotsTxt({ baseUrl: BASE_URL }), 'utf8');
   await writeMerchantFeed(path.join(publicDir, 'google-merchant-feed.tsv'), artifactProducts);
-  await fs.writeFile(path.join(publicDir, 'llms.txt'), buildLlmsTxt(artifactProducts, { baseUrl: BASE_URL }), 'utf8');
+  await fs.writeFile(path.join(publicDir, 'llms.txt'), cleanLlmsTxt(buildLlmsTxt(artifactProducts, { baseUrl: BASE_URL })), 'utf8');
   await fs.writeFile(path.join(publicDir, 'llms-full.txt'), buildLlmsFullTxt(artifactProducts, { baseUrl: BASE_URL }), 'utf8');
   await fs.writeFile(path.join(publicDir, 'product-seo-index.json'), JSON.stringify(seoIndexProducts), 'utf8');
+  await writePerProductSeoFiles(publicDir, seoIndexProducts);
 }
 
 async function writeStaticPublicPage({ indexHtml, page, artifactProducts, reviews }) {
-  const pageHtml = buildStaticPublicPageHtml({
-    indexHtml,
-    page,
-    baseUrl: BASE_URL,
-    products: artifactProducts,
-    reviews,
-  });
+  const pageHtml = enrichStaticPublicHtml(
+    buildStaticPublicPageHtml({
+      indexHtml,
+      page,
+      baseUrl: BASE_URL,
+      products: artifactProducts,
+      reviews,
+    }),
+    { page }
+  );
 
   if (page === 'home') {
     await fs.writeFile(path.join(distDir, 'index.html'), pageHtml, 'utf8');
@@ -263,12 +474,13 @@ async function writeDistArtifacts({ artifactProducts, seoIndexProducts, reviews,
   const policyHtml = buildStaticPolicyHtml({ indexHtml, baseUrl: BASE_URL });
   const notFoundHtml = buildStaticNotFoundHtml({ indexHtml, baseUrl: BASE_URL });
 
-  await fs.writeFile(path.join(distDir, 'sitemap.xml'), buildSitemapXml(artifactProducts, { baseUrl: BASE_URL, lastmod }), 'utf8');
+  await fs.writeFile(path.join(distDir, 'sitemap.xml'), cleanSitemapXml(buildSitemapXml(artifactProducts, { baseUrl: BASE_URL, lastmod })), 'utf8');
   await fs.writeFile(path.join(distDir, 'robots.txt'), buildRobotsTxt({ baseUrl: BASE_URL }), 'utf8');
   await writeMerchantFeed(path.join(distDir, 'google-merchant-feed.tsv'), artifactProducts);
-  await fs.writeFile(path.join(distDir, 'llms.txt'), buildLlmsTxt(artifactProducts, { baseUrl: BASE_URL }), 'utf8');
+  await fs.writeFile(path.join(distDir, 'llms.txt'), cleanLlmsTxt(buildLlmsTxt(artifactProducts, { baseUrl: BASE_URL })), 'utf8');
   await fs.writeFile(path.join(distDir, 'llms-full.txt'), buildLlmsFullTxt(artifactProducts, { baseUrl: BASE_URL }), 'utf8');
   await fs.writeFile(path.join(distDir, 'product-seo-index.json'), JSON.stringify(seoIndexProducts), 'utf8');
+  await writePerProductSeoFiles(distDir, seoIndexProducts);
   await fs.writeFile(path.join(distDir, '404.html'), notFoundHtml, 'utf8');
   for (const page of PUBLIC_STATIC_PAGE_KEYS) {
     await writeStaticPublicPage({ indexHtml, page, artifactProducts, reviews });
@@ -282,41 +494,53 @@ async function writeDistArtifacts({ artifactProducts, seoIndexProducts, reviews,
   await fs.rm(guideRoot, { recursive: true, force: true });
 
   const publicProducts = artifactProducts.filter(isSeoIndexable);
-  const guidesIndexHtml = buildStaticGuidesIndexHtml({
-    indexHtml,
-    baseUrl: BASE_URL,
-  });
+  const guidesIndexHtml = ensureImageDimensions(
+    buildStaticGuidesIndexHtml({
+      indexHtml,
+      baseUrl: BASE_URL,
+    }),
+    { width: 1200, height: 800 }
+  );
   await fs.mkdir(guideRoot, { recursive: true });
   await copyGuideImageAssetsToDist();
   await fs.writeFile(path.join(guideRoot, 'index.html'), guidesIndexHtml, 'utf8');
   await fs.writeFile(path.join(distDir, 'guides.html'), guidesIndexHtml, 'utf8');
 
   for (const hub of CONTENT_HUBS) {
-    const pageHtml = buildStaticContentHubHtml({
-      indexHtml,
-      hub,
-      products: artifactProducts,
-      baseUrl: BASE_URL,
-    });
+    const pageHtml = enrichGuideHtml(
+      buildStaticContentHubHtml({
+        indexHtml,
+        hub,
+        products: artifactProducts,
+        baseUrl: BASE_URL,
+      }),
+      { hub, lastmod, baseUrl: BASE_URL }
+    );
     const guideDir = path.join(guideRoot, hub.slug);
     await fs.mkdir(guideDir, { recursive: true });
     await fs.writeFile(path.join(guideDir, 'index.html'), pageHtml, 'utf8');
   }
 
   for (const category of CATEGORIES) {
-    const pageHtml = buildStaticCategoryHtml({
-      indexHtml,
-      category,
-      products: artifactProducts,
-      baseUrl: BASE_URL,
-    });
+    const pageHtml = ensureImageDimensions(
+      buildStaticCategoryHtml({
+        indexHtml,
+        category,
+        products: artifactProducts,
+        baseUrl: BASE_URL,
+      }),
+      { width: 800, height: 800 }
+    );
     const categoryDir = path.join(categoryRoot, encodeURIComponent(category));
     await fs.mkdir(categoryDir, { recursive: true });
     await fs.writeFile(path.join(categoryDir, 'index.html'), pageHtml, 'utf8');
   }
 
   for (const product of publicProducts) {
-    const pageHtml = buildStaticProductHtml({ indexHtml, product, baseUrl: BASE_URL });
+    const pageHtml = ensureImageDimensions(
+      buildStaticProductHtml({ indexHtml, product, baseUrl: BASE_URL }),
+      { width: 800, height: 800 }
+    );
     const canonicalPath = getProductPath(product).replace(/^\//, '');
     const canonicalDir = path.join(distDir, canonicalPath);
     await fs.mkdir(canonicalDir, { recursive: true });
@@ -370,7 +594,10 @@ async function main() {
   console.log(`Generated sitemap, robots.txt, and Merchant Center feed for ${artifactProducts.length} products`);
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+const isDirectExecution = process.argv[1] && path.resolve(process.argv[1]) === __filename;
+if (isDirectExecution) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}

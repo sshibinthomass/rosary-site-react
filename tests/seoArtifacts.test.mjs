@@ -22,6 +22,16 @@ import {
   parseMerchantFeedTsv,
   stripFirebaseOwnedFieldsForSeoIndex,
 } from '../scripts/seo/artifacts.mjs';
+import {
+  addIdentifierExistsColumn,
+  cleanLlmsTxt,
+  cleanSitemapXml,
+  enrichGuideHtml,
+  enrichStaticPublicHtml,
+  ensureImageDimensions,
+  tightenGuideTitle,
+  tightenMetaDescription,
+} from '../scripts/generate-seo-artifacts.js';
 import { CONTENT_HUBS, getContentHubBySlug } from '../src/utils/contentHubs.js';
 
 const storefrontProduct = {
@@ -263,7 +273,7 @@ test('SEO artifacts use canonical plant URLs and omit private app pages from sit
     [{ ...product, merchant: { title: product.merchant.title } }],
     { baseUrl: 'https://rosaryplanthouse.com' }
   );
-  assert.match(feedWithoutMerchantDesc, /RPH-1\tRed tip – \(1\.5"-2"\)\tRed tip – \(1\.5"-2"\): Generated meta description\.\thttps:\/\/rosaryplanthouse\.com\/plant\/1-sempervivum-tectorum\//);
+  assert.match(feedWithoutMerchantDesc, /RPH-1\tRed tip – \(1\.5"-2"\)\tBuy Red tip – \(1\.5"-2"\) at ₹69, bare-root from Coonoor, ships across India\./);
 
   const html = buildStaticProductHtml({
     indexHtml: '<!doctype html><html lang="en"><head><title>Rosary Plant House</title><meta name="description" content="Generic" /></head><body><div id="root"></div><script type="module" src="/assets/app.js"></script></body></html>',
@@ -1082,4 +1092,68 @@ test('SEO artifact generation merges Firebase identity without writing it to the
   assert.equal(seoIndexProduct.salesPrice, undefined);
   assert.equal(seoIndexProduct.available, undefined);
   assert.equal(seoIndexProduct.imageUrl, undefined);
+});
+
+test('artifact generator enhancements add identifier_exists, clean sitemap/llms, tighten titles, enrich Article JSON-LD and snapshots', () => {
+  const feed = addIdentifierExistsColumn('id\ttitle\nRPH-1\tPlant\n');
+  assert.equal(feed, 'id\ttitle\tidentifier_exists\nRPH-1\tPlant\tfalse\n');
+  assert.equal(addIdentifierExistsColumn(feed), feed);
+
+  const rawSitemap = buildSitemapXml([storefrontProduct], { baseUrl: 'https://rosaryplanthouse.com', lastmod: '2026-07-05' });
+  const cleanedSitemap = cleanSitemapXml(rawSitemap);
+  assert.doesNotMatch(cleanedSitemap, /<changefreq>/);
+  assert.doesNotMatch(cleanedSitemap, /<priority>/);
+  assert.doesNotMatch(cleanedSitemap, /\/insta-reviews/);
+  assert.match(cleanedSitemap, /<lastmod>2026-07-04<\/lastmod>/);
+  assert.match(cleanedSitemap, /<image:loc>/);
+
+  assert.equal(cleanLlmsTxt('Read https://rosaryplanthouse.com/llms-full.txt.'), 'Read https://rosaryplanthouse.com/llms-full.txt');
+
+  for (const hub of CONTENT_HUBS) {
+    assert.ok(tightenGuideTitle(hub.title).length <= 60, `Guide title too long: ${hub.slug}`);
+    assert.ok(tightenMetaDescription(hub.metaDescription, 155).length <= 155, `Guide description too long: ${hub.slug}`);
+  }
+
+  const hub = CONTENT_HUBS[0];
+  const rawGuideHtml = buildStaticContentHubHtml({
+    indexHtml: appShellHtml,
+    hub,
+    products: [storefrontProduct],
+    baseUrl: 'https://rosaryplanthouse.com',
+  });
+  const enrichedGuide = enrichGuideHtml(rawGuideHtml, {
+    hub,
+    lastmod: '2026-07-05T00:00:00.000Z',
+    baseUrl: 'https://rosaryplanthouse.com',
+  });
+  const guideTitleMatch = enrichedGuide.match(/<title>([^<]+)<\/title>/);
+  assert.ok(guideTitleMatch && guideTitleMatch[1].length <= 60);
+  assert.match(enrichedGuide, /"datePublished":"\d{4}-\d{2}-\d{2}"/);
+  assert.match(enrichedGuide, /"dateModified":"2026-07-05"/);
+  assert.match(enrichedGuide, /"publisher":\{"@type":"Organization","@id":"https:\/\/rosaryplanthouse\.com\/#organization"/);
+  assert.match(enrichedGuide, /"@type":"ImageObject","url":"https:\/\/rosaryplanthouse\.com\/apple-touch-icon\.png"/);
+  assert.match(enrichedGuide, /"author":\{"@type":"Organization","@id":"https:\/\/rosaryplanthouse\.com\/#organization","name":"Rosary Plant House","url":"https:\/\/rosaryplanthouse\.com"\}/);
+  assert.match(enrichedGuide, /<img[^>]+width="1200"[^>]+height="800"/);
+
+  const rawHome = buildStaticPublicPageHtml({ indexHtml: appShellHtml, page: 'home', baseUrl: 'https://rosaryplanthouse.com' });
+  const enrichedHome = enrichStaticPublicHtml(rawHome, { page: 'home' });
+  assert.match(enrichedHome, /<title>Rosary Plant House \| Succulents &amp; Plants Online India<\/title>/);
+  const homeDescMatch = enrichedHome.match(/<meta name="description" content="([^"]+)"/);
+  assert.ok(homeDescMatch);
+  const homeDescDecoded = homeDescMatch[1].replace(/&amp;/g, '&');
+  assert.ok(homeDescDecoded.length >= 140 && homeDescDecoded.length <= 155, `Home desc length ${homeDescDecoded.length}`);
+
+  const rawAbout = buildStaticPublicPageHtml({ indexHtml: appShellHtml, page: 'about', baseUrl: 'https://rosaryplanthouse.com' });
+  const enrichedAbout = enrichStaticPublicHtml(rawAbout, { page: 'about' });
+  assert.doesNotMatch(enrichedAbout, /About Rosary Plant House \| Rosary Plant House/);
+  assert.match(enrichedAbout, /643102/);
+  assert.match(enrichedAbout, /href="\/shop"/);
+
+  const rawContact = buildStaticPublicPageHtml({ indexHtml: appShellHtml, page: 'contact', baseUrl: 'https://rosaryplanthouse.com' });
+  const enrichedContact = enrichStaticPublicHtml(rawContact, { page: 'contact' });
+  assert.doesNotMatch(enrichedContact, /Contact Rosary Plant House \| Rosary Plant House/);
+  assert.match(enrichedContact, /643102/);
+  assert.match(enrichedContact, /href="\/guides"/);
+
+  assert.equal(ensureImageDimensions('<img src="/x.jpg" alt="x" />'), '<img src="/x.jpg" alt="x" width="800" height="800" />');
 });

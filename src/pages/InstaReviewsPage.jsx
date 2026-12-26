@@ -1,66 +1,73 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import SEO from '../components/SEO';
 import Icon from '../components/Icon';
 import { EmptyState } from '../components/storefront';
 import logo from '../assets/logo.png';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../config/constants';
 
-// Dynamically import all images from the public/insta_reviews folder
-// Vite's import.meta.glob with { eager: true, as: 'url' } gives us an object
-// where keys are paths (e.g., '/public/insta_reviews/image1.jpg')
-// and values are the resolved URL strings.
-// Using relative paths to the public directory won't work perfectly with standard Vite globbing
-// because public assets are served directly from root.
-// However, Vite documentation suggests not globbing the public directory directly,
-// but since the requirement is to just drop files in `public/insta_reviews`,
-// we will fetch the list of files if possible, or just statically require them.
-// Actually, `import.meta.glob` works on files inside `src/`. For `public/`,
-// we can use a slightly different approach or a server-endpoint.
-// However, a common workaround in Vite to get a list of files in a public dir
-// is to actually put them in `src/assets/insta_reviews` and glob them instead.
-// But the prompt specified `public/insta_reviews`.
-// Let's use `import.meta.glob` pointing to `/public/insta_reviews/*`.
-// If it fails, we'll try something else.
+const STORY_DURATION = 5000; // 5 seconds per story
+const UPDATE_INTERVAL = 50; // Update progress every 50ms
 
-const imageContext = import.meta.glob('/public/insta_reviews/*.{png,jpg,jpeg,webp}', {
-  eager: true,
-  query: '?url',
-  import: 'default'
-});
-
-const defaultImages = Object.values(imageContext);
+function normalizeStoryUrl(entry) {
+  const raw = typeof entry === 'string' ? entry.trim() : '';
+  if (!raw) return null;
+  if (/^https?:\/\//i.test(raw) || raw.startsWith('/insta_reviews/')) return raw;
+  const filename = raw.replace(/^\/+/, '').replace(/^insta_reviews\//, '');
+  return filename ? `/insta_reviews/${encodeURIComponent(filename)}` : null;
+}
 
 export default function InstaReviewsPage() {
-  const [images] = useState(defaultImages);
+  const [images, setImages] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const fromPath = location.state?.from || '/';
-  const STORY_DURATION = 5000; // 5 seconds per story
-  const UPDATE_INTERVAL = 50; // Update progress every 50ms
+  const fromPath = location.state?.from || '/reviews';
 
-  // In a real scenario where images might change at runtime without a rebuild (e.g. dropped in public folder by a backend),
-  // we would need an API endpoint to list them. But since this is a Vite app,
-  // dropping them in public while Vite is running won't automatically trigger a re-render
-  // unless we use `import.meta.glob` and Vite's HMR picks it up (which it does for `import.meta.glob`).
-  // So the initial state `defaultImages` is sufficient.
+  useEffect(() => {
+    let active = true;
+
+    fetch('/insta_reviews/manifest.json')
+      .then((response) => (response.ok ? response.json() : []))
+      .then((payload) => {
+        if (!active) return;
+        const list = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.files)
+            ? payload.files
+            : Array.isArray(payload?.images)
+              ? payload.images
+              : [];
+        const urls = list.map(normalizeStoryUrl).filter(Boolean);
+        setImages(urls);
+      })
+      .catch(() => {
+        if (active) setImages([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const nextStory = useCallback(() => {
     if (currentIndex < images.length - 1) {
-      setCurrentIndex(prev => prev + 1);
+      setCurrentIndex((prev) => prev + 1);
       setProgress(0);
     } else {
-      // End of stories, go back to previous page
       navigate(fromPath);
     }
   }, [currentIndex, images.length, navigate, fromPath]);
 
   const prevStory = useCallback(() => {
     if (currentIndex > 0) {
-      setCurrentIndex(prev => prev - 1);
+      setCurrentIndex((prev) => prev - 1);
       setProgress(0);
     } else {
       setProgress(0);
@@ -68,16 +75,16 @@ export default function InstaReviewsPage() {
   }, [currentIndex]);
 
   useEffect(() => {
-    if (images.length === 0) return;
+    if (images.length === 0) return undefined;
 
     let timer;
     if (!isPaused) {
       timer = setInterval(() => {
-        setProgress(prev => {
+        setProgress((prev) => {
           const newProgress = prev + (UPDATE_INTERVAL / STORY_DURATION) * 100;
           if (newProgress >= 100) {
             nextStory();
-            return 0; // Reset progress explicitly just in case
+            return 0;
           }
           return newProgress;
         });
@@ -87,37 +94,60 @@ export default function InstaReviewsPage() {
     return () => clearInterval(timer);
   }, [currentIndex, isPaused, nextStory, images.length]);
 
+  useEffect(() => {
+    if (images.length === 0) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        prevStory();
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        nextStory();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        navigate(fromPath);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [images.length, prevStory, nextStory, navigate, fromPath]);
+
   const handleTouchStart = () => setIsPaused(true);
   const handleTouchEnd = () => setIsPaused(false);
 
-  const handleClickMenu = (e) => {
-    const clickX = e.clientX || (e.touches && e.touches[0].clientX);
-    const screenWidth = window.innerWidth;
-
-    // Tap left 30% = previous, right 70% = next
-    if (clickX < screenWidth * 0.3) {
+  const handleTapStory = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const clickX = event.clientX - rect.left;
+    if (clickX < rect.width * 0.3) {
       prevStory();
     } else {
       nextStory();
     }
   };
 
+  if (loading) {
+    return (
+      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[var(--color-sage-900)] text-[#f9f4ed]">
+        <SEO title="Customer Stories" canonicalUrl="https://rosaryplanthouse.com/insta-reviews" noindex />
+        <p className="font-display text-lg">Loading customer stories…</p>
+      </div>
+    );
+  }
+
   if (images.length === 0) {
     return (
       <div className="animate-fade-in mx-auto max-w-3xl pb-16">
-        <SEO title="Customer Stories" canonicalUrl="https://rosaryplanthouse.com/insta-reviews" />
+        <SEO title="Customer Stories" canonicalUrl="https://rosaryplanthouse.com/insta-reviews" noindex />
         <EmptyState
           icon="camera"
           title="No stories on the bench yet"
           description="Customer unboxings live here. Nothing is queued up right now, so come back after the next dispatch."
         >
-          <button
-            type="button"
-            onClick={() => navigate(fromPath)}
-            className="btn btn-primary"
-          >
-            Go back
-          </button>
+          <Link to="/reviews" className="btn btn-primary !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]">
+            ← Back to reviews
+          </Link>
         </EmptyState>
 
         <section className="mt-8 rounded-[28px] bg-[var(--color-accent-200)] p-5">
@@ -140,79 +170,177 @@ export default function InstaReviewsPage() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex w-full justify-center overflow-hidden bg-[var(--color-sage-900)]">
-      <SEO title="Customer Stories" canonicalUrl="https://rosaryplanthouse.com/insta-reviews" />
+    <div className="fixed inset-0 z-50 flex w-full flex-col items-center justify-center overflow-hidden bg-[#151a0f]">
+      <SEO title="Customer Stories" canonicalUrl="https://rosaryplanthouse.com/insta-reviews" noindex />
 
-      {/* Container - constrained on desktop, full on mobile */}
-      <div
-        className="relative h-full w-full overflow-hidden bg-[#2f3a1f] md:my-auto md:h-[90vh] md:w-[400px] md:rounded-[28px] md:shadow-[var(--shadow-lifted)]"
-        onMouseDown={handleTouchStart}
-        onMouseUp={handleTouchEnd}
-        onMouseLeave={handleTouchEnd}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-        onClick={handleClickMenu}
-      >
-        {/* Progress Bars Container */}
-        <div className="absolute left-0 right-0 top-0 z-20 flex gap-1 px-3 pt-3 md:pt-4">
-          {images.map((_, index) => (
-            <div key={index} className="h-[3px] flex-1 overflow-hidden rounded-full bg-[rgba(249,244,237,0.35)]">
-              <div
-                className="h-full rounded-full bg-[#f9f4ed] transition-all duration-[50ms] ease-linear"
-                style={{
-                  width: `${
-                    index < currentIndex ? 100
-                    : index === currentIndex ? progress
-                    : 0
-                  }%`
-                }}
-              />
-            </div>
-          ))}
-        </div>
+      {/* Desktop top bar */}
+      <div className="hidden w-full max-w-[440px] items-center justify-between px-2 pb-3 pt-2 text-[#f9f4ed] md:flex">
+        <Link
+          to="/reviews"
+          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-semibold text-[#f9f4ed] transition-colors hover:bg-white/20"
+        >
+          <Icon name="arrow-left" className="h-4 w-4" />
+          Back to reviews
+        </Link>
+        <span className="text-xs font-semibold text-[#f9f4ed]/80">
+          Use ← / → keys to browse
+        </span>
+      </div>
 
-        {/* Header Overlay */}
-        <div className="pointer-events-none absolute left-0 right-0 top-0 z-10 flex items-center justify-between gap-3 bg-gradient-to-b from-[rgba(39,46,27,0.7)] to-transparent px-3 pb-10 pt-7 md:pt-8">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <img src={logo} alt="" className="h-7 w-7 shrink-0 rounded-full bg-[#f9f4ed] object-contain" />
-            <span className="truncate text-xs font-bold text-[#f9f4ed]">{INSTAGRAM_HANDLE}</span>
-            <span className="shrink-0 rounded-full bg-[rgba(249,244,237,0.2)] px-2 py-0.5 text-[11px] font-semibold text-[#f9f4ed]">
-              {currentIndex + 1} / {images.length}
-            </span>
+      {/* Story container */}
+      <div className="relative flex h-full w-full items-center justify-center md:h-[85vh] md:w-auto">
+        {/* Desktop outside Previous button */}
+        <button
+          type="button"
+          onClick={prevStory}
+          disabled={currentIndex === 0}
+          aria-label="Previous story"
+          className="mr-4 hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-[#f9f4ed] transition-colors hover:bg-white/25 disabled:opacity-30 md:flex"
+        >
+          <Icon name="chevron-left" className="h-6 w-6" />
+        </button>
+
+        <div
+          className="relative h-full w-full overflow-hidden bg-[#2f3a1f] md:aspect-[9/16] md:h-full md:w-auto md:max-w-[420px] md:rounded-[28px] md:shadow-[var(--shadow-lifted)]"
+          onMouseDown={handleTouchStart}
+          onMouseUp={handleTouchEnd}
+          onMouseLeave={handleTouchEnd}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          onClick={handleTapStory}
+        >
+          {/* Top dark gradient scrim */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-32 bg-gradient-to-b from-black/85 via-black/45 to-transparent"
+          />
+
+          {/* Bottom dark gradient scrim */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-gradient-to-t from-black/80 via-black/35 to-transparent"
+          />
+
+          {/* Progress Bars */}
+          <div className="absolute left-0 right-0 top-0 z-20 flex gap-0.5 px-3 pt-3 md:pt-4">
+            {images.map((_, index) => (
+              <div key={index} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/35">
+                <div
+                  className="h-full rounded-full bg-[#f9f4ed] transition-all duration-[50ms] ease-linear"
+                  style={{
+                    width: `${
+                      index < currentIndex ? 100
+                      : index === currentIndex ? progress
+                      : 0
+                    }%`,
+                  }}
+                />
+              </div>
+            ))}
           </div>
+
+          {/* Header Overlay */}
+          <div className="absolute left-0 right-0 top-0 z-20 flex items-center justify-between gap-2 px-3 pt-6 md:pt-7">
+            <div className="flex min-w-0 items-center gap-2">
+              <Link
+                to="/reviews"
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-black/55 px-3 text-xs font-semibold text-[#f9f4ed] backdrop-blur-sm transition-colors hover:bg-black/75 md:hidden"
+              >
+                <Icon name="arrow-left" className="h-3.5 w-3.5" />
+                Reviews
+              </Link>
+              <img
+                src={logo}
+                alt="Rosary Plant House"
+                width="28"
+                height="28"
+                className="h-7 w-7 shrink-0 rounded-full bg-[#f9f4ed] object-contain"
+              />
+              <span className="truncate text-xs font-bold text-[#f9f4ed] drop-shadow">
+                {INSTAGRAM_HANDLE}
+              </span>
+              <span className="shrink-0 rounded-full bg-black/55 px-2.5 py-0.5 text-xs font-semibold text-[#f9f4ed] backdrop-blur-sm">
+                {currentIndex + 1} / {images.length}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(fromPath);
+              }}
+              aria-label="Close stories"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black/55 text-[#f9f4ed] backdrop-blur-sm transition-colors hover:bg-black/75"
+            >
+              <Icon name="x" className="h-5 w-5" />
+            </button>
+          </div>
+
+          {/* Clickable Previous / Next buttons inside mobile frame */}
           <button
             type="button"
-            onClick={(e) => { e.stopPropagation(); navigate(fromPath); }}
-            aria-label="Close stories"
-            className="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[rgba(249,244,237,0.16)] text-[#f9f4ed] transition-colors hover:bg-[rgba(249,244,237,0.3)]"
+            onClick={(e) => {
+              e.stopPropagation();
+              prevStory();
+            }}
+            disabled={currentIndex === 0}
+            aria-label="Previous story"
+            className="absolute left-2.5 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-[#f9f4ed] backdrop-blur-sm transition-colors hover:bg-black/75 disabled:opacity-30 md:hidden"
           >
-            <Icon name="x" className="h-5 w-5" />
+            <Icon name="chevron-left" className="h-5 w-5" />
           </button>
-        </div>
 
-        {/* Navigation Arrows (Visible Guides) */}
-        {currentIndex > 0 && (
-          <div className="pointer-events-none absolute left-2 top-1/2 z-10 -translate-y-1/2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(39,46,27,0.4)] text-[rgba(249,244,237,0.85)] backdrop-blur-sm">
-              <Icon name="chevron-left" className="h-5 w-5" />
-            </div>
-          </div>
-        )}
-
-        <div className="pointer-events-none absolute right-2 top-1/2 z-10 -translate-y-1/2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(39,46,27,0.4)] text-[rgba(249,244,237,0.85)] backdrop-blur-sm">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              nextStory();
+            }}
+            aria-label="Next story"
+            className="absolute right-2.5 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-[#f9f4ed] backdrop-blur-sm transition-colors hover:bg-black/75 md:hidden"
+          >
             <Icon name="chevron-right" className="h-5 w-5" />
+          </button>
+
+          {/* Cropped frame removes raw Android status & navigation bars */}
+          <div className="h-full w-full overflow-hidden">
+            <img
+              key={currentIndex}
+              src={images[currentIndex]}
+              alt={`Customer Instagram review story ${currentIndex + 1} of ${images.length}`}
+              width="400"
+              height="711"
+              className="h-full w-full scale-[1.14] select-none object-cover object-center"
+              draggable="false"
+            />
+          </div>
+
+          {/* Bottom bar */}
+          <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between px-4 pb-4 pt-2 text-xs text-[#f9f4ed]/90">
+            <span>Tap or use arrows to browse</span>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 font-semibold text-[#f9f4ed] backdrop-blur-sm hover:bg-black/75"
+            >
+              <Icon name="instagram" className="h-3.5 w-3.5" />
+              Instagram
+            </a>
           </div>
         </div>
 
-        {/* Image */}
-        <img
-          key={currentIndex}
-          src={images[currentIndex]}
-          alt={`Review Story ${currentIndex + 1}`}
-          className="h-full w-full select-none object-cover"
-          draggable="false"
-        />
+        {/* Desktop outside Next button */}
+        <button
+          type="button"
+          onClick={nextStory}
+          aria-label="Next story"
+          className="ml-4 hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-[#f9f4ed] transition-colors hover:bg-white/25 md:flex"
+        >
+          <Icon name="chevron-right" className="h-6 w-6" />
+        </button>
       </div>
     </div>
   );

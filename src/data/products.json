@@ -11122,11 +11122,11 @@
     "sunlight": "Moderate",
     "seo": {
       "slug": "green-spider-plant-74",
-      "metaTitle": "Green Spider Plant Care Guide",
-      "metaDescription": "Care guide for Green Spider Plant with practical light, watering, and placement tips for Indian growers.",
-      "h1": "Green Spider Plant plant care guide",
-      "primaryKeyword": "Green Spider Plant care",
-      "buyingKeyword": "buy Green Spider Plant plant",
+      "metaTitle": "Lemon Bean Bush Care Guide",
+      "metaDescription": "Care guide for Lemon Bean Bush with practical light, watering, and placement tips for Indian growers.",
+      "h1": "Lemon Bean Bush care guide",
+      "primaryKeyword": "Lemon Bean Bush care",
+      "buyingKeyword": "buy Lemon Bean Bush plant",
       "secondaryKeywords": [
         "foliage plant care",
         "indoor plant care",
@@ -11149,23 +11149,24 @@
       ]
     },
     "careGuide": {
-      "plantName": "Green Spider Plant",
-      "seoProductName": "Green Spider Plant",
-      "scientificName": "Chlorophytum comosum group",
+      "plantName": "Lemon Bean Bush",
+      "seoProductName": "Senecio barbertonicus (Lemon Bean Bush) Plant",
+      "scientificName": "Senecio barbertonicus",
       "commonNames": [
-        "Spider plant"
+        "Lemon Bean Bush",
+        "Succulent Bush Senecio"
       ],
-      "family": "Asparagaceae",
-      "genus": "Chlorophytum",
-      "plantType": "Foliage plant",
-      "subcategory": "Grass-like foliage plant",
+      "family": "Asteraceae",
+      "genus": "Senecio",
+      "plantType": "Succulent",
+      "subcategory": "Shrubby succulent",
       "siteCategory": "Succulent",
       "growthHabit": "Arching clump",
       "matureSize": "Usually forms a medium fountain-like clump.",
       "difficulty": "Easy to Moderate",
-      "shortDescription": "Green Spider Plant is grown mainly for its attractive leaves and compact pot habit. It prefers bright filtered light, steady drainage, and practical indoor or balcony care.",
-      "longDescription": "Green Spider Plant is best treated as a foliage-focused container plant rather than a drought-hardy desert succulent. These plants usually prefer brighter filtered light, more even moisture than cacti, and a root zone that never stays stagnant. In Indian homes, good airflow and controlled watering help the plant stay clean and compact. For home growers, the key care points are bright filtered light, steady drainage, and avoiding soggy soil.",
-      "quickAnswer": "Keep Green Spider Plant in bright filtered light with an airy potting mix. Water when the top layer starts to dry, but do not leave the pot waterlogged.",
+      "shortDescription": "Lemon Bean Bush (Senecio barbertonicus) is a fast-growing upright succulent with bright green cylindrical leaves. It prefers bright light, fast-draining soil, and careful soak-and-dry watering.",
+      "longDescription": "Lemon Bean Bush is best treated as a foliage-focused container plant rather than a drought-hardy desert succulent. These plants usually prefer brighter filtered light, more even moisture than cacti, and a root zone that never stays stagnant. In Indian homes, good airflow and controlled watering help the plant stay clean and compact. For home growers, the key care points are bright filtered light, steady drainage, and avoiding soggy soil.",
+      "quickAnswer": "Keep Lemon Bean Bush in bright filtered light with an airy potting mix. Water when the top layer starts to dry, but do not leave the pot waterlogged.",
       "sunlight": "Bright filtered light or gentle morning sun.",
       "bestPlacement": "Bright indoor window, shaded balcony shelf, or airy covered patio.",
       "directSunTolerance": "Limited; harsh direct afternoon sun can scorch the foliage.",
@@ -11226,15 +11227,15 @@
     },
     "faqs": [
       {
-        "question": "Can Green Spider Plant grow indoors?",
+        "question": "Can Lemon Bean Bush grow indoors?",
         "answer": "Yes, if the plant gets bright filtered light and the pot drains well."
       },
       {
-        "question": "How often should I water Green Spider Plant?",
+        "question": "How often should I water Lemon Bean Bush?",
         "answer": "Water when the top layer begins to dry, but avoid constant sogginess."
       },
       {
-        "question": "Does Green Spider Plant need direct sun?",
+        "question": "Does Lemon Bean Bush need direct sun?",
         "answer": "Most decorative foliage plants do better in bright filtered light than in harsh afternoon sun."
       },
       {
@@ -11242,28 +11243,28 @@
         "answer": "Overwatering, poor drainage, or too little light are common causes."
       },
       {
-        "question": "Can I keep Green Spider Plant on a balcony?",
+        "question": "Can I keep Lemon Bean Bush on a balcony?",
         "answer": "Yes, if the balcony is bright, covered, and not too harshly exposed."
       },
       {
-        "question": "How do I propagate Green Spider Plant?",
+        "question": "How do I propagate Lemon Bean Bush?",
         "answer": "Propagation depends on the plant, but cuttings or division are often used."
       }
     ],
     "schema": {
-      "name": "Green Spider Plant",
-      "description": "Green Spider Plant is grown mainly for its attractive leaves and compact pot habit. It prefers bright filtered light, steady drainage, and practical indoor or balcony care.",
+      "name": "Lemon Bean Bush",
+      "description": "Lemon Bean Bush (Senecio barbertonicus) is a fast-growing upright succulent with bright green cylindrical leaves. It prefers bright light, fast-draining soil, and careful soak-and-dry watering.",
       "brand": "Rosary Plant House",
       "sku": "RPH-74-GREEN-SPIDER-PLANT"
     },
     "merchant": {
-      "title": "Green Spider Plant",
-      "description": "Green Spider Plant is a decorative foliage plant suited to bright, airy indoor or balcony conditions."
+      "title": "Lemon Bean Bush",
+      "description": "Lemon Bean Bush (Senecio barbertonicus) is a nursery-grown live succulent from Coonoor (The Nilgiris), packed bare-root for safe delivery across India, suited to bright, well-drained growing conditions."
     },
     "identity": {
-      "possibleIdentity1": "Chlorophytum comosum group - High",
-      "possibleIdentity2": "Green Spider Plant - High",
-      "possibleIdentity3": "Other chlorophytum cultivar - Medium"
+      "possibleIdentity1": "Senecio barbertonicus - High",
+      "possibleIdentity2": "Lemon Bean Bush - High",
+      "possibleIdentity3": "Succulent Bush Senecio - High"
     },
     "seoStatus": "published",
     "identityVerified": true
@@ -15839,11 +15840,11 @@
     "sunlight": "Moderate",
     "seo": {
       "slug": "variegated-agave-type-105",
-      "metaTitle": "Variegated Agave Type Care Guide",
-      "metaDescription": "Care guide for Variegated Agave Type with practical light, watering, and placement tips for Indian growers.",
-      "h1": "Variegated Agave Type plant care guide",
-      "primaryKeyword": "Variegated Agave Type care",
-      "buyingKeyword": "buy Variegated Agave Type plant",
+      "metaTitle": "Walking Iris Care Guide",
+      "metaDescription": "Care guide for Walking Iris with practical light, watering, and placement tips for Indian growers.",
+      "h1": "Walking Iris care guide",
+      "primaryKeyword": "Walking Iris care",
+      "buyingKeyword": "buy Walking Iris plant",
       "secondaryKeywords": [
         "foliage plant care",
         "indoor plant care",
@@ -15866,22 +15867,23 @@
       ]
     },
     "careGuide": {
-      "plantName": "Variegated Agave Type",
-      "seoProductName": "Variegated Agave Type Plant",
-      "scientificName": "Agave or Furcraea group",
+      "plantName": "Walking Iris",
+      "seoProductName": "Walking Iris Plant",
+      "scientificName": "Neomarica / Iris group",
       "commonNames": [
-        "Variegated agave type plant"
+        "Walking Iris",
+        "Ornamental Iris"
       ],
-      "family": "Asparagaceae",
+      "family": "Iridaceae",
       "plantType": "Foliage plant",
-      "subcategory": "Architectural foliage succulent",
+      "subcategory": "Fan-leaved ornamental foliage plant",
       "siteCategory": "Others",
       "growthHabit": "Upright sword-leaved rosette",
       "matureSize": "Can become a bold architectural rosette over time.",
       "difficulty": "Easy to Moderate",
-      "shortDescription": "Variegated Agave Type is grown mainly for its attractive leaves and compact pot habit. It prefers bright filtered light, steady drainage, and practical indoor or balcony care.",
-      "longDescription": "Variegated Agave Type is best treated as a foliage-focused container plant rather than a drought-hardy desert succulent. These plants usually prefer brighter filtered light, more even moisture than cacti, and a root zone that never stays stagnant. In Indian homes, good airflow and controlled watering help the plant stay clean and compact. For home growers, the key care points are bright filtered light, steady drainage, and avoiding soggy soil.",
-      "quickAnswer": "Keep Variegated Agave Type in bright filtered light with an airy potting mix. Water when the top layer starts to dry, but do not leave the pot waterlogged.",
+      "shortDescription": "Walking Iris is an ornamental fan-leaved foliage plant suited to bright filtered light, well-draining potting mix, and easy balcony or patio container care.",
+      "longDescription": "Walking Iris is best treated as a foliage-focused container plant rather than a drought-hardy desert succulent. These plants usually prefer brighter filtered light, more even moisture than cacti, and a root zone that never stays stagnant. In Indian homes, good airflow and controlled watering help the plant stay clean and compact. For home growers, the key care points are bright filtered light, steady drainage, and avoiding soggy soil.",
+      "quickAnswer": "Keep Walking Iris in bright filtered light with an airy potting mix. Water when the top layer starts to dry, but do not leave the pot waterlogged.",
       "sunlight": "Bright filtered light or gentle morning sun.",
       "bestPlacement": "Bright indoor window, shaded balcony shelf, or airy covered patio.",
       "directSunTolerance": "Limited; harsh direct afternoon sun can scorch the foliage.",
@@ -15903,7 +15905,8 @@
       "monsoonCare": "Watch drainage closely and do not let the pot stay soggy.",
       "winterCare": "Keep bright and reduce watering slightly if growth slows.",
       "southIndiaNote": "Good airflow helps prevent fungal stress in warm humid weather.",
-      "northIndiaNote": "Protect from very cold drafts and use bright winter light."
+      "northIndiaNote": "Protect from very cold drafts and use bright winter light.",
+      "genus": "Neomarica"
     },
     "troubleshooting": {
       "yellowLeaves": {
@@ -15942,15 +15945,15 @@
     },
     "faqs": [
       {
-        "question": "Can Variegated Agave Type grow indoors?",
+        "question": "Can Walking Iris grow indoors?",
         "answer": "Yes, if the plant gets bright filtered light and the pot drains well."
       },
       {
-        "question": "How often should I water Variegated Agave Type?",
+        "question": "How often should I water Walking Iris?",
         "answer": "Water when the top layer begins to dry, but avoid constant sogginess."
       },
       {
-        "question": "Does Variegated Agave Type need direct sun?",
+        "question": "Does Walking Iris need direct sun?",
         "answer": "Most decorative foliage plants do better in bright filtered light than in harsh afternoon sun."
       },
       {
@@ -15958,28 +15961,28 @@
         "answer": "Overwatering, poor drainage, or too little light are common causes."
       },
       {
-        "question": "Can I keep Variegated Agave Type on a balcony?",
+        "question": "Can I keep Walking Iris on a balcony?",
         "answer": "Yes, if the balcony is bright, covered, and not too harshly exposed."
       },
       {
-        "question": "How do I propagate Variegated Agave Type?",
+        "question": "How do I propagate Walking Iris?",
         "answer": "Propagation depends on the plant, but cuttings or division are often used."
       }
     ],
     "schema": {
-      "name": "Variegated Agave Type",
-      "description": "Variegated Agave Type is grown mainly for its attractive leaves and compact pot habit. It prefers bright filtered light, steady drainage, and practical indoor or balcony care.",
+      "name": "Walking Iris",
+      "description": "Walking Iris is an ornamental fan-leaved foliage plant suited to bright filtered light, well-draining potting mix, and easy balcony or patio container care.",
       "brand": "Rosary Plant House",
       "sku": "RPH-105-VARIEGATED-AGAVE-T"
     },
     "merchant": {
-      "title": "Variegated Agave Type",
-      "description": "Variegated Agave Type is a decorative foliage plant suited to bright, airy indoor or balcony conditions."
+      "title": "Walking Iris",
+      "description": "Walking Iris is a nursery-grown live foliage plant from Coonoor (The Nilgiris), packed bare-root for safe delivery across India, suited to bright filtered light and well-drained pots."
     },
     "identity": {
-      "possibleIdentity1": "Variegated Agave type - Medium",
-      "possibleIdentity2": "Furcraea or agave cultivar - Medium",
-      "possibleIdentity3": "Other variegated sword-leaved plant - Low"
+      "possibleIdentity1": "Neomarica / Iris group - High",
+      "possibleIdentity2": "Walking Iris - High",
+      "possibleIdentity3": "Ornamental fan-leaved iris - Medium"
     },
     "seoStatus": "published",
     "identityVerified": true
@@ -19183,11 +19186,11 @@
     "sunlight": "Moderate",
     "seo": {
       "slug": "variegated-dwarf-umbrella-plant-127",
-      "metaTitle": "Variegated Dwarf Umbrella Plant Care Guide",
-      "metaDescription": "Care guide for Variegated Dwarf Umbrella Plant with practical light, watering, and placement tips for Indian growers.",
-      "h1": "Variegated Dwarf Umbrella Plant plant care guide",
-      "primaryKeyword": "Variegated Dwarf Umbrella Plant care",
-      "buyingKeyword": "buy Variegated Dwarf Umbrella Plant plant",
+      "metaTitle": "Aeonium Silver Care Guide",
+      "metaDescription": "Care guide for Aeonium Silver with practical light, watering, and placement tips for Indian growers.",
+      "h1": "Aeonium Silver care guide",
+      "primaryKeyword": "Aeonium Silver care",
+      "buyingKeyword": "buy Aeonium Silver plant",
       "secondaryKeywords": [
         "foliage plant care",
         "indoor plant care",
@@ -19210,23 +19213,23 @@
       ]
     },
     "careGuide": {
-      "plantName": "Variegated Dwarf Umbrella Plant",
-      "seoProductName": "Variegated Dwarf Umbrella Plant",
-      "scientificName": "Schefflera arboricola variegata group",
+      "plantName": "Aeonium Silver",
+      "seoProductName": "Aeonium Silver Plant",
+      "scientificName": "Aeonium species",
       "commonNames": [
-        "Variegated umbrella plant"
+        "Aeonium Silver"
       ],
-      "family": "Araliaceae",
-      "genus": "Schefflera",
-      "plantType": "Foliage plant",
-      "subcategory": "Shrubby foliage plant",
+      "family": "Crassulaceae",
+      "genus": "Aeonium",
+      "plantType": "Succulent",
+      "subcategory": "Rosette succulent",
       "siteCategory": "Succulent",
       "growthHabit": "Compact branching shrub",
       "matureSize": "Can become a medium indoor shrub in a pot.",
       "difficulty": "Easy to Moderate",
-      "shortDescription": "Variegated Dwarf Umbrella Plant is grown mainly for its attractive leaves and compact pot habit. It prefers bright filtered light, steady drainage, and practical indoor or balcony care.",
-      "longDescription": "Variegated Dwarf Umbrella Plant is best treated as a foliage-focused container plant rather than a drought-hardy desert succulent. These plants usually prefer brighter filtered light, more even moisture than cacti, and a root zone that never stays stagnant. In Indian homes, good airflow and controlled watering help the plant stay clean and compact. For home growers, the key care points are bright filtered light, steady drainage, and avoiding soggy soil.",
-      "quickAnswer": "Keep Variegated Dwarf Umbrella Plant in bright filtered light with an airy potting mix. Water when the top layer starts to dry, but do not leave the pot waterlogged.",
+      "shortDescription": "Aeonium Silver is a sculptural rosette succulent grown for its silvery foliage and compact container habit. It does best in bright light, fast-draining succulent soil, and careful soak-and-dry watering.",
+      "longDescription": "Aeonium Silver is best treated as a foliage-focused container plant rather than a drought-hardy desert succulent. These plants usually prefer brighter filtered light, more even moisture than cacti, and a root zone that never stays stagnant. In Indian homes, good airflow and controlled watering help the plant stay clean and compact. For home growers, the key care points are bright filtered light, steady drainage, and avoiding soggy soil.",
+      "quickAnswer": "Keep Aeonium Silver in bright filtered light with an airy potting mix. Water when the top layer starts to dry, but do not leave the pot waterlogged.",
       "sunlight": "Bright filtered light or gentle morning sun.",
       "bestPlacement": "Bright indoor window, shaded balcony shelf, or airy covered patio.",
       "directSunTolerance": "Limited; harsh direct afternoon sun can scorch the foliage.",
@@ -19287,15 +19290,15 @@
     },
     "faqs": [
       {
-        "question": "Can Variegated Dwarf Umbrella Plant grow indoors?",
+        "question": "Can Aeonium Silver grow indoors?",
         "answer": "Yes, if the plant gets bright filtered light and the pot drains well."
       },
       {
-        "question": "How often should I water Variegated Dwarf Umbrella Plant?",
+        "question": "How often should I water Aeonium Silver?",
         "answer": "Water when the top layer begins to dry, but avoid constant sogginess."
       },
       {
-        "question": "Does Variegated Dwarf Umbrella Plant need direct sun?",
+        "question": "Does Aeonium Silver need direct sun?",
         "answer": "Most decorative foliage plants do better in bright filtered light than in harsh afternoon sun."
       },
       {
@@ -19303,28 +19306,28 @@
         "answer": "Overwatering, poor drainage, or too little light are common causes."
       },
       {
-        "question": "Can I keep Variegated Dwarf Umbrella Plant on a balcony?",
+        "question": "Can I keep Aeonium Silver on a balcony?",
         "answer": "Yes, if the balcony is bright, covered, and not too harshly exposed."
       },
       {
-        "question": "How do I propagate Variegated Dwarf Umbrella Plant?",
+        "question": "How do I propagate Aeonium Silver?",
         "answer": "Propagation depends on the plant, but cuttings or division are often used."
       }
     ],
     "schema": {
-      "name": "Variegated Dwarf Umbrella Plant",
-      "description": "Variegated Dwarf Umbrella Plant is grown mainly for its attractive leaves and compact pot habit. It prefers bright filtered light, steady drainage, and practical indoor or balcony care.",
+      "name": "Aeonium Silver",
+      "description": "Aeonium Silver is a sculptural rosette succulent grown for its silvery foliage and compact container habit. It does best in bright light, fast-draining succulent soil, and careful soak-and-dry watering.",
       "brand": "Rosary Plant House",
       "sku": "RPH-127-VARIEGATED-DWARF-U"
     },
     "merchant": {
-      "title": "Variegated Dwarf Umbrella Plant",
-      "description": "Variegated Dwarf Umbrella Plant is a decorative foliage plant suited to bright, airy indoor or balcony conditions."
+      "title": "Aeonium Silver",
+      "description": "Aeonium Silver is a nursery-grown live succulent from Coonoor (The Nilgiris), packed bare-root for safe delivery across India, suited to bright, well-drained growing conditions."
     },
     "identity": {
-      "possibleIdentity1": "Schefflera arboricola variegata group - High",
-      "possibleIdentity2": "Variegated Umbrella Plant - High",
-      "possibleIdentity3": "Other palmate variegated shrub - Low"
+      "possibleIdentity1": "Aeonium species - High",
+      "possibleIdentity2": "Aeonium Silver - High",
+      "possibleIdentity3": "Rosette Aeonium cultivar - Medium"
     },
     "seoStatus": "published",
     "identityVerified": true
@@ -22992,11 +22995,11 @@
     "sunlight": "Moderate",
     "seo": {
       "slug": "green-spider-plant-152",
-      "metaTitle": "Green Spider Plant Care Guide",
-      "metaDescription": "Care guide for Green Spider Plant with practical light, watering, and placement tips for Indian growers.",
-      "h1": "Green Spider Plant plant care guide",
-      "primaryKeyword": "Green Spider Plant care",
-      "buyingKeyword": "buy Green Spider Plant plant",
+      "metaTitle": "Lilyturf Care Guide",
+      "metaDescription": "Care guide for Lilyturf with practical light, watering, and placement tips for Indian growers.",
+      "h1": "Lilyturf care guide",
+      "primaryKeyword": "Lilyturf care",
+      "buyingKeyword": "buy Lilyturf plant",
       "secondaryKeywords": [
         "foliage plant care",
         "indoor plant care",
@@ -23019,23 +23022,24 @@
       ]
     },
     "careGuide": {
-      "plantName": "Green Spider Plant",
-      "seoProductName": "Green Spider Plant",
-      "scientificName": "Chlorophytum comosum group",
+      "plantName": "Lilyturf",
+      "seoProductName": "Lilyturf (Ophiopogon japonicus) Plant",
+      "scientificName": "Ophiopogon japonicus",
       "commonNames": [
-        "Spider plant"
+        "Lilyturf",
+        "Mondo Grass"
       ],
       "family": "Asparagaceae",
-      "genus": "Chlorophytum",
+      "genus": "Ophiopogon",
       "plantType": "Foliage plant",
       "subcategory": "Grass-like foliage plant",
       "siteCategory": "Others",
       "growthHabit": "Arching clump",
       "matureSize": "Usually forms a medium fountain-like clump.",
       "difficulty": "Easy to Moderate",
-      "shortDescription": "Green Spider Plant is grown mainly for its attractive leaves and compact pot habit. It prefers bright filtered light, steady drainage, and practical indoor or balcony care.",
-      "longDescription": "Green Spider Plant is best treated as a foliage-focused container plant rather than a drought-hardy desert succulent. These plants usually prefer brighter filtered light, more even moisture than cacti, and a root zone that never stays stagnant. In Indian homes, good airflow and controlled watering help the plant stay clean and compact. For home growers, the key care points are bright filtered light, steady drainage, and avoiding soggy soil.",
-      "quickAnswer": "Keep Green Spider Plant in bright filtered light with an airy potting mix. Water when the top layer starts to dry, but do not leave the pot waterlogged.",
+      "shortDescription": "Lilyturf (Ophiopogon japonicus) is a compact, clumping evergreen foliage plant with slender arching leaves. It grows well in bright filtered light, steady drainage, and practical indoor or balcony pots.",
+      "longDescription": "Lilyturf is best treated as a foliage-focused container plant rather than a drought-hardy desert succulent. These plants usually prefer brighter filtered light, more even moisture than cacti, and a root zone that never stays stagnant. In Indian homes, good airflow and controlled watering help the plant stay clean and compact. For home growers, the key care points are bright filtered light, steady drainage, and avoiding soggy soil.",
+      "quickAnswer": "Keep Lilyturf in bright filtered light with an airy potting mix. Water when the top layer starts to dry, but do not leave the pot waterlogged.",
       "sunlight": "Bright filtered light or gentle morning sun.",
       "bestPlacement": "Bright indoor window, shaded balcony shelf, or airy covered patio.",
       "directSunTolerance": "Limited; harsh direct afternoon sun can scorch the foliage.",
@@ -23096,15 +23100,15 @@
     },
     "faqs": [
       {
-        "question": "Can Green Spider Plant grow indoors?",
+        "question": "Can Lilyturf grow indoors?",
         "answer": "Yes, if the plant gets bright filtered light and the pot drains well."
       },
       {
-        "question": "How often should I water Green Spider Plant?",
+        "question": "How often should I water Lilyturf?",
         "answer": "Water when the top layer begins to dry, but avoid constant sogginess."
       },
       {
-        "question": "Does Green Spider Plant need direct sun?",
+        "question": "Does Lilyturf need direct sun?",
         "answer": "Most decorative foliage plants do better in bright filtered light than in harsh afternoon sun."
       },
       {
@@ -23112,28 +23116,28 @@
         "answer": "Overwatering, poor drainage, or too little light are common causes."
       },
       {
-        "question": "Can I keep Green Spider Plant on a balcony?",
+        "question": "Can I keep Lilyturf on a balcony?",
         "answer": "Yes, if the balcony is bright, covered, and not too harshly exposed."
       },
       {
-        "question": "How do I propagate Green Spider Plant?",
+        "question": "How do I propagate Lilyturf?",
         "answer": "Propagation depends on the plant, but cuttings or division are often used."
       }
     ],
     "schema": {
-      "name": "Green Spider Plant",
-      "description": "Green Spider Plant is grown mainly for its attractive leaves and compact pot habit. It prefers bright filtered light, steady drainage, and practical indoor or balcony care.",
+      "name": "Lilyturf",
+      "description": "Lilyturf (Ophiopogon japonicus) is a compact, clumping evergreen foliage plant with slender arching leaves. It grows well in bright filtered light, steady drainage, and practical indoor or balcony pots.",
       "brand": "Rosary Plant House",
       "sku": "RPH-152-GREEN-SPIDER-PLANT"
     },
     "merchant": {
-      "title": "Green Spider Plant",
-      "description": "Green Spider Plant is a decorative foliage plant suited to bright, airy indoor or balcony conditions."
+      "title": "Lilyturf",
+      "description": "Lilyturf (Ophiopogon japonicus) is a nursery-grown live foliage plant from Coonoor (The Nilgiris), packed bare-root for safe delivery across India, suited to bright filtered light and well-drained pots."
     },
     "identity": {
-      "possibleIdentity1": "Chlorophytum comosum group - High",
-      "possibleIdentity2": "Green Spider Plant - High",
-      "possibleIdentity3": "Other chlorophytum cultivar - Medium"
+      "possibleIdentity1": "Ophiopogon japonicus - High",
+      "possibleIdentity2": "Lilyturf - High",
+      "possibleIdentity3": "Mondo Grass - High"
     },
     "seoStatus": "published",
     "identityVerified": true
@@ -28163,11 +28167,11 @@
     "sunlight": "Moderate",
     "seo": {
       "slug": "zebra-haworthia-186",
-      "metaTitle": "Zebra Haworthia Care Guide",
-      "metaDescription": "Care guide for Zebra Haworthia with practical light, watering, and drainage tips for Indian growers.",
-      "h1": "Zebra Haworthia plant care guide",
-      "primaryKeyword": "Zebra Haworthia care",
-      "buyingKeyword": "buy Zebra Haworthia plant",
+      "metaTitle": "Tiger Tooth Aloe Care Guide",
+      "metaDescription": "Care guide for Tiger Tooth Aloe with practical light, watering, and drainage tips for Indian growers.",
+      "h1": "Tiger Tooth Aloe care guide",
+      "primaryKeyword": "Tiger Tooth Aloe care",
+      "buyingKeyword": "buy Tiger Tooth Aloe plant",
       "secondaryKeywords": [
         "succulent care",
         "indoor succulent plant",
@@ -28190,23 +28194,24 @@
       ]
     },
     "careGuide": {
-      "plantName": "Zebra Haworthia",
-      "seoProductName": "Zebra Haworthia Plant",
-      "scientificName": "Haworthiopsis attenuata group",
+      "plantName": "Tiger Tooth Aloe",
+      "seoProductName": "Tiger Tooth Aloe Plant",
+      "scientificName": "Aloe juvenna",
       "commonNames": [
-        "Zebra haworthia"
+        "Tiger Tooth Aloe",
+        "Aloe juvenna"
       ],
       "family": "Asphodelaceae",
-      "genus": "Haworthiopsis",
+      "genus": "Aloe",
       "plantType": "Succulent",
-      "subcategory": "Textured rosette succulent",
+      "subcategory": "Clumping aloe succulent",
       "siteCategory": "Aloe",
       "growthHabit": "Compact upright rosette",
       "matureSize": "Usually stays small and architectural.",
       "difficulty": "Easy to Moderate",
-      "shortDescription": "Zebra Haworthia is a compact succulent grown for its shape, color, and easy container habit. It does best in bright light, a very fast-draining mix, and careful watering.",
-      "longDescription": "Zebra Haworthia shows the water-storing leaves and dry-soil preference typical of potted succulents. The plant is best treated conservatively: bright light, open airflow, and a soak-and-dry watering pattern rather than constant moisture. In Indian weather, the main care challenge is usually monsoon wetness, not lack of water. For home growers, the key care points are bright light, fast drainage, and avoiding long wet periods.",
-      "quickAnswer": "Give Zebra Haworthia bright light, a gritty succulent mix, and watering only after the soil dries well. Keep the pot airy and reduce watering sharply in humid or rainy spells.",
+      "shortDescription": "Tiger Tooth Aloe is a compact succulent grown for its shape, color, and easy container habit. It does best in bright light, a very fast-draining mix, and careful watering.",
+      "longDescription": "Tiger Tooth Aloe shows the water-storing leaves and dry-soil preference typical of potted succulents. The plant is best treated conservatively: bright light, open airflow, and a soak-and-dry watering pattern rather than constant moisture. In Indian weather, the main care challenge is usually monsoon wetness, not lack of water. For home growers, the key care points are bright light, fast drainage, and avoiding long wet periods.",
+      "quickAnswer": "Give Tiger Tooth Aloe bright light, a gritty succulent mix, and watering only after the soil dries well. Keep the pot airy and reduce watering sharply in humid or rainy spells.",
       "sunlight": "Bright light with gentle direct sun or very bright filtered light.",
       "bestPlacement": "Bright window, covered balcony shelf, or airy succulent display area.",
       "directSunTolerance": "Morning sun is usually fine; acclimate before harsh afternoon exposure.",
@@ -28267,44 +28272,44 @@
     },
     "faqs": [
       {
-        "question": "Can Zebra Haworthia grow indoors?",
-        "answer": "Yes, if Zebra Haworthia gets bright light and the potting mix dries properly between waterings."
+        "question": "Can Tiger Tooth Aloe grow indoors?",
+        "answer": "Yes, if Tiger Tooth Aloe gets bright light and the potting mix dries properly between waterings."
       },
       {
-        "question": "How often should I water Zebra Haworthia?",
+        "question": "How often should I water Tiger Tooth Aloe?",
         "answer": "Water thoroughly, then wait until the mix has dried well before watering again."
       },
       {
-        "question": "What soil is best for Zebra Haworthia?",
+        "question": "What soil is best for Tiger Tooth Aloe?",
         "answer": "A fast-draining succulent mix with extra grit or perlite works best."
       },
       {
-        "question": "Why is Zebra Haworthia stretching or opening up?",
+        "question": "Why is Tiger Tooth Aloe stretching or opening up?",
         "answer": "That usually means the plant wants brighter light."
       },
       {
-        "question": "Can I keep Zebra Haworthia outside in rain?",
+        "question": "Can I keep Tiger Tooth Aloe outside in rain?",
         "answer": "Prolonged rain is risky for most succulents unless drainage and airflow are excellent."
       },
       {
-        "question": "How do I propagate Zebra Haworthia?",
+        "question": "How do I propagate Tiger Tooth Aloe?",
         "answer": "Offsets, stem cuttings, or leaves can often be used depending on the plant's growth habit."
       }
     ],
     "schema": {
-      "name": "Zebra Haworthia",
-      "description": "Zebra Haworthia is a compact succulent grown for its shape, color, and easy container habit. It does best in bright light, a very fast-draining mix, and careful watering.",
+      "name": "Tiger Tooth Aloe",
+      "description": "Tiger Tooth Aloe is a compact succulent grown for its shape, color, and easy container habit. It does best in bright light, a very fast-draining mix, and careful watering.",
       "brand": "Rosary Plant House",
       "sku": "RPH-186-ZEBRA-HAWORTHIA-18"
     },
     "merchant": {
-      "title": "Zebra Haworthia",
-      "description": "Zebra Haworthia is a nursery-grown live succulent from Coonoor (The Nilgiris), packed bare-root for safe delivery across India, suited to bright, well-drained growing conditions."
+      "title": "Tiger Tooth Aloe",
+      "description": "Tiger Tooth Aloe (Aloe juvenna) is a nursery-grown live succulent from Coonoor (The Nilgiris), packed bare-root for safe delivery across India, suited to bright, well-drained growing conditions."
     },
     "identity": {
-      "possibleIdentity1": "Haworthiopsis attenuata group - High",
-      "possibleIdentity2": "Zebra Haworthia - High",
-      "possibleIdentity3": "Haworthiopsis fasciata group - Medium"
+      "possibleIdentity1": "Aloe juvenna - High",
+      "possibleIdentity2": "Tiger Tooth Aloe - High",
+      "possibleIdentity3": "Aloe squarrosa group - Low"
     },
     "seoStatus": "published",
     "identityVerified": true
@@ -30139,11 +30144,11 @@
     "sunlight": "Low",
     "seo": {
       "slug": "green-spider-plant-199",
-      "metaTitle": "Green Spider Plant Care Guide",
-      "metaDescription": "Care guide for Green Spider Plant with practical light, watering, and placement tips for Indian growers.",
-      "h1": "Green Spider Plant plant care guide",
-      "primaryKeyword": "Green Spider Plant care",
-      "buyingKeyword": "buy Green Spider Plant plant",
+      "metaTitle": "Aloe Vera Care Guide",
+      "metaDescription": "Care guide for Aloe Vera with practical light, watering, and placement tips for Indian growers.",
+      "h1": "Aloe Vera care guide",
+      "primaryKeyword": "Aloe Vera care",
+      "buyingKeyword": "buy Aloe Vera plant",
       "secondaryKeywords": [
         "foliage plant care",
         "indoor plant care",
@@ -30166,23 +30171,24 @@
       ]
     },
     "careGuide": {
-      "plantName": "Green Spider Plant",
-      "seoProductName": "Green Spider Plant",
-      "scientificName": "Chlorophytum comosum group",
+      "plantName": "Aloe Vera",
+      "seoProductName": "Aloe Vera Plant",
+      "scientificName": "Aloe vera",
       "commonNames": [
-        "Spider plant"
+        "Aloe Vera",
+        "True Aloe"
       ],
-      "family": "Asparagaceae",
-      "genus": "Chlorophytum",
-      "plantType": "Foliage plant",
-      "subcategory": "Grass-like foliage plant",
+      "family": "Asphodelaceae",
+      "genus": "Aloe",
+      "plantType": "Succulent",
+      "subcategory": "Rosette aloe succulent",
       "siteCategory": "Aloe",
       "growthHabit": "Arching clump",
       "matureSize": "Usually forms a medium fountain-like clump.",
       "difficulty": "Easy to Moderate",
-      "shortDescription": "Green Spider Plant is grown mainly for its attractive leaves and compact pot habit. It prefers bright filtered light, steady drainage, and practical indoor or balcony care.",
-      "longDescription": "Green Spider Plant is best treated as a foliage-focused container plant rather than a drought-hardy desert succulent. These plants usually prefer brighter filtered light, more even moisture than cacti, and a root zone that never stays stagnant. In Indian homes, good airflow and controlled watering help the plant stay clean and compact. For home growers, the key care points are bright filtered light, steady drainage, and avoiding soggy soil.",
-      "quickAnswer": "Keep Green Spider Plant in bright filtered light with an airy potting mix. Water when the top layer starts to dry, but do not leave the pot waterlogged.",
+      "shortDescription": "Aloe Vera is a hardy rosette succulent valued for its fleshy leaves and easy container habit. It thrives in bright light, a fast-draining succulent mix, and moderate soak-and-dry watering.",
+      "longDescription": "Aloe Vera is best treated as a foliage-focused container plant rather than a drought-hardy desert succulent. These plants usually prefer brighter filtered light, more even moisture than cacti, and a root zone that never stays stagnant. In Indian homes, good airflow and controlled watering help the plant stay clean and compact. For home growers, the key care points are bright filtered light, steady drainage, and avoiding soggy soil.",
+      "quickAnswer": "Keep Aloe Vera in bright filtered light with an airy potting mix. Water when the top layer starts to dry, but do not leave the pot waterlogged.",
       "sunlight": "Bright filtered light or gentle morning sun.",
       "bestPlacement": "Bright indoor window, shaded balcony shelf, or airy covered patio.",
       "directSunTolerance": "Limited; harsh direct afternoon sun can scorch the foliage.",
@@ -30243,15 +30249,15 @@
     },
     "faqs": [
       {
-        "question": "Can Green Spider Plant grow indoors?",
+        "question": "Can Aloe Vera grow indoors?",
         "answer": "Yes, if the plant gets bright filtered light and the pot drains well."
       },
       {
-        "question": "How often should I water Green Spider Plant?",
+        "question": "How often should I water Aloe Vera?",
         "answer": "Water when the top layer begins to dry, but avoid constant sogginess."
       },
       {
-        "question": "Does Green Spider Plant need direct sun?",
+        "question": "Does Aloe Vera need direct sun?",
         "answer": "Most decorative foliage plants do better in bright filtered light than in harsh afternoon sun."
       },
       {
@@ -30259,28 +30265,28 @@
         "answer": "Overwatering, poor drainage, or too little light are common causes."
       },
       {
-        "question": "Can I keep Green Spider Plant on a balcony?",
+        "question": "Can I keep Aloe Vera on a balcony?",
         "answer": "Yes, if the balcony is bright, covered, and not too harshly exposed."
       },
       {
-        "question": "How do I propagate Green Spider Plant?",
+        "question": "How do I propagate Aloe Vera?",
         "answer": "Propagation depends on the plant, but cuttings or division are often used."
       }
     ],
     "schema": {
-      "name": "Green Spider Plant",
-      "description": "Green Spider Plant is grown mainly for its attractive leaves and compact pot habit. It prefers bright filtered light, steady drainage, and practical indoor or balcony care.",
+      "name": "Aloe Vera",
+      "description": "Aloe Vera is a hardy rosette succulent valued for its fleshy leaves and easy container habit. It thrives in bright light, a fast-draining succulent mix, and moderate soak-and-dry watering.",
       "brand": "Rosary Plant House",
       "sku": "RPH-199-GREEN-SPIDER-PLANT"
     },
     "merchant": {
-      "title": "Green Spider Plant",
-      "description": "Green Spider Plant is a decorative foliage plant suited to bright, airy indoor or balcony conditions."
+      "title": "Aloe Vera",
+      "description": "Aloe Vera is a nursery-grown live succulent from Coonoor (The Nilgiris), packed bare-root for safe delivery across India, suited to bright, well-drained growing conditions."
     },
     "identity": {
-      "possibleIdentity1": "Chlorophytum comosum group - High",
-      "possibleIdentity2": "Green Spider Plant - High",
-      "possibleIdentity3": "Other chlorophytum cultivar - Medium"
+      "possibleIdentity1": "Aloe vera - High",
+      "possibleIdentity2": "Aloe Vera - High",
+      "possibleIdentity3": "Aloe barbadensis - High"
     },
     "seoStatus": "published",
     "identityVerified": true
@@ -33327,11 +33333,11 @@
     "sunlight": "Moderate",
     "seo": {
       "slug": "variegated-baby-rubber-plant-220",
-      "metaTitle": "Variegated Baby Rubber Plant Care Guide",
-      "metaDescription": "Care guide for Variegated Baby Rubber Plant with practical light, watering, and placement tips for Indian growers.",
-      "h1": "Variegated Baby Rubber Plant plant care guide",
-      "primaryKeyword": "Variegated Baby Rubber Plant care",
-      "buyingKeyword": "buy Variegated Baby Rubber Plant plant",
+      "metaTitle": "Variegated Peperomia Caperata Care Guide",
+      "metaDescription": "Care guide for Variegated Peperomia Caperata with practical light, watering, and placement tips for Indian growers.",
+      "h1": "Variegated Peperomia Caperata care guide",
+      "primaryKeyword": "Variegated Peperomia Caperata care",
+      "buyingKeyword": "buy Variegated Peperomia Caperata plant",
       "secondaryKeywords": [
         "foliage plant care",
         "indoor plant care",
@@ -33354,11 +33360,12 @@
       ]
     },
     "careGuide": {
-      "plantName": "Variegated Baby Rubber Plant",
-      "seoProductName": "Variegated Baby Rubber Plant",
-      "scientificName": "Peperomia obtusifolia variegata group",
+      "plantName": "Variegated Peperomia Caperata",
+      "seoProductName": "Variegated Peperomia Caperata Plant",
+      "scientificName": "Peperomia caperata 'Variegata'",
       "commonNames": [
-        "Variegated baby rubber plant"
+        "Variegated Peperomia Caperata",
+        "Peperomia White"
       ],
       "family": "Piperaceae",
       "genus": "Peperomia",
@@ -33368,9 +33375,9 @@
       "growthHabit": "Compact fleshy-leaved plant",
       "matureSize": "Usually remains small and neat in a pot.",
       "difficulty": "Easy to Moderate",
-      "shortDescription": "Variegated Baby Rubber Plant is grown mainly for its attractive leaves and compact pot habit. It prefers bright filtered light, steady drainage, and practical indoor or balcony care.",
-      "longDescription": "Variegated Baby Rubber Plant is best treated as a foliage-focused container plant rather than a drought-hardy desert succulent. These plants usually prefer brighter filtered light, more even moisture than cacti, and a root zone that never stays stagnant. In Indian homes, good airflow and controlled watering help the plant stay clean and compact. For home growers, the key care points are bright filtered light, steady drainage, and avoiding soggy soil.",
-      "quickAnswer": "Keep Variegated Baby Rubber Plant in bright filtered light with an airy potting mix. Water when the top layer starts to dry, but do not leave the pot waterlogged.",
+      "shortDescription": "Variegated Peperomia Caperata (Peperomia caperata 'Variegata') is a compact indoor foliage plant grown for its textured variegated leaves. It prefers bright indirect light, airy well-draining soil, and moderate watering.",
+      "longDescription": "Variegated Peperomia Caperata is best treated as a foliage-focused container plant rather than a drought-hardy desert succulent. These plants usually prefer brighter filtered light, more even moisture than cacti, and a root zone that never stays stagnant. In Indian homes, good airflow and controlled watering help the plant stay clean and compact. For home growers, the key care points are bright filtered light, steady drainage, and avoiding soggy soil.",
+      "quickAnswer": "Keep Variegated Peperomia Caperata in bright filtered light with an airy potting mix. Water when the top layer starts to dry, but do not leave the pot waterlogged.",
       "sunlight": "Bright filtered light or gentle morning sun.",
       "bestPlacement": "Bright indoor window, shaded balcony shelf, or airy covered patio.",
       "directSunTolerance": "Limited; harsh direct afternoon sun can scorch the foliage.",
@@ -33431,15 +33438,15 @@
     },
     "faqs": [
       {
-        "question": "Can Variegated Baby Rubber Plant grow indoors?",
+        "question": "Can Variegated Peperomia Caperata grow indoors?",
         "answer": "Yes, if the plant gets bright filtered light and the pot drains well."
       },
       {
-        "question": "How often should I water Variegated Baby Rubber Plant?",
+        "question": "How often should I water Variegated Peperomia Caperata?",
         "answer": "Water when the top layer begins to dry, but avoid constant sogginess."
       },
       {
-        "question": "Does Variegated Baby Rubber Plant need direct sun?",
+        "question": "Does Variegated Peperomia Caperata need direct sun?",
         "answer": "Most decorative foliage plants do better in bright filtered light than in harsh afternoon sun."
       },
       {
@@ -33447,28 +33454,28 @@
         "answer": "Overwatering, poor drainage, or too little light are common causes."
       },
       {
-        "question": "Can I keep Variegated Baby Rubber Plant on a balcony?",
+        "question": "Can I keep Variegated Peperomia Caperata on a balcony?",
         "answer": "Yes, if the balcony is bright, covered, and not too harshly exposed."
       },
       {
-        "question": "How do I propagate Variegated Baby Rubber Plant?",
+        "question": "How do I propagate Variegated Peperomia Caperata?",
         "answer": "Propagation depends on the plant, but cuttings or division are often used."
       }
     ],
     "schema": {
-      "name": "Variegated Baby Rubber Plant",
-      "description": "Variegated Baby Rubber Plant is grown mainly for its attractive leaves and compact pot habit. It prefers bright filtered light, steady drainage, and practical indoor or balcony care.",
+      "name": "Variegated Peperomia Caperata",
+      "description": "Variegated Peperomia Caperata (Peperomia caperata 'Variegata') is a compact indoor foliage plant grown for its textured variegated leaves. It prefers bright indirect light, airy well-draining soil, and moderate watering.",
       "brand": "Rosary Plant House",
       "sku": "RPH-220-VARIEGATED-BABY-RU"
     },
     "merchant": {
-      "title": "Variegated Baby Rubber Plant",
-      "description": "Variegated Baby Rubber Plant is a decorative foliage plant suited to bright, airy indoor or balcony conditions."
+      "title": "Variegated Peperomia Caperata",
+      "description": "Variegated Peperomia Caperata is a nursery-grown live indoor plant from Coonoor (The Nilgiris), packed bare-root for safe delivery across India, suited to bright indirect light and well-drained pots."
     },
     "identity": {
-      "possibleIdentity1": "Peperomia obtusifolia variegata group - High",
-      "possibleIdentity2": "Variegated Baby Rubber Plant - High",
-      "possibleIdentity3": "Other variegated peperomia - Low"
+      "possibleIdentity1": "Peperomia caperata 'Variegata' - High",
+      "possibleIdentity2": "Variegated Peperomia Caperata - High",
+      "possibleIdentity3": "Peperomia caperata cultivar - Medium"
     },
     "seoStatus": "published",
     "identityVerified": true

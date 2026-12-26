@@ -52,14 +52,8 @@ const SPOT_EXAMPLE_NAMES = Object.freeze({
   indoors: 'Haworthia, peperomia, sansevieria',
 });
 
-/** Same reason: the true catalogue minimum is not available without a full load. */
-const STARTING_PRICE = 49;
-
-const STAT_STRIP = Object.freeze([
-  { id: 'price', value: `${CURRENCY}${STARTING_PRICE}`, label: 'Farm-direct from' },
-  { id: 'reach', value: '1–3 Days', label: 'TN, Kerala & Karnataka · Metros 4–5' },
-  { id: 'hours', value: '9–9', label: 'Grower WhatsApp, daily' },
-]);
+/** Fallback minimum price until the latest bench products load. */
+const STARTING_PRICE = 25;
 
 const DELIVERY_HUB_LINKS = Object.freeze([
   { label: 'South India store guide', path: '/guides/best-online-plant-store-south-india', featured: true },
@@ -278,7 +272,7 @@ function BenchTile({ product, index }) {
               type="button"
               onClick={handleAdd}
               aria-label={`Add ${name} to cart`}
-              className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[var(--color-terracotta)] text-[#f5ead8] transition-opacity hover:opacity-90 dark:text-[#201e1d]"
+              className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[#9e5324] text-[#f5ead8] transition-opacity hover:opacity-90 dark:bg-[var(--color-terracotta)] dark:text-[#201e1d]"
             >
               <Icon name="plus" className="h-[17px] w-[17px]" />
             </button>
@@ -393,11 +387,23 @@ export default function HomePage() {
     };
   }, []);
 
+  const startingPrice = benchProducts.reduce((lowest, product) => {
+    const price = Number(product?.salesPrice || product?.price);
+    if (!Number.isFinite(price) || price <= 0) return lowest;
+    return Math.min(lowest, price);
+  }, STARTING_PRICE);
+
+  const statStrip = [
+    { id: 'price', value: `${CURRENCY}${startingPrice}`, label: 'Farm-direct from' },
+    { id: 'reach', value: '1–3 Days', label: 'TN, Kerala & Karnataka · Metros 4–5' },
+    { id: 'hours', value: '9–9', label: 'Grower WhatsApp, daily' },
+  ];
+
   return (
-    <div className="animate-fade-in mx-auto max-w-3xl space-y-8 pb-6">
+    <div className="animate-fade-in mx-auto max-w-3xl space-y-6 pb-6 sm:space-y-8">
       <SEO
-        title="Best Online Plant Store in South India | Succulents, Cacti & Indoor Plants from ₹49"
-        description="Farm-direct online plant store for Kerala, Tamil Nadu, Karnataka & major Indian cities. 300+ Nilgiris-grown succulents, cacti & indoor plants starting at ₹49."
+        title="Rosary Plant House | Succulents & Plants Online India"
+        description="Buy farm-direct succulents, cacti & indoor plants from ₹25, grown in Coonoor (Nilgiris) with safe bare-root delivery across South India & major cities."
         image={HOME_HERO_SEO_IMAGE}
         canonicalUrl="https://rosaryplanthouse.com/"
         schemaData={homeSchema}
@@ -405,7 +411,7 @@ export default function HomePage() {
 
       {/* Search entry — the home page hands the query over to /shop */}
       <form role="search" onSubmit={handleSearchSubmit}>
-        <div className="flex min-h-11 w-full items-center gap-3 rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-5 py-3 transition-colors focus-within:border-[var(--color-terracotta)]">
+        <div className="flex min-h-11 w-full items-center gap-3 rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-5 py-2.5 sm:py-3 transition-colors focus-within:border-[var(--color-terracotta)]">
           <button
             type="submit"
             aria-label="Search plants"
@@ -419,14 +425,14 @@ export default function HomePage() {
             onChange={(event) => setSearchQuery(event.target.value)}
             placeholder={animatedSearchHint}
             aria-label="Search plants"
-            className="min-w-0 flex-1 bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
+            className="min-w-0 flex-1 bg-transparent text-base text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)] md:text-sm"
           />
         </div>
       </form>
 
       {/* Hero + the intro card that overlaps it */}
       <section className="relative overflow-hidden" aria-labelledby="home-hero-title">
-        <div className="relative h-[400px] overflow-hidden rounded-[28px]">
+        <div className="relative h-[280px] overflow-hidden rounded-[28px] sm:h-[360px] md:h-[400px]">
           <img
             src={HOME_HERO_IMAGE}
             alt="Succulent benches at the Rosary Plant House nursery in Coonoor"
@@ -436,31 +442,31 @@ export default function HomePage() {
             width="1200"
             height="600"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[rgba(39,46,27,0.72)] via-[rgba(39,46,27,0.12)] to-transparent" />
-          <span className="absolute left-5 top-5 inline-flex items-center gap-[7px] rounded-full bg-[var(--color-sage-100)] px-3.5 py-[7px] text-xs font-semibold text-[var(--color-sage-900)]">
+          <div className="absolute inset-0 bg-gradient-to-t from-[rgba(39,46,27,0.78)] via-[rgba(39,46,27,0.18)] to-transparent" />
+          <span className="absolute left-4 top-4 inline-flex items-center gap-[7px] rounded-full bg-[var(--color-sage-100)] px-3.5 py-[6px] text-xs font-semibold text-[var(--color-sage-900)] sm:left-5 sm:top-5 sm:py-[7px]">
             <span className="h-[7px] w-[7px] rounded-full bg-[#7a8a5e]" />
             Farm-direct online store &middot; Grown in Coonoor
           </span>
-          <div className="absolute inset-x-5 bottom-12 text-[#f9f4ed]">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-sage-200)]">
+          <div className="absolute inset-x-4 bottom-9 text-[#f9f4ed] sm:inset-x-5 sm:bottom-12">
+            <p className="mb-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-sage-200)] sm:mb-2">
               Nilgiris Bench &middot; South India &amp; All-India Delivery
             </p>
-            <h1 id="home-hero-title" className="font-display text-[33px] leading-[1.08]">
+            <h1 id="home-hero-title" className="font-display text-[26px] leading-[1.08] sm:text-[33px]">
               Farm-direct succulents &amp; indoor plants, shipped from our Nilgiris bench
             </h1>
           </div>
         </div>
 
-        <div className="relative -mt-[26px] px-3">
-          <div className="rounded-[28px] bg-[var(--bg-secondary)] p-5 shadow-[0_3px_10px_rgba(46,43,37,0.16)]">
+        <div className="relative -mt-6 px-2.5 sm:-mt-[26px] sm:px-3">
+          <div className="rounded-[28px] bg-[var(--bg-secondary)] p-4 shadow-[0_3px_10px_rgba(46,43,37,0.16)] sm:p-5">
             <p className="sr-only">Bringing Nature's Finest Succulents &amp; Plants to You</p>
-            <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">
+            <p className="text-[14px] leading-snug text-[var(--text-secondary)] sm:text-[15px] sm:leading-relaxed">
               Grown by hand on our Coonoor benches and packed bare-root the morning they ship. Reaching Tamil Nadu &amp; Bengaluru in 1–2 days, Kerala &amp; South India in 2–3 days, and major Indian cities in 4–5 days.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2.5">
+            <div className="mt-3 flex flex-wrap gap-2 sm:mt-4 sm:gap-2.5">
               <Link
                 to="/shop"
-                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-[var(--color-terracotta)] px-5 font-display text-[15px] text-[#f5ead8] transition-opacity hover:opacity-90 dark:text-[#201e1d]"
+                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-[#9e5324] px-5 font-display text-[15px] text-[#f5ead8] transition-opacity hover:opacity-90 dark:bg-[var(--color-terracotta)] dark:text-[#201e1d]"
               >
                 Shop all plants
               </Link>
@@ -483,12 +489,12 @@ export default function HomePage() {
 
       {/* Stat strip */}
       <div className="-mx-4 flex items-stretch justify-between bg-[var(--panel-deep)] px-5 py-4 sm:mx-0 sm:rounded-[28px]">
-        {STAT_STRIP.map((stat, index) => (
+        {statStrip.map((stat, index) => (
           <div key={stat.id} className="flex flex-1 items-stretch">
             {index > 0 && <span aria-hidden="true" className="mx-3.5 w-px bg-[rgba(249,244,237,0.22)]" />}
             <div className="min-w-0 flex-1">
               <p className="font-display text-[21px] leading-[1.1] text-[var(--panel-deep-text)]">{stat.value}</p>
-              <p className="mt-1 text-[11px] leading-[1.3] text-[var(--panel-deep-muted)]">{stat.label}</p>
+              <p className="mt-1 text-xs leading-[1.3] text-[var(--panel-deep-muted)]">{stat.label}</p>
             </div>
           </div>
         ))}
@@ -529,17 +535,17 @@ export default function HomePage() {
       {/* Shop by type */}
       <section aria-labelledby="home-categories">
         <SectionHeading title="Shop by type" action={`All ${CATEGORIES.length}`} actionTo="/shop" />
-        <div className="no-scrollbar -mx-4 mt-4 flex gap-4 overflow-x-auto px-4">
+        <div className="no-scrollbar -mx-4 mt-4 flex gap-4 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-7 md:gap-3 md:overflow-visible md:px-0">
           {featuredCategories.map((category) => (
             <Link
               key={category}
               to={`/category/${encodeURIComponent(category)}`}
-              className="flex w-24 shrink-0 flex-col items-center gap-2.5"
+              className="flex w-24 shrink-0 flex-col items-center gap-2.5 md:w-auto"
             >
               <img
                 src={CATEGORY_IMAGES[category]}
                 alt={`${category} plants`}
-                className="washed h-24 w-24 rounded-full object-cover"
+                className="washed h-24 w-24 rounded-full object-cover md:h-20 md:w-20"
                 loading="lazy"
                 width="360"
                 height="360"
@@ -547,17 +553,17 @@ export default function HomePage() {
               <span className="text-center font-display text-sm text-[var(--text-primary)]">{category}</span>
             </Link>
           ))}
-          <Link to="/shop" className="flex w-24 shrink-0 flex-col items-center gap-2.5">
-            <span className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-[var(--color-forest)] text-[#f9f4ed]">
+          <Link to="/shop" className="flex w-24 shrink-0 flex-col items-center gap-2.5 md:w-auto">
+            <span className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-[var(--color-forest)] text-[#f9f4ed] md:h-20 md:w-20">
               <img
                 src={BROWSE_ALL_IMAGE}
                 alt=""
-                className="washed absolute inset-0 h-full w-full object-cover opacity-60"
+                className="washed absolute inset-0 h-full w-full object-cover opacity-55"
                 loading="lazy"
                 width="900"
                 height="507"
               />
-              <Icon name="chevron-right" className="relative h-6 w-6" />
+              <Icon name="arrow-right" className="relative h-6 w-6" />
             </span>
             <span className="text-center font-display text-sm leading-tight text-[var(--text-primary)]">
               Browse every plant
@@ -596,7 +602,7 @@ export default function HomePage() {
           >
             <Link
               to="/shop"
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--color-terracotta)] px-5 font-display text-[15px] text-[#f5ead8] dark:text-[#201e1d]"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#9e5324] px-5 font-display text-[15px] text-[#f5ead8] dark:bg-[var(--color-terracotta)] dark:text-[#201e1d]"
             >
               Open the shop
             </Link>
@@ -648,14 +654,37 @@ export default function HomePage() {
           action="Read all"
           actionTo="/reviews"
         />
-        <div className="-mx-4 mt-4 overflow-hidden">
+        <div
+          className="-mx-4 mt-4 overflow-hidden sm:mx-0"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent, black 28px, black calc(100% - 28px), transparent)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, black 28px, black calc(100% - 28px), transparent)',
+          }}
+        >
           <div className="rph-rail gap-3">
-            {[...featuredReviews, ...featuredReviews].map((review, index) => (
+            {featuredReviews.map((review, index) => (
               <article
-                key={`${review.author}-${index}`}
+                key={`${review.author}-a-${index}`}
                 className="w-[306px] shrink-0 rounded-[28px] bg-[var(--bg-secondary)] px-5 py-5"
               >
-                <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+                <p className="mb-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+                  {reviewEyebrow(review.text)}
+                </p>
+                <p className="font-display text-[19px] leading-[1.28] text-[var(--text-primary)]">
+                  &ldquo;{shortReview(review.text)}&rdquo;
+                </p>
+                <p className="mt-3.5 text-[13px] font-semibold text-[var(--text-secondary)]">
+                  {review.author} &middot; {review.rating}/5
+                </p>
+              </article>
+            ))}
+            {featuredReviews.map((review, index) => (
+              <article
+                key={`${review.author}-b-${index}`}
+                aria-hidden="true"
+                className="w-[306px] shrink-0 rounded-[28px] bg-[var(--bg-secondary)] px-5 py-5"
+              >
+                <p className="mb-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
                   {reviewEyebrow(review.text)}
                 </p>
                 <p className="font-display text-[19px] leading-[1.28] text-[var(--text-primary)]">
@@ -675,7 +704,7 @@ export default function HomePage() {
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--panel-deep)] px-6 font-display text-[15px] text-[var(--panel-deep-text)] transition-opacity hover:opacity-90"
           >
             <Icon name="camera" className="h-[17px] w-[17px]" />
-            Watch Stories Reviews
+            Watch Story Reviews
           </Link>
           <div className="flex flex-wrap justify-center gap-2.5">
             {EXTERNAL_REVIEW_LINKS.map((link) => (

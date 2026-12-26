@@ -119,4 +119,4 @@ Rosary Plant House is a farm-direct online plant store and nursery in Coonoor & 
 
 ## Crawler Notes
 
-OAI-SearchBot and ChatGPT-User are allowed in robots.txt so AI search and user-requested browsing can fetch public Rosary Plant House pages. GPTBot, Google-Extended, PerplexityBot, Perplexity-User, ClaudeBot, Claude-SearchBot, Claude-User, Applebot-Extended, and Meta-ExternalAgent are also allowed. For the complete product catalogue with INR prices and care notes, read https://rosaryplanthouse.com/llms-full.txt.
+OAI-SearchBot and ChatGPT-User are allowed in robots.txt so AI search and user-requested browsing can fetch public Rosary Plant House pages. GPTBot, Google-Extended, PerplexityBot, Perplexity-User, ClaudeBot, Claude-SearchBot, Claude-User, Applebot-Extended, and Meta-ExternalAgent are also allowed. For the complete product catalogue with INR prices and care notes, read https://rosaryplanthouse.com/llms-full.txt

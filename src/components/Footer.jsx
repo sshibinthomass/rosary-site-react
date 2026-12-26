@@ -30,7 +30,7 @@ const footerColumns = [
       { label: 'All plants', path: '/shop' },
       { label: 'Succulents', path: '/category/Succulent' },
       { label: 'Cactus', path: '/category/Cactus' },
-      { label: 'Limited drops', path: '/category/Limited' },
+      { label: 'Limited drops', path: '/shop?category=Limited' },
     ],
   },
   {
@@ -68,7 +68,9 @@ const footerColumns = [
       { label: 'Chennai', path: '/guides/plant-delivery-chennai' },
       { label: 'Hyderabad', path: '/guides/plant-delivery-hyderabad' },
       { label: 'Mumbai', path: '/guides/plant-delivery-mumbai' },
+      { label: 'Pune', path: '/guides/plant-delivery-pune' },
       { label: 'Delhi NCR', path: '/guides/plant-delivery-delhi-ncr' },
+      { label: 'Kolkata', path: '/guides/plant-delivery-kolkata' },
     ],
   },
 ];
@@ -141,7 +143,7 @@ export default function Footer() {
           <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
             {footerColumns.map((column) => (
               <div key={column.heading}>
-                <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)]">
+                <p className="mb-2.5 text-xs font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)]">
                   {column.heading}
                 </p>
                 <div className="flex flex-col gap-1.5">

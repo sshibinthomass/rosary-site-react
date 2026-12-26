@@ -391,15 +391,15 @@ export default function Layout({ children }) {
             {/* Hamburger Menu */}
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="-ml-2 flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-tertiary)]"
+              className="-ml-2 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-tertiary)] md:hidden"
               aria-label="Open categories menu"
             >
               <Icon name="menu" className="h-5 w-5" strokeWidth={2.6} />
             </button>
             <NavLink to="/" className="flex min-w-0 items-center gap-2.5">
-              <img src={logo} alt="Logo" className="h-[34px] w-[34px] shrink-0 object-contain" />
+              <img src={logo} alt="" className="h-[34px] w-[34px] shrink-0 object-contain" />
               <span className="min-w-0">
-                <h1 className="truncate font-display text-[17px] leading-tight text-[var(--text-primary)]">Rosary Plant House</h1>
+                <span className="block truncate font-display text-[17px] leading-tight text-[var(--text-primary)]">Rosary Plant House</span>
                 <span className="hidden truncate text-[11px] text-[var(--text-secondary)] sm:block">
                   Coonoor nursery &middot; ships all India
                 </span>
@@ -424,7 +424,7 @@ export default function Layout({ children }) {
                   <div className="relative">
                     {icon}
                     {isCart && cartCount > 0 && (
-                      <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--color-terracotta)] text-[10px] font-bold text-[#f5ead8]">
+                      <span className="absolute -right-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--color-terracotta)] px-1 text-[11px] font-bold text-[#fff9f0]">
                         {cartCount > 9 ? '9+' : cartCount}
                       </span>
                     )}
@@ -437,7 +437,7 @@ export default function Layout({ children }) {
             {isAdmin && (
               <NavLink
                 to="/admin"
-                className="rounded-full bg-[var(--color-terracotta)] px-4 py-2 text-xs font-semibold text-[#f5ead8] transition-opacity hover:opacity-90"
+                className="rounded-full bg-[var(--color-terracotta)] px-4 py-2 text-xs font-semibold text-[#fff9f0] transition-opacity hover:opacity-90 dark:text-[#201e1d]"
               >
                 Admin Panel
               </NavLink>
@@ -449,7 +449,7 @@ export default function Layout({ children }) {
               to="/account"
               aria-label={accountNavLabel}
               className={({ isActive }) => `
-                inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 transition-colors
+                inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-2 transition-colors
                 ${isActive
                   ? 'border-[var(--color-sage-200)] bg-[var(--color-sage-200)] text-[var(--color-sage-800)]'
                   : 'border-[var(--border-color)] text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
@@ -472,11 +472,11 @@ export default function Layout({ children }) {
             <NavLink
               to="/cart"
               aria-label="Cart"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-tertiary)] text-[var(--text-primary)]"
+              className="relative hidden md:flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[var(--bg-tertiary)] text-[var(--text-primary)]"
             >
               <Icon name="bag" className="h-5 w-5" />
               {cartCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--bg-primary)] bg-[var(--color-terracotta)] px-1 text-[10px] font-bold text-[#f5ead8]">
+                <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--bg-primary)] bg-[var(--color-terracotta)] px-1 text-[11px] font-bold text-[#fff9f0]">
                   {cartCount > 9 ? '9+' : cartCount}
                 </span>
               )}
@@ -484,7 +484,7 @@ export default function Layout({ children }) {
             {isAdmin && (
               <NavLink
                 to="/admin"
-                className="rounded-full bg-[var(--color-terracotta)] px-3 py-1.5 text-xs font-semibold text-[#f5ead8]"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--color-terracotta)] px-3.5 py-2 text-xs font-semibold text-[#fff9f0] dark:text-[#201e1d]"
               >
                 Admin
               </NavLink>
@@ -515,7 +515,7 @@ export default function Layout({ children }) {
           </div>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)]"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)]"
             aria-label="Close menu"
           >
             <Icon name="x" className="h-5 w-5" />
@@ -578,9 +578,9 @@ export default function Layout({ children }) {
           <button
             onClick={() => handleCategoryClick('Limited')}
             className={`
-              w-full flex items-center gap-3 px-3.5 py-3 rounded-full text-left text-sm transition-all
+              w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-full text-left text-sm transition-all
               ${location.pathname === `/category/${encodeURIComponent('Limited')}`
-                ? 'bg-[var(--color-terracotta)] text-[#f5ead8] font-semibold'
+                ? 'bg-[var(--color-terracotta)] text-[#fff9f0] dark:text-[#201e1d] font-semibold'
                 : 'bg-[var(--color-accent-200)] text-[var(--color-accent-700)] hover:bg-[var(--color-accent-300)]'
               }
             `}
@@ -623,7 +623,7 @@ export default function Layout({ children }) {
                       key={cat}
                       onClick={() => handleCategoryClick(cat)}
                       className={`
-                        w-full flex items-center gap-3 px-3 py-2 text-left text-xs transition-all rounded-full
+                        w-full min-h-[44px] flex items-center gap-3 px-3 py-2 text-left text-xs transition-all rounded-full
                         ${isActive
                           ? 'bg-[var(--color-sage-200)] text-[var(--color-sage-800)] font-semibold'
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
@@ -664,7 +664,7 @@ export default function Layout({ children }) {
                 <div className="relative">
                   {icon}
                   {isCart && currentCount > 0 && (
-                    <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--color-terracotta)] text-[10px] font-bold text-[#f5ead8]">
+                    <span className="absolute -right-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--color-terracotta)] px-1 text-[11px] font-bold text-[#fff9f0]">
                       {currentCount > 9 ? '9+' : currentCount}
                     </span>
                   )}
@@ -737,55 +737,57 @@ export default function Layout({ children }) {
       {/* Footer */}
       <Footer />
 
-      {/* Bottom Navigation (Mobile Only) */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 glass border-t border-[var(--border-color)] safe-bottom">
-        <div className="mx-auto max-w-lg px-4">
-          <div className="flex h-16 items-center justify-between">
-            {bottomTabs.slice(0, 2).map(({ path, label, Icon: NavIcon }) => {
-              const isActive = path === '/shop'
-                ? location.pathname === '/shop' || location.pathname.startsWith('/category/')
-                : location.pathname === path;
-              return (
-                <NavLink
-                  key={path}
-                  to={path}
-                  className={`flex w-[60px] flex-col items-center gap-0.5 ${isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
-                >
-                  {NavIcon({ active: isActive })}
-                  <span className={`text-[10px] ${isActive ? 'font-bold' : ''}`}>{label}</span>
-                </NavLink>
-              );
-            })}
+      {/* Bottom Navigation (Mobile Only, hidden on product pages to avoid StickyBar collision) */}
+      {!location.pathname.startsWith('/plant/') && (
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-[var(--border-color)] bg-[#faf6ef]/95 backdrop-blur-md dark:bg-[#1b1917]/95 safe-bottom">
+          <div className="mx-auto max-w-lg px-4">
+            <div className="flex h-16 items-center justify-between">
+              {bottomTabs.slice(0, 2).map(({ path, label, Icon: NavIcon }) => {
+                const isActive = path === '/shop'
+                  ? location.pathname === '/shop' || location.pathname.startsWith('/category/')
+                  : location.pathname === path;
+                return (
+                  <NavLink
+                    key={path}
+                    to={path}
+                    className={`flex min-h-[44px] w-[60px] flex-col items-center justify-center gap-0.5 ${isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
+                  >
+                    {NavIcon({ active: isActive })}
+                    <span className={`text-[11px] ${isActive ? 'font-bold' : ''}`}>{label}</span>
+                  </NavLink>
+                );
+              })}
 
-            {/* Cart sits in the middle as the primary action */}
-            <NavLink to="/cart" aria-label="Cart" className="relative -mt-6">
-              <span className="relative flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-[var(--bg-primary)] bg-[#7a8a5e] text-[#f9f4ed] shadow-[var(--shadow-medium)]">
-                <Icon name="bag" className="h-6 w-6" />
-                {cartCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full border-2 border-[var(--bg-primary)] bg-[var(--color-terracotta)] px-1 text-[11px] font-bold text-[#f5ead8]">
-                    {cartCount > 9 ? '9+' : cartCount}
-                  </span>
-                )}
-              </span>
-            </NavLink>
+              {/* Cart sits in the middle as the primary action */}
+              <NavLink to="/cart" aria-label="Cart" className="relative -mt-6">
+                <span className="relative flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-[var(--bg-primary)] bg-[#7a8a5e] text-[#f9f4ed] shadow-[var(--shadow-medium)]">
+                  <Icon name="bag" className="h-6 w-6" />
+                  {cartCount > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full border-2 border-[var(--bg-primary)] bg-[var(--color-terracotta)] px-1 text-[11px] font-bold text-[#fff9f0]">
+                      {cartCount > 9 ? '9+' : cartCount}
+                    </span>
+                  )}
+                </span>
+              </NavLink>
 
-            {bottomTabs.slice(2).map(({ path, label, Icon: NavIcon }) => {
-              const isActive = location.pathname === path;
-              const tabLabel = path === '/wishlist' ? 'Saved' : path === '/account' ? 'You' : label;
-              return (
-                <NavLink
-                  key={path}
-                  to={path}
-                  className={`flex w-[60px] flex-col items-center gap-0.5 ${isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
-                >
-                  {NavIcon({ active: isActive })}
-                  <span className={`text-[10px] ${isActive ? 'font-bold' : ''}`}>{tabLabel}</span>
-                </NavLink>
-              );
-            })}
+              {bottomTabs.slice(2).map(({ path, label, Icon: NavIcon }) => {
+                const isActive = location.pathname === path;
+                const tabLabel = path === '/wishlist' ? 'Saved' : path === '/account' ? 'You' : label;
+                return (
+                  <NavLink
+                    key={path}
+                    to={path}
+                    className={`flex min-h-[44px] w-[60px] flex-col items-center justify-center gap-0.5 ${isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
+                  >
+                    {NavIcon({ active: isActive })}
+                    <span className={`text-[11px] ${isActive ? 'font-bold' : ''}`}>{tabLabel}</span>
+                  </NavLink>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </nav>
+        </nav>
+      )}
 
       {/* Back to Top Button (hidden on admin pages) */}
       {!isAdminArea && <BackToTop />}

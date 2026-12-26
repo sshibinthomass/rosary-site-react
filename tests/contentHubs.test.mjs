@@ -60,6 +60,8 @@ test('each content hub has crawlable answer sections, FAQs, and canonical path d
     assert.ok(hub.intro.length >= 140, `${hub.slug} intro is too thin`);
     assert.ok(Array.isArray(hub.sections) && hub.sections.length >= 3, `${hub.slug} needs useful sections`);
     assert.ok(Array.isArray(hub.faqs) && hub.faqs.length >= 3, `${hub.slug} needs FAQs for AEO`);
+    assert.match(hub.datePublished, /^\d{4}-\d{2}-\d{2}$/, `${hub.slug} should include ISO datePublished`);
+    assert.match(hub.dateModified, /^\d{4}-\d{2}-\d{2}$/, `${hub.slug} should include ISO dateModified`);
     assert.equal(getContentHubPath(hub), `/guides/${hub.slug}`);
   }
 });

@@ -7,6 +7,10 @@ import {
   readProductCache,
   writeProductCache,
 } from '../src/utils/productCache.js';
+import {
+  fetchLocalProductSeoById,
+  resetLocalProductSeoCache,
+} from '../src/services/productService.js';
 
 function createStorage(initial = {}) {
   const map = new Map(Object.entries(initial));
@@ -51,4 +55,62 @@ test('clearing product cache preserves unrelated local storage keys', () => {
   clearProductCacheStorage(storage);
 
   assert.deepEqual(storage.keys(), ['rosary_guest_cart']);
+});
+
+test('single-product SEO lookup skips fetching for invalid or non-numeric IDs', async () => {
+  resetLocalProductSeoCache();
+  const requestedUrls = [];
+  const mockFetch = async (url) => {
+    requestedUrls.push(url);
+    return { ok: false, status: 404 };
+  };
+
+  assert.equal(await fetchLocalProductSeoById('nonexistent', mockFetch), null);
+  assert.equal(await fetchLocalProductSeoById('L12', mockFetch), null);
+  assert.equal(await fetchLocalProductSeoById('', mockFetch), null);
+  assert.equal(await fetchLocalProductSeoById(null, mockFetch), null);
+  assert.deepEqual(requestedUrls, []);
+});
+
+test('single-product SEO lookup fetches /seo/products/:id.json first without loading full index', async () => {
+  resetLocalProductSeoCache();
+  const requestedUrls = [];
+  const mockFetch = async (url) => {
+    requestedUrls.push(url);
+    if (url === '/seo/products/186.json') {
+      return {
+        ok: true,
+        headers: { get: () => 'application/json' },
+        json: async () => ({ id: '186', careGuide: { plantName: 'Tiger Tooth Aloe' } }),
+      };
+    }
+    throw new Error(`Unexpected fetch: ${url}`);
+  };
+
+  const result = await fetchLocalProductSeoById('186', mockFetch);
+  assert.equal(result?.careGuide?.plantName, 'Tiger Tooth Aloe');
+  assert.deepEqual(requestedUrls, ['/seo/products/186.json']);
+});
+
+test('single-product SEO lookup falls back to /product-seo-index.json only when per-product JSON returns 404', async () => {
+  resetLocalProductSeoCache();
+  const requestedUrls = [];
+  const mockFetch = async (url) => {
+    requestedUrls.push(url);
+    if (url === '/seo/products/6.json') {
+      return { ok: false, status: 404 };
+    }
+    if (url === '/product-seo-index.json') {
+      return {
+        ok: true,
+        headers: { get: () => 'application/json' },
+        json: async () => [{ id: '6', careGuide: { plantName: 'Lakshmi Kamal Sempervivum' } }],
+      };
+    }
+    return { ok: false, status: 404 };
+  };
+
+  const result = await fetchLocalProductSeoById('6', mockFetch);
+  assert.equal(result?.careGuide?.plantName, 'Lakshmi Kamal Sempervivum');
+  assert.deepEqual(requestedUrls, ['/seo/products/6.json', '/product-seo-index.json']);
 });

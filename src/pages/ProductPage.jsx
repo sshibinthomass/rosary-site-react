@@ -194,7 +194,7 @@ export default function ProductPage() {
 
   return (
     <>
-    <div className="animate-fade-in mx-auto max-w-3xl pb-28">
+    <div className="animate-fade-in mx-auto max-w-3xl pb-28 md:max-w-5xl md:pb-16">
       <SEO
         title={getProductMetaTitle(product)}
         description={getProductMetaDescription(product) || descPlain.slice(0, 160)}
@@ -206,152 +206,216 @@ export default function ProductPage() {
         schemaData={schemaData}
       />
 
-      <div className="-mx-4 -mt-5 md:-mt-8">
-        {/* Gallery */}
-        <div
-          className="relative"
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          <img
-            src={imageList[activeImageIndex]}
-            alt={`${title} - ${publicCategory} from Rosary Plant House`}
-            className={`washed h-[320px] w-full object-cover sm:h-[420px] ${inStock ? '' : 'opacity-60'}`}
-            fetchPriority="high"
-          />
+      <div className="-mx-4 -mt-5 md:mx-0 md:mt-0">
+        <div className="md:grid md:grid-cols-12 md:items-start md:gap-8">
+          {/* Gallery */}
+          <div className="md:col-span-6 md:sticky md:top-24">
+            <div
+              className="relative md:overflow-hidden md:rounded-[28px]"
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
+              <img
+                src={imageList[activeImageIndex]}
+                alt={`${title} - ${publicCategory} from Rosary Plant House`}
+                className={`washed h-[320px] w-full object-cover sm:h-[420px] md:aspect-square md:h-auto ${inStock ? '' : 'opacity-60'}`}
+                fetchPriority="high"
+                width="800"
+                height="800"
+              />
 
-          <div className="absolute inset-x-4 top-3.5 flex items-center justify-between">
-            <RoundButton icon="chevron-left" label="Go back" tone="light" size="lg" onClick={goBack} />
-            <RoundButton
-              icon="heart"
-              label={inWish ? 'Remove from wishlist' : 'Add to wishlist'}
-              tone="light"
-              size="lg"
-              filled={inWish}
-              onClick={handleToggleWishlist}
-              className={inWish ? 'text-[var(--color-accent-700)]' : ''}
-            />
-          </div>
+              <div className="absolute inset-x-4 top-3.5 z-20 flex items-center justify-between">
+                <RoundButton icon="chevron-left" label="Go back" tone="light" size="lg" onClick={goBack} />
+                <RoundButton
+                  icon="heart"
+                  label={inWish ? 'Remove from wishlist' : 'Add to wishlist'}
+                  tone="light"
+                  size="lg"
+                  filled={inWish}
+                  onClick={handleToggleWishlist}
+                  className={inWish ? 'text-[var(--color-accent-700)]' : ''}
+                />
+              </div>
 
-          {!inStock && (
-            <span className="absolute bottom-10 left-4 rounded-full bg-[var(--bg-secondary)] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
-              Off the bench
-            </span>
-          )}
+              {!inStock && (
+                <span className="absolute bottom-10 left-4 z-10 rounded-full bg-[var(--bg-secondary)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-secondary)] md:bottom-4">
+                  Off the bench
+                </span>
+              )}
 
-          {imageList.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={() => stepImage(-1)}
-                aria-label="Previous photo"
-                className="absolute inset-y-0 left-0 hidden w-12 items-center justify-center text-[#f9f4ed] transition-colors hover:bg-black/15 sm:flex"
-              >
-                <Icon name="chevron-left" className="h-6 w-6" />
-              </button>
-              <button
-                type="button"
-                onClick={() => stepImage(1)}
-                aria-label="Next photo"
-                className="absolute inset-y-0 right-0 hidden w-12 items-center justify-center text-[#f9f4ed] transition-colors hover:bg-black/15 sm:flex"
-              >
-                <Icon name="chevron-right" className="h-6 w-6" />
-              </button>
-              <div className="absolute inset-x-0 bottom-3.5 flex justify-center gap-1.5">
+              {imageList.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => stepImage(-1)}
+                    aria-label="Previous photo"
+                    className="absolute inset-y-0 left-0 z-10 hidden w-12 items-center justify-center text-[#f9f4ed] transition-colors hover:bg-black/15 sm:flex"
+                  >
+                    <Icon name="chevron-left" className="h-6 w-6" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepImage(1)}
+                    aria-label="Next photo"
+                    className="absolute inset-y-0 right-0 z-10 hidden w-12 items-center justify-center text-[#f9f4ed] transition-colors hover:bg-black/15 sm:flex"
+                  >
+                    <Icon name="chevron-right" className="h-6 w-6" />
+                  </button>
+                  <div className="absolute inset-x-0 bottom-3.5 z-10 flex justify-center gap-1.5">
+                    {imageList.map((src, index) => (
+                      <button
+                        key={src + index}
+                        type="button"
+                        onClick={() => setActiveImageIndex(index)}
+                        aria-label={`Show photo ${index + 1}`}
+                        aria-current={index === activeImageIndex}
+                        className={`h-[5px] rounded-full transition-all ${
+                          index === activeImageIndex ? 'w-[22px] bg-[#f9f4ed]' : 'w-[5px] bg-[#f9f4ed]/55'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
+            {imageList.length > 1 && (
+              <div className="no-scrollbar mt-3 hidden gap-2 overflow-x-auto md:flex">
                 {imageList.map((src, index) => (
                   <button
-                    key={src + index}
+                    key={`thumb-${src}-${index}`}
                     type="button"
                     onClick={() => setActiveImageIndex(index)}
                     aria-label={`Show photo ${index + 1}`}
-                    aria-current={index === activeImageIndex}
-                    className={`h-[5px] rounded-full transition-all ${
-                      index === activeImageIndex ? 'w-[22px] bg-[#f9f4ed]' : 'w-[5px] bg-[#f9f4ed]/55'
+                    className={`h-16 w-16 shrink-0 overflow-hidden rounded-2xl transition-opacity ${
+                      index === activeImageIndex
+                        ? 'ring-2 ring-[var(--color-terracotta)]'
+                        : 'opacity-60 hover:opacity-100'
                     }`}
-                  />
+                  >
+                    <img
+                      src={src}
+                      alt={`${title} thumbnail ${index + 1}`}
+                      width="64"
+                      height="64"
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
                 ))}
               </div>
-            </>
-          )}
+            )}
+          </div>
+
+          {/* Primary details & desktop buy box */}
+          <div className="relative -mt-7 rounded-t-[28px] bg-[var(--bg-primary)] px-5 pt-6 md:col-span-6 md:mt-0 md:rounded-none md:bg-transparent md:px-0 md:pt-1">
+            <Link
+              to={`/category/${encodeURIComponent(publicCategory)}`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-sage-100)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--color-sage-800)]"
+            >
+              {publicCategory}
+              {careGuide.subcategory ? ` · ${careGuide.subcategory}` : ''}
+            </Link>
+
+            <h1 className="mt-3.5 font-display text-[30px] leading-tight text-[var(--text-primary)] md:text-[34px]">
+              {title}
+            </h1>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">{identityLine}</p>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">{getProductVariantSummary(product)}</p>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <span className="font-display text-[32px] text-[var(--text-primary)]">
+                {CURRENCY}{price?.toLocaleString('en-IN')}
+              </span>
+              {hasDiscount && (
+                <>
+                  <span className="text-[15px] text-[var(--text-secondary)] line-through">
+                    {CURRENCY}{originalPrice.toLocaleString('en-IN')}
+                  </span>
+                  <span className="rounded-full bg-[var(--color-accent-200)] px-3 py-1.5 text-xs font-bold text-[var(--color-accent-700)]">
+                    Save {CURRENCY}{(originalPrice - price).toLocaleString('en-IN')}
+                  </span>
+                </>
+              )}
+              <span className="text-xs text-[var(--text-secondary)]">(incl. taxes)</span>
+            </div>
+
+            {product.isRestocked && inStock && (
+              <span className="mt-3 inline-block rounded-full bg-[var(--color-sage-200)] px-3 py-1.5 text-xs font-bold text-[var(--color-sage-800)]">
+                Back on the bench
+              </span>
+            )}
+
+            {/* Desktop inline purchase control */}
+            {inStock && (
+              <div className="mt-6 hidden rounded-[24px] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-5 md:block">
+                <div className="flex items-center gap-3">
+                  {!inCart && (
+                    <QuantityStepper
+                      value={quantity}
+                      onDecrease={() => setQuantity((q) => Math.max(1, q - 1))}
+                      onIncrease={() => setQuantity((q) => Math.min(99, q + 1))}
+                    />
+                  )}
+                  {inCart ? (
+                    <InCartControls
+                      className="h-12"
+                      quantity={cartQuantity}
+                      total={cartLineTotal}
+                      onDecrease={() => updateQuantity(product.id, cartQuantity - 1)}
+                      onIncrease={() => updateQuantity(product.id, cartQuantity + 1)}
+                      onRemove={() => removeFromCart(product.id)}
+                      removeLabel={`Remove ${title} from cart`}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleAddToCart}
+                      className={`btn h-12 flex-1 ${
+                        addedFeedback
+                          ? 'btn-sage'
+                          : 'btn-primary !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]'
+                      }`}
+                    >
+                      {addedFeedback ? 'Added!' : `Add to cart · ${CURRENCY}${totalPrice}`}
+                    </button>
+                  )}
+                </div>
+                <p className="mt-3 text-xs text-[var(--text-secondary)]">
+                  Packed bare-root from our Coonoor bench &middot; Dispatched Monday &amp; Wednesday.
+                </p>
+              </div>
+            )}
+
+            {!inStock && (
+              <div className="mt-6 hidden md:block">
+                <SoldOutPanel product={product} title={title} />
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Body sheet */}
-        <div className="relative -mt-7 rounded-t-[28px] bg-[var(--bg-primary)] px-5 pt-6">
-          {imageList.length > 1 && (
-            <div className="no-scrollbar mb-4 hidden gap-2 overflow-x-auto md:flex">
-              {imageList.map((src, index) => (
-                <button
-                  key={`thumb-${src}-${index}`}
-                  type="button"
-                  onClick={() => setActiveImageIndex(index)}
-                  aria-label={`Show photo ${index + 1}`}
-                  className={`h-16 w-16 shrink-0 overflow-hidden rounded-2xl transition-opacity ${
-                    index === activeImageIndex
-                      ? 'ring-2 ring-[var(--color-terracotta)]'
-                      : 'opacity-60 hover:opacity-100'
-                  }`}
-                >
-                  <img src={src} alt={`${title} thumbnail ${index + 1}`} className="h-full w-full object-cover" />
-                </button>
-              ))}
+        {/* Lower details */}
+        <div className="mt-7 flex flex-col gap-7 px-5 md:mt-10 md:px-0">
+          {!inStock && (
+            <div className="md:hidden">
+              <SoldOutPanel product={product} title={title} />
             </div>
           )}
 
-          <Link
-            to={`/category/${encodeURIComponent(publicCategory)}`}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-sage-100)] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--color-sage-800)]"
-          >
-            {publicCategory}
-            {careGuide.subcategory ? ` · ${careGuide.subcategory}` : ''}
-          </Link>
+          <ProductCareSignals product={product} showQuickAnswer={settings.showPlantDescription} />
 
-          <h1 className="mt-3.5 font-display text-[30px] leading-tight text-[var(--text-primary)]">
-            {title}
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">{identityLine}</p>
-          <p className="mt-1 text-xs text-[var(--text-muted)]">{getProductVariantSummary(product)}</p>
+          {!inStock && <OnTheBenchRail product={product} />}
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <span className="font-display text-[32px] text-[var(--text-primary)]">
-              {CURRENCY}{price?.toLocaleString('en-IN')}
-            </span>
-            {hasDiscount && (
-              <>
-                <span className="text-[15px] text-[var(--text-secondary)] line-through">
-                  {CURRENCY}{originalPrice.toLocaleString('en-IN')}
-                </span>
-                <span className="rounded-full bg-[var(--color-accent-200)] px-3 py-1.5 text-xs font-bold text-[var(--color-accent-700)]">
-                  Save {CURRENCY}{(originalPrice - price).toLocaleString('en-IN')}
-                </span>
-              </>
-            )}
-            <span className="text-xs text-[var(--text-secondary)]">(incl. taxes)</span>
-          </div>
+          {/* Alternatives sit above the long read, while someone is still deciding. */}
+          <ProductRelatedLinks product={product} />
 
-          {product.isRestocked && inStock && (
-            <span className="mt-3 inline-block rounded-full bg-[var(--color-sage-200)] px-3 py-1.5 text-xs font-bold text-[var(--color-sage-800)]">
-              Back on the bench
-            </span>
-          )}
-
-          <div className="mt-7 flex flex-col gap-7">
-            {!inStock && <SoldOutPanel product={product} title={title} />}
-
-            <ProductCareSignals product={product} showQuickAnswer={settings.showPlantDescription} />
-
-            {!inStock && <OnTheBenchRail product={product} />}
-
-            {/* Alternatives sit above the long read, while someone is still deciding. */}
-            <ProductRelatedLinks product={product} />
-
-            {settings.showPlantDescription && <ProductCareDetails product={product} />}
-          </div>
+          {settings.showPlantDescription && <ProductCareDetails product={product} />}
         </div>
       </div>
     </div>
 
       {inStock && (
-        <StickyBar>
+        <StickyBar className="!bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] md:hidden">
           {!inCart && (
             <QuantityStepper
               value={quantity}
@@ -373,7 +437,11 @@ export default function ProductPage() {
             <button
               type="button"
               onClick={handleAddToCart}
-              className={`btn h-12 flex-1 ${addedFeedback ? 'btn-sage' : 'btn-primary'}`}
+              className={`btn h-12 flex-1 ${
+                addedFeedback
+                  ? 'btn-sage'
+                  : 'btn-primary !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]'
+              }`}
             >
               {addedFeedback ? 'Added!' : `Add to cart · ${CURRENCY}${totalPrice}`}
             </button>

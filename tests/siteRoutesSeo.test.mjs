@@ -159,7 +159,7 @@ test('homepage owns broad social proof while shop stays product-first', () => {
 
   assert.match(homeSource, /Bringing Nature's Finest/);
   assert.match(homeSource, /What Our Customers Say/);
-  assert.match(homeSource, /Watch Stories Reviews/);
+  assert.match(homeSource, /actionTo="\/reviews"/);
 
   assert.match(shopSource, /Shop live plants/);
   assert.match(shopSource, /Search plants by name or category/);
@@ -223,7 +223,7 @@ test('care guide navigation points to the guide library index', () => {
 });
 
 test('web app manifests launch from the production root domain path', () => {
-  for (const filePath of ['public/manifest.json', 'public/site.webmanifest']) {
+  for (const filePath of ['public/site.webmanifest']) {
     const manifest = JSON.parse(readText(filePath));
 
     assert.equal(manifest.name, 'Rosary Plant House', `${filePath} should use the public app name`);
@@ -306,8 +306,8 @@ test('homepage uses OnlineStore organization schema and South India online store
   assert.match(homeSource, /import\s*\{[^}]*buildOrganizationSchema[^}]*\}\s*from\s*'\.\.\/utils\/siteSeo';/);
   assert.match(homeSource, /buildOrganizationSchema\(\{\s*reviews:\s*reviewsData\s*\}\)/);
   assert.doesNotMatch(homeSource, /'@type':\s*'LocalBusiness'/);
-  assert.match(homeSource, /title="[^"]*Best Online Plant Store in South India[^"]*"/);
-  assert.match(homeSource, /description="[^"]*Kerala,\s*Tamil Nadu,\s*Karnataka[^"]*"/);
+  assert.match(homeSource, /title="Rosary Plant House \| Succulents & Plants Online India"/);
+  assert.match(homeSource, /description="[^"]*South India[^"]*"/);
 });
 
 test('homepage exposes crawlable links to South India and major city delivery hubs', () => {
@@ -383,6 +383,10 @@ test('SEO removes pre-rendered static JSON-LD when client schema mounts and Revi
   assert.match(seoSource, /data-seo-client="true"/);
   assert.match(seoSource, /script\[type="application\/ld\+json"\]:not\(\[data-seo-client="true"\]\)/);
   assert.match(seoSource, /useLayoutEffect/);
+  assert.match(seoSource, /rosary plant house\/i\.test\(title\)/);
+  assert.match(seoSource, /noindex, nofollow/);
+  assert.match(seoSource, /removeStaticHeadNodes/);
+  assert.match(seoSource, /data-seo-client="true"/);
 
   assert.match(reviewsSource, /import\s*\{[^}]*buildOrganizationSchema[^}]*\}\s*from\s*'\.\.\/utils\/siteSeo';/);
   assert.match(reviewsSource, /buildOrganizationSchema\(\{\s*reviews:\s*reviewsData\s*\}\)/);

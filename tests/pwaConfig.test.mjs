@@ -20,3 +20,17 @@ test('Workbox removes caches created by outdated releases', () => {
   assert.match(viteSource, /skipWaiting:\s*true/);
   assert.match(viteSource, /clientsClaim:\s*true/);
 });
+
+test('Workbox excludes admin, seed, and PDF chunks from precache and protects non-SPA routes', () => {
+  assert.match(viteSource, /globIgnores:/);
+  for (const pattern of ['**/Admin*', '**/pdfGenerator*', '**/products-*', '**/seedService*', '**/index.es*', '**/purify.es*']) {
+    assert.ok(viteSource.includes(pattern), `globIgnores should exclude ${pattern}`);
+  }
+  assert.match(viteSource, /navigateFallbackDenylist:/);
+  assert.match(viteSource, /\/\^\\\/api\\\//);
+  assert.match(viteSource, /\/\\\.html\$\//);
+  assert.match(viteSource, /\/\^\\\/care\(\\\/\|\$\)\//);
+  assert.match(viteSource, /\/\^\\\/plant\\\/\\d\+\\\/\?\$\//);
+  assert.match(viteSource, /\/\^\\\/category\\\/\[a-z\]\//);
+  assert.match(viteSource, /\/\^\\\/\(cart\|wishlist\|account\|orders\|admin\)\(\\\/\|\$\)\//);
+});

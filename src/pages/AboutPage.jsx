@@ -25,7 +25,7 @@ const visitWhatsAppLink = buildWhatsAppLink(
 
 const STATS = [
   { value: 'Since 2020', label: 'Shipping across India' },
-  { value: '300+', label: 'Plants on the bench' },
+  { value: '250+', label: 'Plant varieties grown' },
   { value: 'Grown here', label: 'No resales, ever' },
   { value: averageRating, label: `Across ${reviewCount} reviews` },
 ];

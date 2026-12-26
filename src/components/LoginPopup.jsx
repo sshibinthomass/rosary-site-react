@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -7,37 +7,117 @@ import logo from '../assets/logo.png';
 
 /** The desktop sheet is wide enough to show where the plants come from. */
 const LOGIN_IMAGE = '/home/hero-natural-nursery-1200.webp';
+const ENGAGEMENT_DELAY_MS = 45000;
+const DISMISS_STORAGE_KEY = 'rph_login_popup_dismissed_at';
+const DISMISS_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const FOCUSABLE_SELECTOR = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function wasRecentlyDismissed() {
+  try {
+    const raw = window.localStorage.getItem(DISMISS_STORAGE_KEY);
+    if (!raw) return false;
+    const dismissedAt = Number(raw);
+    return Number.isFinite(dismissedAt) && (Date.now() - dismissedAt) < DISMISS_TTL_MS;
+  } catch {
+    return false;
+  }
+}
 
 export default function LoginPopup() {
   const { user, loading, signInWithGoogle } = useAuth();
   const { success, error } = useToast();
   const { pathname } = useLocation();
   const [waited, setWaited] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  const [engaged, setEngaged] = useState(false);
+  const [dismissed, setDismissed] = useState(() => wasRecentlyDismissed());
   const [signingIn, setSigningIn] = useState(false);
+  const initialPathnameRef = useRef(pathname);
+  const dialogRef = useRef(null);
 
   useEffect(() => {
-    // Count from the moment the page opens, not from the moment Firebase auth
-    // finishes: on public pages auth is deferred until the visitor interacts or
-    // ten idle seconds pass, and waiting for it as well put the sheet almost
-    // half a minute out — long enough that most visitors never saw it.
-    const timer = setTimeout(() => setWaited(true), 4000);
+    if (dismissed) return undefined;
+    const timer = setTimeout(() => setWaited(true), ENGAGEMENT_DELAY_MS);
     return () => clearTimeout(timer);
-  }, []);
+  }, [dismissed]);
 
-  // Every visit gets the offer once: closing it hides the sheet for the rest of
-  // this page load, and opening the site again asks afresh.
-  const visible = waited && !dismissed && !loading && !user && !pathname.startsWith('/order/');
+  useEffect(() => {
+    if (pathname !== initialPathnameRef.current) {
+      setEngaged(true);
+    }
+  }, [pathname]);
+
+  useEffect(() => {
+    if (engaged || dismissed) return undefined;
+
+    const handleScroll = () => {
+      if (window.scrollY > 120) {
+        setEngaged(true);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [engaged, dismissed]);
+
+  const visible = waited && engaged && !dismissed && !loading && !user && !pathname.startsWith('/order/');
+
+  const handleClose = useCallback(() => {
+    setDismissed(true);
+    try {
+      window.localStorage.setItem(DISMISS_STORAGE_KEY, String(Date.now()));
+    } catch {
+      // Ignore storage failures in restricted browsing contexts.
+    }
+  }, []);
 
   useEffect(() => {
     if (!visible) return undefined;
 
+    const previousFocus = document.activeElement;
+    const dialogEl = dialogRef.current;
+    if (dialogEl) {
+      const focusables = dialogEl.querySelectorAll(FOCUSABLE_SELECTOR);
+      if (focusables.length > 0) {
+        focusables[0].focus();
+      } else {
+        dialogEl.focus();
+      }
+    }
+
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') setDismissed(true);
+      if (event.key === 'Escape') {
+        handleClose();
+        return;
+      }
+
+      if (event.key === 'Tab' && dialogEl) {
+        const focusables = Array.from(dialogEl.querySelectorAll(FOCUSABLE_SELECTOR));
+        if (focusables.length === 0) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey) {
+          if (document.activeElement === first || !dialogEl.contains(document.activeElement)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (document.activeElement === last || !dialogEl.contains(document.activeElement)) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
+
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [visible]);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus();
+      }
+    };
+  }, [visible, handleClose]);
 
   const handleSignIn = async () => {
     setSigningIn(true);
@@ -56,10 +136,6 @@ export default function LoginPopup() {
     }
   };
 
-  const handleClose = () => {
-    setDismissed(true);
-  };
-
   if (!visible) return null;
 
   return (
@@ -73,7 +149,9 @@ export default function LoginPopup() {
 
       {/* A bottom sheet on a phone; a centred, two-column card on a desktop. */}
       <div
-        className="relative w-full max-w-sm overflow-hidden rounded-t-[28px] bg-[var(--bg-secondary)] px-[22px] pb-6 pt-[18px] shadow-[var(--shadow-lifted)] animate-slide-up safe-bottom md:grid md:max-w-3xl md:grid-cols-[1.05fr_1fr] md:rounded-[28px] md:p-0"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="relative w-full max-w-sm overflow-hidden rounded-t-[28px] bg-[var(--bg-secondary)] px-[22px] pb-6 pt-[18px] shadow-[var(--shadow-lifted)] outline-none animate-slide-up safe-bottom md:grid md:max-w-3xl md:grid-cols-[1.05fr_1fr] md:rounded-[28px] md:p-0"
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-popup-title"

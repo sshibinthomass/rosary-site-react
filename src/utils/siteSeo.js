@@ -149,6 +149,20 @@ export function buildOrganizationSchema({ reviews = reviewsData } = {}) {
     name: SITE_NAME,
     description: 'Rosary Plant House is a farm-direct online plant store and nursery in Coonoor and Ooty (The Nilgiris), growing succulents, cacti, and indoor plants with safe delivery across Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh, and major cities across India.',
     url: SITE_URL,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${SITE_URL}/apple-touch-icon.png`,
+    },
+    image: `${SITE_URL}/og-image.jpg`,
+    priceRange: '₹49 - ₹999',
+    currenciesAccepted: 'INR',
+    paymentAccepted: SITE_POLICY.payment.methods.join(', '),
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: WEEK_DAYS,
+      opens: '09:00',
+      closes: '21:00',
+    },
     hasMap: 'https://maps.app.goo.gl/h5ziUGAuvC4FZZqn8',
     telephone: '+91 7904050237',
     email: SITE_POLICY.support.email,
@@ -203,7 +217,7 @@ export function buildOrganizationSchema({ reviews = reviewsData } = {}) {
         {
           '@type': 'DefinedRegion',
           addressCountry: 'IN',
-          addressRegion: 'South India (Tamil Nadu, Kerala, Karnataka, Telangana, Andhra Pradesh)',
+          addressRegion: ['IN-TN', 'IN-KL', 'IN-KA', 'IN-TS', 'IN-AP'],
         },
         {
           '@type': 'DefinedRegion',

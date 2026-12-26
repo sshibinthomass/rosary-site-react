@@ -427,7 +427,7 @@ export default function AccountPage() {
                     type="text"
                     value={profile.name}
                     onChange={(e) => setProfile(prev => ({ ...prev, name: e.target.value }))}
-                    className="input"
+                    className="input text-base md:text-sm"
                     placeholder="Your name"
                   />
                 </div>
@@ -440,7 +440,7 @@ export default function AccountPage() {
                       type="tel"
                       value={profile.phone}
                       onChange={(e) => setProfile(prev => ({ ...prev, phone: e.target.value }))}
-                      className="input"
+                      className="input text-base md:text-sm"
                       placeholder="Mobile"
                     />
                   </div>
@@ -465,7 +465,7 @@ export default function AccountPage() {
                       type="tel"
                       value={profile.whatsapp}
                       onChange={(e) => setProfile(prev => ({ ...prev, whatsapp: e.target.value }))}
-                      className="input"
+                      className="input text-base md:text-sm"
                       placeholder="WhatsApp"
                       disabled={sameAsPhone}
                     />
@@ -478,7 +478,7 @@ export default function AccountPage() {
                     id="accountAddress"
                     value={profile.address}
                     onChange={(e) => setProfile(prev => ({ ...prev, address: e.target.value }))}
-                    className="input resize-none"
+                    className="input resize-none text-base md:text-sm"
                     placeholder="House/Flat, Street, Area"
                   />
                 </div>
@@ -494,7 +494,7 @@ export default function AccountPage() {
                       type="text"
                       value={profile.pincode}
                       onChange={(e) => handlePincodeChange(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                      className="input"
+                      className="input text-base md:text-sm"
                       placeholder="6 digits"
                       maxLength={6}
                     />
@@ -506,7 +506,7 @@ export default function AccountPage() {
                       type="text"
                       value={profile.district}
                       onChange={(e) => setProfile(prev => ({ ...prev, district: e.target.value }))}
-                      className="input"
+                      className="input text-base md:text-sm"
                       placeholder="District"
                     />
                   </div>
@@ -519,7 +519,7 @@ export default function AccountPage() {
                     type="text"
                     value={profile.state}
                     onChange={(e) => setProfile(prev => ({ ...prev, state: e.target.value }))}
-                    className="input"
+                    className="input text-base md:text-sm"
                     placeholder="State"
                   />
                 </div>
@@ -585,15 +585,15 @@ export default function AccountPage() {
             </p>
             <div className="flex gap-2.5">
               <label htmlFor="guestOrderCode" className="sr-only">Order code</label>
-              <span className="flex flex-1 items-center gap-1 rounded-full bg-[var(--color-neutral-100)] px-[18px]">
-                <span className="text-sm tracking-[0.06em] text-[var(--color-neutral-600)]">RPH-</span>
+              <span className="flex flex-1 items-center rounded-full bg-[var(--color-neutral-100)] px-[18px]">
+                <span className="text-base tracking-[0.06em] text-[var(--color-neutral-600)] md:text-sm">RPH-</span>
                 <input
                   id="guestOrderCode"
                   type="text"
                   value={lookupCode}
                   onChange={(event) => setLookupCode(event.target.value.toUpperCase().slice(0, 24))}
                   placeholder="20260118-AB12CD"
-                  className="min-h-11 w-full min-w-0 bg-transparent text-sm tracking-[0.06em] text-[#201e1d] outline-none placeholder:text-[var(--color-neutral-500)]"
+                  className="min-h-11 w-full min-w-0 bg-transparent text-base tracking-[0.06em] text-[#201e1d] outline-none placeholder:text-[var(--color-neutral-500)] md:text-sm"
                 />
               </span>
               <a
@@ -675,7 +675,7 @@ export default function AccountPage() {
           value={theme}
           onChange={(e) => setTheme(e.target.value)}
           aria-label="Appearance"
-          className="cursor-pointer rounded-full bg-[var(--bg-tertiary)] px-3.5 py-2 text-[13px] font-semibold text-[var(--text-primary)] outline-none"
+          className="min-h-[44px] cursor-pointer rounded-full bg-[var(--bg-tertiary)] px-3.5 py-2 text-base font-semibold text-[var(--text-primary)] outline-none md:text-sm"
         >
           <option value="light">Light</option>
           <option value="dark">Dark</option>

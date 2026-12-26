@@ -50,8 +50,8 @@ const SHOP_CATEGORY_BACKGROUNDS = Object.freeze({
 
 /** Sort orders offered by the dropdown next to the result count. The first is the default. */
 const SORT_OPTIONS = Object.freeze([
-  { id: 'oldest', label: 'Oldest first' },
   { id: 'newest', label: 'Newest first' },
+  { id: 'oldest', label: 'Oldest first' },
   { id: 'price-asc', label: 'Price: low to high' },
   { id: 'price-desc', label: 'Price: high to low' },
   { id: 'name-asc', label: 'Name A–Z' },
@@ -530,13 +530,19 @@ export default function ShopPage() {
           </p>
         )}
 
-        <ChipRail
-          className="mt-3"
-          ariaLabel="Browse categories"
-          options={categoryOptions}
-          value={selectedCategory}
-          onChange={handleCategoryClick}
-        />
+        <div className="relative mt-3">
+          <ChipRail
+            className="pr-8 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pr-0"
+            ariaLabel="Browse categories"
+            options={categoryOptions}
+            value={selectedCategory}
+            onChange={handleCategoryClick}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[var(--bg-primary)] to-transparent md:hidden"
+          />
+        </div>
       </section>
 
       {/* Search */}
@@ -549,7 +555,7 @@ export default function ShopPage() {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={animatedSearchPlaceholder}
             aria-label="Search plants by name or category, care need, or budget"
-            className="input h-12 pl-11 pr-12 text-sm"
+            className="input h-12 pl-11 pr-12 text-base md:text-sm"
           />
           {searchQuery && (
             <button
@@ -593,7 +599,7 @@ export default function ShopPage() {
               value={sortId}
               onChange={(event) => setSortId(event.target.value)}
               aria-label="Sort plants"
-              className="min-h-11 w-full appearance-none rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] py-2 pl-[38px] pr-9 text-[13px] font-semibold text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--color-terracotta)] focus:border-[var(--color-terracotta)]"
+              className="min-h-11 w-full appearance-none rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] py-2 pl-[38px] pr-9 text-base font-semibold text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--color-terracotta)] focus:border-[var(--color-terracotta)] md:text-[13px]"
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -608,13 +614,19 @@ export default function ShopPage() {
           </div>
         </div>
 
-        <ChipRail
-          className="mt-2.5"
-          ariaLabel="Quick plant filters"
-          options={quickFilterOptions}
-          value={quickFilterId}
-          onChange={setQuickFilterId}
-        />
+        <div className="relative mt-2.5">
+          <ChipRail
+            className="pr-8 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pr-0"
+            ariaLabel="Quick plant filters"
+            options={quickFilterOptions}
+            value={quickFilterId}
+            onChange={setQuickFilterId}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[var(--bg-primary)] to-transparent md:hidden"
+          />
+        </div>
       </section>
 
       {/* Listing */}
@@ -690,7 +702,7 @@ export default function ShopPage() {
               title={`Nothing is ${activeQuickFilter.label.toLowerCase()} today`}
               description="That filter has nothing on the bench right now. Clear it to see the whole list."
             >
-              <button type="button" onClick={() => setQuickFilterId('all')} className="btn btn-accent">
+              <button type="button" onClick={() => setQuickFilterId('all')} className="btn btn-accent !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]">
                 Show everything
               </button>
             </EmptyState>
@@ -700,7 +712,7 @@ export default function ShopPage() {
               title="This bench is empty"
               description="Everything here is off the bench right now. Browse the whole nursery, or check back in a few days."
             >
-              <Link to="/shop" className="btn btn-accent">Browse all plants</Link>
+              <Link to="/shop" className="btn btn-accent !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]">Browse all plants</Link>
             </EmptyState>
           )
         ) : (
@@ -781,7 +793,7 @@ export default function ShopPage() {
               {CURRENCY}{cartTotal.toLocaleString('en-IN')}
             </p>
           </div>
-          <Link to="/cart" className="btn btn-accent shrink-0 px-6">Review cart</Link>
+          <Link to="/cart" className="btn btn-accent shrink-0 px-6 !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]">Review cart</Link>
         </StickyBar>
       )}
     </div>

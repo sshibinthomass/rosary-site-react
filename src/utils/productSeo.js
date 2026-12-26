@@ -199,6 +199,10 @@ export function getProductPrice(product = {}) {
   return Number.isFinite(price) && price > 0 ? price : null;
 }
 
+function getDefaultPriceValidUntil(now = new Date()) {
+  return `${now.getUTCFullYear() + 1}-12-31`;
+}
+
 function buildMerchantReturnPolicySchema() {
   return {
     '@type': 'MerchantReturnPolicy',
@@ -207,7 +211,7 @@ function buildMerchantReturnPolicySchema() {
     applicableCountry: 'IN',
     returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
     merchantReturnDays: 2,
-    returnMethod: 'https://schema.org/ReturnByMail',
+    returnFees: 'https://schema.org/FreeReturn',
     description: [
       SITE_POLICY.damageSupport.replacement,
       SITE_POLICY.damageSupport.proof,
@@ -220,6 +224,11 @@ function buildMerchantReturnPolicySchema() {
 function buildOfferShippingDetailsSchema() {
   return {
     '@type': 'OfferShippingDetails',
+    shippingRate: {
+      '@type': 'MonetaryAmount',
+      value: 100,
+      currency: 'INR',
+    },
     shippingDestination: {
       '@type': 'DefinedRegion',
       addressCountry: 'IN',
@@ -250,24 +259,56 @@ export function getProductMetaTitle(product = {}) {
   return product.seo?.metaTitle || product.seo?.h1 || getProductDisplayName(product);
 }
 
+function truncateSeoText(text, maxLength = 155) {
+  const clean = compactText(text);
+  if (clean.length <= maxLength) return clean;
+  const sliced = clean.slice(0, maxLength - 1);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const trimmed = (lastSpace > 80 ? sliced.slice(0, lastSpace) : sliced).replace(/[,;:\-–—\s]+$/, '');
+  return trimmed.endsWith('.') ? trimmed : `${trimmed}.`;
+}
+
+function buildConciseCareHook(product = {}) {
+  const light = compactText(product.careGuide?.sunlight || product.sunlight);
+  const water = compactText(product.careGuide?.watering || product.watering);
+  const category = getProductPublicCategory(product);
+
+  const lightPhrase = light
+    ? (/^(low|moderate|high)$/i.test(light) ? `${light.toLowerCase()} light` : light.replace(/\.$/, ''))
+    : '';
+  const waterPhrase = water
+    ? (/^(low|moderate|high)$/i.test(water) ? `${water.toLowerCase()} watering` : water.replace(/\.$/, ''))
+    : '';
+
+  if (lightPhrase && waterPhrase && (lightPhrase.length + waterPhrase.length) < 60) {
+    return `${lightPhrase.charAt(0).toUpperCase()}${lightPhrase.slice(1)}, ${waterPhrase}.`;
+  }
+  if (lightPhrase && lightPhrase.length < 55) {
+    return `Needs ${lightPhrase.charAt(0).toLowerCase()}${lightPhrase.slice(1)}.`;
+  }
+  if (waterPhrase && waterPhrase.length < 55) {
+    return `${waterPhrase.charAt(0).toUpperCase()}${waterPhrase.slice(1)}.`;
+  }
+  if (category && category !== 'Plants') {
+    return `Hardy ${category.toLowerCase()} with care guide included.`;
+  }
+  return 'Easy care guide included.';
+}
+
 export function getProductMetaDescription(product = {}) {
   const identity = getProductDisplayName(product);
   const price = getProductPrice(product);
-  const fallbackDescription = isAvailableForPublicSale(product) && price !== null
-    ? `Buy ${identity} online for Rs. ${price.toLocaleString('en-IN')} from Rosary Plant House, Coonoor nursery in The Nilgiris. Quality live plants delivered across India.`
-    : `Buy ${identity} online from Rosary Plant House, Coonoor nursery in The Nilgiris. Quality live plants delivered across India.`;
-  const description = (
-    product.seo?.metaDescription ||
-    product.schema?.description ||
-    product.careGuide?.shortDescription ||
-    fallbackDescription
-  );
+  const careHook = buildConciseCareHook(product);
 
-  if ((!product.commonName && !product.size) || includesIdentityPart(description, identity)) {
-    return description;
+  if (isAvailableForPublicSale(product) && price !== null) {
+    const base = `Buy ${identity} at ₹${price.toLocaleString('en-IN')}, bare-root from Coonoor, ships across India.`;
+    const combined = `${base} ${careHook}`;
+    return combined.length <= 155 ? combined : truncateSeoText(base, 155);
   }
 
-  return `${identity}: ${description}`;
+  const unpricedBase = `Buy ${identity} bare-root from Coonoor nursery, ships across India.`;
+  const combined = `${unpricedBase} ${careHook}`;
+  return combined.length <= 155 ? combined : truncateSeoText(unpricedBase, 155);
 }
 
 export function getProductLongDescription(product = {}) {
@@ -467,6 +508,7 @@ export function buildProductStructuredData(product = {}, { baseUrl = SITE_URL } 
       url,
       priceCurrency: 'INR',
       price,
+      priceValidUntil: getDefaultPriceValidUntil(),
       availability: isProductInStock(product)
         ? 'https://schema.org/InStock'
         : 'https://schema.org/OutOfStock',
@@ -512,11 +554,83 @@ export function buildBreadcrumbStructuredData(product = {}, { baseUrl = SITE_URL
   };
 }
 
-export function buildFaqStructuredData(product = {}) {
-  const faqs = Array.isArray(product.faqs)
-    ? product.faqs.filter((faq) => faq?.question && faq?.answer)
+const BOILERPLATE_FAQ_PATTERNS = [
+  /^it can, but only in a very bright window/i,
+  /^stretching usually means the plant is not getting enough light/i,
+  /^only after the soil has dried almost completely/i,
+  /^occasional rain is fine, but soggy soil/i,
+  /^repot when offsets fill the pot/i,
+];
+
+function isBoilerplateFaqAnswer(answer = '') {
+  const clean = compactText(answer);
+  return BOILERPLATE_FAQ_PATTERNS.some((pattern) => pattern.test(clean));
+}
+
+export function buildProductFaqs(product = {}) {
+  const name = getProductDisplayName(product);
+  const category = getProductPublicCategory(product);
+  const price = getProductPrice(product);
+  const size = normalizeIdentityPart(product.size);
+  const sunlight = compactText(product.careGuide?.sunlight || product.sunlight);
+  const watering = compactText(product.careGuide?.watering || product.watering);
+  const potDrainage = compactText(product.careGuide?.potDrainage || product.careGuide?.soil);
+
+  const specificExisting = Array.isArray(product.faqs)
+    ? product.faqs.filter((faq) => faq?.question && faq?.answer && !isBoilerplateFaqAnswer(faq.answer))
     : [];
 
+  const derivedFaqs = [];
+
+  if (sunlight) {
+    const lightAnswer = /^(low|moderate|high)$/i.test(sunlight)
+      ? `${name} (${category}) prefers ${sunlight.toLowerCase()} sunlight in Indian homes and balconies.`
+      : `${name} grows best with: ${sunlight}`;
+    derivedFaqs.push({
+      question: `How much sunlight does ${name} need?`,
+      answer: lightAnswer,
+    });
+  }
+
+  if (watering) {
+    const waterAnswer = /^(low|moderate|high)$/i.test(watering)
+      ? `${name} needs ${watering.toLowerCase()} watering—let the gritty potting mix dry between waterings.`
+      : `For ${name}: ${watering}`;
+    derivedFaqs.push({
+      question: `How often should I water ${name}?`,
+      answer: waterAnswer,
+    });
+  }
+
+  if (size || potDrainage) {
+    const sizeText = size ? `Supplied at ${size} bare-root size.` : '';
+    const potText = potDrainage ? ` ${potDrainage}` : ' Use a well-draining pot with a drainage hole.';
+    derivedFaqs.push({
+      question: `What pot size and drainage suit ${name}?`,
+      answer: compactText(`${sizeText}${potText}`),
+    });
+  }
+
+  if (price !== null) {
+    const stockText = isProductInStock(product) ? 'currently in stock' : 'restocked periodically';
+    derivedFaqs.push({
+      question: `What is the price of ${name} and how is it shipped?`,
+      answer: `${name} (${category}) is priced at ₹${price.toLocaleString('en-IN')} (${stockText}) and ships bare-root from our Coonoor nursery on Mondays and Wednesdays across India.`,
+    });
+  }
+
+  const combined = [...derivedFaqs, ...specificExisting];
+  const seenQuestions = new Set();
+  return combined.filter((faq) => {
+    const key = compactText(faq.question).toLowerCase();
+    if (!key || seenQuestions.has(key)) return false;
+    seenQuestions.add(key);
+    return true;
+  });
+}
+
+export function buildFaqStructuredData(product = {}) {
+  const faqs = buildProductFaqs(product);
   if (faqs.length === 0) return null;
 
   return {

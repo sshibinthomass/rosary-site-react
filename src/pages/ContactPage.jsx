@@ -21,7 +21,6 @@ import {
 } from '../utils/nurseryMessages';
 
 const NURSERY_PHOTO = '/home/browse-every-plant-natural-900.webp';
-const ALTERNATE_EMAIL = 'sshibinthomass@gmail.com';
 const ORDER_CODE_PREFIX = 'RPH-';
 
 const TOPICS = ['An existing order', 'Choosing a plant', 'A sick plant', 'Bulk or gifting'];
@@ -157,13 +156,6 @@ export default function ContactPage() {
           href={YOUTUBE_URL}
         />
       </div>
-      <p className="mt-2.5 px-1 text-xs text-[var(--text-secondary)]">
-        You can also write to{' '}
-        <a href={`mailto:${ALTERNATE_EMAIL}`} className="font-semibold underline">
-          {ALTERNATE_EMAIL}
-        </a>
-        .
-      </p>
 
       <h2 className="mb-3 mt-8 font-display text-[21px] text-[var(--text-primary)]">
         What are you asking about?
@@ -195,7 +187,7 @@ export default function ContactPage() {
               onChange={(event) => setOrderCode(event.target.value)}
               placeholder="0000"
               autoComplete="off"
-              className="min-w-0 flex-1 border-none bg-transparent text-sm tracking-[0.06em] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+              className="min-w-0 flex-1 border-none bg-transparent text-base tracking-[0.06em] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] md:text-sm"
             />
           </div>
           <button type="submit" className="btn btn-primary shrink-0">

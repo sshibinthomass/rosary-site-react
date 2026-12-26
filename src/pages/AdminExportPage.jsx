@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { getAllProducts } from '../services/productService';
 import { CURRENCY } from '../config/constants';
 import { useToast } from '../context/ToastContext';
+import { escapeHtml } from '../utils/htmlEscape';
 import logo from '../assets/logo.png';
 
 export default function AdminExportPage() {
@@ -44,7 +45,7 @@ export default function AdminExportPage() {
 
     const productCards = availableProducts.map((product) => {
       const fullName = product.title || product.commonName || product.name || '';
-      const name = fullName.length > 20 ? fullName.slice(0, 20) : fullName;
+      const name = escapeHtml(fullName.length > 20 ? fullName.slice(0, 20) : fullName);
 
       // Resolve to absolute URL so the blank export window can load images
       const rawImageUrl = product.imageUrl || '/placeholder-plant.jpg';
@@ -56,24 +57,26 @@ export default function AdminExportPage() {
       } else {
         imageUrl = baseUrl + (rawImageUrl.startsWith('/') ? '' : '/') + rawImageUrl;
       }
+      const safeImageUrl = escapeHtml(imageUrl);
 
-      const salesPrice = (product.salesPrice || product.price || '').toString();
+      const salesPrice = escapeHtml((product.salesPrice || product.price || '').toString());
       const originalPrice = product.originalPrice
-        ? product.originalPrice.toString()
+        ? escapeHtml(product.originalPrice.toString())
         : '';
-      const plantUrl = `${baseUrl}/plant/${product.id}`;
+      const safeProductId = escapeHtml(product.id);
+      const plantUrl = escapeHtml(`${baseUrl}/plant/${encodeURIComponent(String(product.id ?? ''))}`);
 
       return `
         <div class="product-card">
           <div class="product-image-wrapper">
             <img
-              src="${imageUrl}"
+              src="${safeImageUrl}"
               alt="${name}"
               class="product-image"
             />
           </div>
           <div class="product-info">
-            <div class="product-id">ID: ${product.id}</div>
+            <div class="product-id">ID: ${safeProductId}</div>
             <div class="product-name">
               <a href="${plantUrl}" target="_blank" rel="noopener noreferrer">${name}</a>
             </div>
@@ -270,14 +273,14 @@ export default function AdminExportPage() {
           <div class="page cover-page">
             <div class="cover-card">
               <div class="brand-row">
-                <img src="${logo}" alt="Rosary Plant House logo" class="brand-logo" />
+                <img src="${escapeHtml(logo)}" alt="Rosary Plant House logo" class="brand-logo" />
                 <div class="brand-name">Rosary Plant House®</div>
               </div>
               <div class="cover-pill">Plant Catalog</div>
               <h1 class="cover-title">RPH_catalog</h1>
               <p class="cover-subtitle">A snapshot of plants currently available for you.</p>
               <p class="cover-meta">
-                Generated on: ${generatedAt} · Currently available products: ${availableProducts.length}
+                Generated on: ${escapeHtml(generatedAt)} · Currently available products: ${availableProducts.length}
               </p>
               <p class="cover-note">
                 If this catalog is older than 3 days, please reach us to get the latest plants.
@@ -324,11 +327,6 @@ export default function AdminExportPage() {
               </div>
             </div>
           `).join('')}
-          <script>
-            window.onload = function () {
-              window.print();
-            };
-          </script>
         </body>
       </html>
     `;
@@ -336,6 +334,20 @@ export default function AdminExportPage() {
     exportWindow.document.open();
     exportWindow.document.write(html);
     exportWindow.document.close();
+
+    let printed = false;
+    const triggerPrint = () => {
+      if (printed) return;
+      printed = true;
+      try {
+        exportWindow.focus();
+        exportWindow.print();
+      } catch {
+        // Ignore if the export window was closed before finishing load
+      }
+    };
+    exportWindow.addEventListener('load', triggerPrint, { once: true });
+    setTimeout(triggerPrint, 300);
   };
 
   return (

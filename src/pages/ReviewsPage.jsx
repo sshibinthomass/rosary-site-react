@@ -65,11 +65,11 @@ function ReviewCard({ entry }) {
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-bold text-[var(--text-primary)]">{review.author}</p>
-            {repeatBuyer && <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">Repeat customer</p>}
+            {repeatBuyer && <p className="mt-0.5 text-xs text-[var(--text-secondary)]">Repeat customer</p>}
           </div>
         </div>
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-sage-200)] px-2.5 py-1 text-[11px] font-bold text-[var(--color-sage-800)]">
-          <Icon name="star" filled className="h-[11px] w-[11px]" />
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-sage-200)] px-2.5 py-1 text-xs font-bold text-[var(--color-sage-800)]">
+          <Icon name="star" filled className="h-3 w-3" />
           {review.rating.toFixed(1)}
         </span>
       </div>
@@ -84,6 +84,8 @@ function ReviewCard({ entry }) {
               src={image}
               alt={`Photo ${index + 1} from ${review.author}`}
               loading="lazy"
+              width="96"
+              height="96"
               className="washed h-24 w-24 shrink-0 rounded-[18px] object-cover"
             />
           ))}
@@ -158,7 +160,7 @@ export default function ReviewsPage() {
         <Link
           to="/insta-reviews"
           state={{ from: location.pathname }}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--color-terracotta)] px-5 font-display text-[15px] text-[#f5ead8] transition-opacity hover:opacity-90 dark:text-[#201e1d]"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#9e5324] px-5 font-display text-[15px] text-[#f5ead8] transition-opacity hover:opacity-90 dark:bg-[var(--color-terracotta)] dark:text-[#201e1d]"
         >
           <Icon name="instagram" className="h-[17px] w-[17px]" />
           Watch story reviews
@@ -218,7 +220,7 @@ export default function ReviewsPage() {
             href={GOOGLE_REVIEWS_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center rounded-full bg-[var(--color-terracotta)] px-[17px] font-display text-sm text-[#f5ead8] transition-opacity hover:opacity-90 dark:text-[#201e1d]"
+            className="inline-flex min-h-11 items-center rounded-full bg-[#9e5324] px-[17px] font-display text-sm text-[#f5ead8] transition-opacity hover:opacity-90 dark:bg-[var(--color-terracotta)] dark:text-[#201e1d]"
           >
             Leave a review
           </a>

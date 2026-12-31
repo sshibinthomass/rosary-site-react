@@ -1,6 +1,13 @@
 export const SITE_URL = 'https://rosaryplanthouse.com';
 export const SITE_NAME = 'Rosary Plant House';
 
+// Shipping is 10% of the order (plants) total — matches Merchant Center.
+export const SHIPPING_RATE = 0.1;
+export function calculateShippingCharge(orderTotal) {
+  const total = Number(orderTotal) || 0;
+  return Math.round(total * SHIPPING_RATE);
+}
+
 export const SITE_POLICY = Object.freeze({
   path: '/policies',
   url: `${SITE_URL}/policies`,
@@ -10,7 +17,7 @@ export const SITE_POLICY = Object.freeze({
     dispatchTiming: 'Plants are dispatched after payment on the nearest Monday or Wednesday when payment is completed by the previous day.',
     packaging: 'Plants are sent bare-rooted and packed with tissue, cotton, and cocopeat depending on the plant.',
     courier: 'DTDC is the default courier. Speed Post or Professional Courier can be considered on request, with delay risk handled by the customer.',
-    deliveryCharge: 'Delivery charges are extra and depend on the customer location.',
+    deliveryCharge: 'Delivery charge is 10% of the order total. Handling 0–1 business days, transit 1–6 days after dispatch.',
     deliveryEtaFromDispatch: [
       { area: 'Bangalore', eta: '1-2 days from dispatch' },
       { area: 'Tamil Nadu', eta: '1-2 days from dispatch' },

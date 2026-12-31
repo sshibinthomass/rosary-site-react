@@ -17,6 +17,7 @@ import ProductCareSignals, {
 import ProductRelatedLinks from '../components/ProductRelatedLinks';
 import { EmptyState, InCartControls, QuantityStepper, RoundButton, StickyBar } from '../components/storefront';
 import { getStorefrontProductTitle } from '../utils/productPresentation';
+import { trackViewItem } from '../utils/analytics';
 import {
   buildBreadcrumbStructuredData,
   buildFaqStructuredData,
@@ -79,6 +80,14 @@ export default function ProductPage() {
     };
     fetchProduct();
   }, [productId]);
+
+  const viewedProductIdRef = useRef(null);
+  useEffect(() => {
+    if (product && viewedProductIdRef.current !== product.id) {
+      viewedProductIdRef.current = product.id;
+      trackViewItem({ ...product, name: getStorefrontProductTitle(product) });
+    }
+  }, [product]);
 
   const seoName = product ? getProductDisplayName(product) : '';
   const title = product ? getStorefrontProductTitle(product) : '';

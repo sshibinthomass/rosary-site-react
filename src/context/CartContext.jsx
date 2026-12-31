@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, useCallback, useRef } f
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 import { normalizeStoredCartItems, withStorefrontProductTitle } from '../utils/productPresentation';
+import { trackAddToCart } from '../utils/analytics';
 
 const CartContext = createContext(null);
 let cartServicePromise = null;
@@ -295,7 +296,7 @@ export function CartProvider({ children }) {
           }
           return [...prev, productData];
         });
-        success(`${productData.name} added to cart!`);
+        trackAddToCart(productData, quantity); success(`${productData.name} added to cart!`);
       } catch (error) {
         console.error('Error adding to cart:', error);
         throw error;
@@ -317,7 +318,7 @@ export function CartProvider({ children }) {
         setLocalCart(newCart);
         return newCart;
       });
-      success(`${productData.name} added to cart!`);
+      trackAddToCart(productData, quantity); success(`${productData.name} added to cart!`);
     }
   }, [user, success]);
 

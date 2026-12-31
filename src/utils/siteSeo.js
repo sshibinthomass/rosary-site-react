@@ -77,7 +77,7 @@ export function buildCustomerFaqSections() {
       items: [
         {
           q: 'What is the recommended minimum order?',
-          a: 'A minimum of 5 plants is recommended because delivery charges apply by location.',
+          a: 'A minimum of 5 plants is recommended because delivery charge is 10% of the order total.',
         },
         {
           q: 'Where can I check customer feedback?',

@@ -10,10 +10,10 @@ const cartPageSource = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages'
 test('cart checkout flow uses order-request wording instead of payment-style checkout wording', () => {
   // The redesign renamed the visible controls; the rule is unchanged — nothing
   // on this page may imply that money changes hands on the site.
-  assert.match(cartPageSource, /Continue · \{CURRENCY\}\{plantsTotal/);
+  assert.match(cartPageSource, /Continue · \{CURRENCY\}\{orderTotal/);
   assert.match(cartPageSource, /Nothing is charged yet/);
   assert.match(cartPageSource, /Send this order on WhatsApp/);
-  assert.match(cartPageSource, /We tell you on WhatsApp<br \/>before you pay/);
+  assert.match(cartPageSource, /Delivery charge \(10%\)/);
 
   assert.doesNotMatch(cartPageSource, />\s*Proceed to Checkout\s*</);
   assert.doesNotMatch(cartPageSource, /Order via WhatsApp/);
@@ -26,7 +26,7 @@ test('cart checkout explains the next WhatsApp order steps', () => {
 
   for (const step of [
     'Your cart reaches us',
-    'We tell you the delivery charge',
+    'We confirm stock on WhatsApp',
     'You pay the total',
     'Packed and dispatched',
   ]) {

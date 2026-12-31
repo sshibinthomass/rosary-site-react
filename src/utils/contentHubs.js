@@ -950,7 +950,7 @@ const RAW_CONTENT_HUBS = [
         ],
         bullets: [
           'Prepaid orders via GPay, PayTM, PhonePe, or net banking (cash on delivery is not available).',
-          'A minimum of 5 plants is recommended so location-based delivery charges stay economical.',
+          'A minimum of 5 plants is recommended so the 10% delivery charge stays economical.',
           'Unbox into bright shade, pot into dry gritty mix, and wait 3–5 days before the first watering.',
         ],
       },
@@ -1098,7 +1098,7 @@ const RAW_CONTENT_HUBS = [
           'For multi-plant gifting advice or variety selection, message our Coonoor nursery team on WhatsApp (+91 79040 50237, 9 AM–9 PM daily) at least one dispatch cycle ahead so plants can settle for a few days before your event.',
         ],
         bullets: [
-          'Order at least 5+ plants to make delivery charges economical across Tamil Nadu.',
+          'Order at least 5+ plants to make the 10% delivery charge economical across Tamil Nadu.',
           'Include a simple care tag advising guests to keep gifts by a bright window and water once a week.',
           'Report any rare transit damage with an unboxing video on delivery day or the next day for support.',
         ],
@@ -1214,7 +1214,7 @@ const RAW_CONTENT_HUBS = [
       {
         heading: 'Dispatch timing, bare-root packing & 2–3 day Hyderabad ETA',
         body: [
-          'Every prepaid order confirmed by Sunday or Tuesday leaves Coonoor on Monday or Wednesday via DTDC (Speed Post or Professional Courier can be considered on request, with delay risk handled by the customer). Expected delivery across Hyderabad, Secunderabad, Gachibowli, Kondapur, Jubilee Hills, Banjara Hills, and Begumpet is 2–3 days from dispatch. Delivery charges are extra and depend on location; ordering 5 or more plants keeps per-plant shipping practical.',
+          'Every prepaid order confirmed by Sunday or Tuesday leaves Coonoor on Monday or Wednesday via DTDC (Speed Post or Professional Courier can be considered on request, with delay risk handled by the customer). Expected delivery across Hyderabad, Secunderabad, Gachibowli, Kondapur, Jubilee Hills, Banjara Hills, and Begumpet is 2–3 days from dispatch. Delivery charge is 10% of the order total; ordering 5 or more plants keeps per-plant shipping practical.',
           'All plants are sent bare-rooted in breathable tissue, cotton, and cocopeat depending on the plant — no pot is included unless explicitly stated on the product page. Cash on delivery is not available; supported payments are GPay, PayTM, PhonePe, and net banking. Report any transit damage on delivery day or the following day with video preferred (photos accepted). Transit-damaged plants are preferably replaced with your next order (refund available if needed); high transit risk plants and post-delivery care damage are excluded.',
         ],
       },
@@ -1286,7 +1286,7 @@ const RAW_CONTENT_HUBS = [
       {
         heading: 'How bare-root plants survive the 4–5 day Coonoor-to-Mumbai transit',
         body: [
-          'For Mumbai, Navi Mumbai (Vashi, Kharghar, Panvel), and Thane, orders paid by the previous day dispatch every Monday and Wednesday with an expected ETA of 4–5 days from dispatch. DTDC is our default courier; Speed Post or Professional Courier can be considered on request with courier delay risk handled by the customer. Delivery charges are extra by location, and cash on delivery is not available (pay via GPay, PayTM, PhonePe, or net banking).',
+          'For Mumbai, Navi Mumbai (Vashi, Kharghar, Panvel), and Thane, orders paid by the previous day dispatch every Monday and Wednesday with an expected ETA of 4–5 days from dispatch. DTDC is our default courier; Speed Post or Professional Courier can be considered on request with courier delay risk handled by the customer. Delivery charge is 10% of the order total, and cash on delivery is not available (pay via GPay, PayTM, PhonePe, or net banking).',
           'Because plants travel bare-rooted in dry tissue, cotton, and cocopeat (no pot unless stated on the product page), they stay dormant rather than steaming in wet mud inside sorting hubs. On arrival, unwrap immediately, check roots in bright airy shade, pot into dry gritty mix, and wait 4–5 days before watering. If genuine transit damage occurs, report it on delivery day or the following day with video preferred (photos accepted) for replacement with your next order (refund if needed); high transit risk plants and post-delivery care damage are excluded.',
         ],
       },
@@ -1358,7 +1358,7 @@ const RAW_CONTENT_HUBS = [
       {
         heading: 'Dispatch schedule & bare-root unboxing for Pune collectors',
         body: [
-          'Orders paid by Sunday or Tuesday dispatch from Coonoor on Monday or Wednesday via DTDC (Speed Post or Professional Courier can be considered on request at customer delay risk), reaching Pune and Pimpri-Chinchwad (Baner, Wakad, Kothrud, Hadapsar, Viman Nagar, Aundh, and Hinjewadi) in 4–5 days from dispatch. Delivery charges are extra depending on location; cash on delivery is not available (pay via GPay, PayTM, PhonePe, or net banking).',
+          'Orders paid by Sunday or Tuesday dispatch from Coonoor on Monday or Wednesday via DTDC (Speed Post or Professional Courier can be considered on request at customer delay risk), reaching Pune and Pimpri-Chinchwad (Baner, Wakad, Kothrud, Hadapsar, Viman Nagar, Aundh, and Hinjewadi) in 4–5 days from dispatch. Delivery charge is 10% of the order total; cash on delivery is not available (pay via GPay, PayTM, PhonePe, or net banking).',
           'Plants arrive bare-rooted wrapped in dry tissue, cotton, and cocopeat — no pot is included unless stated on the product page. Settle dry rosettes in bright shade for 2–3 days after unboxing, pot into dry gritty mix, and water only after roots re-establish. Report transit damage on delivery day or the following day with video preferred (photos accepted); replacement is preferred with your next order (refund if needed), excluding high transit risk plants and post-delivery care damage.',
         ],
       },
@@ -1430,7 +1430,7 @@ const RAW_CONTENT_HUBS = [
       {
         heading: 'NCR delivery timeline, bare-root packing & transit protection',
         body: [
-          'For New Delhi, Gurugram, Noida, Greater Noida, Ghaziabad, and Faridabad, orders paid by Sunday or Tuesday leave Coonoor every Monday and Wednesday via DTDC (Speed Post or Professional Courier optional on request, with delay risk handled by the customer). Expected ETA is 4–5 days from dispatch, and delivery charges are extra depending on location (5+ plants recommended per parcel).',
+          'For New Delhi, Gurugram, Noida, Greater Noida, Ghaziabad, and Faridabad, orders paid by Sunday or Tuesday leave Coonoor every Monday and Wednesday via DTDC (Speed Post or Professional Courier optional on request, with delay risk handled by the customer). Expected ETA is 4–5 days from dispatch, and delivery charge is 10% of the order total (5+ plants recommended per parcel).',
           'Plants ship bare-rooted wrapped in dry tissue, cotton, and cocopeat — no pot unless stated on the product page. Cash on delivery is not available; pay via GPay, PayTM, PhonePe, or net banking. Note that during extreme 45°C heatwaves or cold snaps, unbox promptly indoors and keep plants bright but sheltered before potting. Report transit damage on delivery day or the following day with video preferred (photos accepted); replacement is preferred with your next order (refund if needed), excluding high transit risk plants and post-delivery care damage.',
         ],
       },
@@ -1480,7 +1480,7 @@ const RAW_CONTENT_HUBS = [
       },
       {
         question: 'Is cash on delivery available for Delhi NCR orders?',
-        answer: 'No. Cash on delivery is not available; payments are accepted via GPay, PayTM, PhonePe, and net banking. Delivery charges are extra depending on location.',
+        answer: 'No. Cash on delivery is not available; payments are accepted via GPay, PayTM, PhonePe, and net banking. Delivery charge is 10% of the order total.',
       },
     ],
     relatedHubSlugs: ['cactus-care-india', 'buy-succulents-online-india', 'monsoon-succulent-care', 'plant-delivery-pune'],
@@ -1601,7 +1601,7 @@ const RAW_CONTENT_HUBS = [
         heading: 'Ordering Nilgiris-grown rosettes & Jade plants safely online',
         body: [
           'Rosary Plant House ships verified, mountain-hardened succulents from Coonoor (The Nilgiris) on Monday and Wednesday after prior-day payment (no COD; GPay, PayTM, PhonePe, or net banking). Expected delivery from dispatch is 1–2 days to Bangalore and Tamil Nadu, 2–3 days across Kerala, Karnataka, and South India, and 4–5 days to major Indian cities via DTDC (Speed Post or Professional Courier optional at customer delay risk).',
-          'Plants arrive bare-rooted in tissue, cotton, and cocopeat (no pot unless stated on the product page), with delivery charges extra by location. Report transit damage on delivery day or the following day with video preferred (photos accepted); replacement is preferred with your next order (refund if needed), excluding high transit risk plants and post-delivery care damage. Reach WhatsApp support daily (9 AM–9 PM) at +91 79040 50237 to confirm current botanical varieties in stock.',
+          'Plants arrive bare-rooted in tissue, cotton, and cocopeat (no pot unless stated on the product page), with delivery charge is 10% of the order total. Report transit damage on delivery day or the following day with video preferred (photos accepted); replacement is preferred with your next order (refund if needed), excluding high transit risk plants and post-delivery care damage. Reach WhatsApp support daily (9 AM–9 PM) at +91 79040 50237 to confirm current botanical varieties in stock.',
         ],
         bullets: [
           'Check real nursery photos for stem shape (woody coin-leaf trunk = Jade vs flat lotus rosette = Sempervivum/Echeveria).',
@@ -1649,7 +1649,7 @@ const RAW_CONTENT_HUBS = [
         heading: 'City-by-city return gift planning & event lead times',
         body: [
           'Because bare-root plants need 2–4 calm days after arrival so hosts can pot them into local cups and tidy the soil top-dressing before guests take them home, always work backwards from your wedding, Gruhapravesham, or corporate desk-drop date.',
-          'Orders completed by the previous day dispatch from Coonoor on Monday and Wednesday via DTDC (Speed Post or Professional Courier optional on request at customer delay risk). Delivery charges are extra and depend on location. Check live stock counts with us before finalising bulk quantities — mixed hardy selections are far easier to fulfil uniformly than a single rare collector species.',
+          'Orders completed by the previous day dispatch from Coonoor on Monday and Wednesday via DTDC (Speed Post or Professional Courier optional on request at customer delay risk). Delivery charge is 10% of the order total. Check live stock counts with us before finalising bulk quantities — mixed hardy selections are far easier to fulfil uniformly than a single rare collector species.',
         ],
         table: {
           caption: 'Live succulent return gift planning table across Indian wedding & corporate hubs',

@@ -75,8 +75,8 @@ const TRAVEL_STEPS = Object.freeze([
     body: 'Every day, 9 AM to 9 PM. No account needed.',
   },
   {
-    title: 'We tell you the delivery charge',
-    body: 'You pay the total by GPay, PayTM, PhonePe or net banking after that. No cash on delivery.',
+    title: 'Delivery is 10% of your order total',
+    body: 'We confirm stock on WhatsApp, then you pay plants plus 10% delivery by GPay, PayTM, PhonePe or net banking. No cash on delivery.',
   },
   {
     title: 'Packed bare-root, Monday or Wednesday',

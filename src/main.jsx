@@ -7,10 +7,12 @@ import './index.css'
 import App from './App.jsx'
 import { isNativeAppRuntime } from './utils/nativeAppSupport.js'
 import { checkForServiceWorkerRelease } from './utils/serviceWorkerRelease.js'
+import { initAnalytics } from './utils/analytics.js'
 
 import { HelmetProvider } from 'react-helmet-async'
 
 const enableVercelInsights = !isNativeAppRuntime(Capacitor)
+if (enableVercelInsights) initAnalytics()
 
 if (!isNativeAppRuntime(Capacitor) && import.meta.env.PROD && 'serviceWorker' in navigator) {
   let refreshingForNewRelease = false

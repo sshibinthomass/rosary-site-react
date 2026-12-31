@@ -1,4 +1,5 @@
 import { getVerifiedStoredItemName } from './productPresentation.js';
+import { calculateShippingCharge } from './sitePolicy.js';
 
 export function buildWhatsAppCheckoutMessage(
   cartItems,
@@ -61,7 +62,7 @@ export function buildWhatsAppCheckoutMessage(
 ${itemsList}
 
 Total Plants= ${totalPlants}${promoLines}
-Total Price=${currency}${total.toLocaleString('en-IN')} (delivery additional)
+Plants Total=${currency}${total.toLocaleString('en-IN')}\nDelivery (10%)=${currency}${calculateShippingCharge(total).toLocaleString('en-IN')}\nGrand Total=${currency}${(total + calculateShippingCharge(total)).toLocaleString('en-IN')}
 
 ${summaryLine}
 

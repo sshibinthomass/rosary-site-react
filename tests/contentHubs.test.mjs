@@ -86,8 +86,10 @@ test('each content hub has a crawlable guide image with useful alt text', () => 
     const imagePath = getContentHubImage(hub);
     const imageAlt = getContentHubImageAlt(hub);
 
-    assert.match(imagePath, /^\/guides\/guide-[a-z0-9-]+\.jpg$/, `${hub.slug} image should use a descriptive guide asset path`);
-    assert.equal(fs.existsSync(path.join(rootDir, 'public', imagePath.replace(/^\//, ''))), true, `${imagePath} should exist`);
+    assert.match(imagePath, /^(?:\/guides\/guide-[a-z0-9-]+\.jpg|https:\/\/storage\.googleapis\.com\/rosary-plant-house\.firebasestorage\.app\/guides\/buying-[a-z0-9-]+\.jpg)$/, `${hub.slug} image should use a descriptive guide asset path`);
+    if (!/^https?:\/\//i.test(imagePath)) {
+      assert.equal(fs.existsSync(path.join(rootDir, 'public', imagePath.replace(/^\//, ''))), true, `${imagePath} should exist`);
+    }
     assert.ok(imageAlt.length >= 45, `${hub.slug} image alt text should be descriptive`);
     assert.match(imageAlt, /Rosary Plant House|succulent|cactus|plant|nursery/i);
   }
@@ -595,4 +597,64 @@ test('content hubs and related SEO links use verified identity for override plan
     { label: 'Spider Aloe', path: '/plant/32-spider-aloe/' },
     { label: 'Sempervivum tectorum', path: '/plant/1-sempervivum-tectorum/' },
   ]);
+});
+
+test('maxPrice filter excludes missing or over-budget prices and powers under-99 buying guide', () => {
+  const under99Hub = getContentHubBySlug('best-succulents-under-99-india');
+  assert.ok(under99Hub, 'best-succulents-under-99-india hub should exist');
+  assert.equal(under99Hub.productFilters?.maxPrice, 99);
+
+  const base = {
+    category: 'Succulent',
+    watering: 'Low',
+    available: true,
+    seoStatus: 'published',
+    identityVerified: true,
+  };
+
+  assert.ok(scoreProductForContentHub(under99Hub, { ...base, id: '1', price: 79 }) > 0);
+  assert.ok(scoreProductForContentHub(under99Hub, { ...base, id: '2', price: '99' }) > 0);
+  assert.ok(scoreProductForContentHub(under99Hub, { ...base, id: '3', salesPrice: 59 }) > 0);
+  assert.equal(scoreProductForContentHub(under99Hub, { ...base, id: '4', price: 100 }), 0);
+  assert.equal(scoreProductForContentHub(under99Hub, { ...base, id: '5', price: '149' }), 0);
+  assert.equal(scoreProductForContentHub(under99Hub, { ...base, id: '6' }), 0);
+  assert.equal(scoreProductForContentHub(under99Hub, { ...base, id: '7', price: null }), 0);
+  assert.equal(scoreProductForContentHub(under99Hub, { ...base, id: '8', price: '' }), 0);
+  assert.equal(scoreProductForContentHub(under99Hub, { ...base, id: '9', price: 'invalid' }), 0);
+
+  const matched = getContentHubProducts(under99Hub, [
+    { ...base, id: '101', title: 'Jade Plant', price: 59 },
+    { ...base, id: '102', title: 'Boundary Echeveria', price: '99' },
+    { ...base, id: '103', title: 'Expensive Succulent', price: 150 },
+    { ...base, id: '104', title: 'Unpriced Succulent' },
+  ]);
+  assert.deepEqual(matched.map((p) => p.id), ['101', '102']);
+});
+
+test('10 new buying guides have expected slugs, sections, FAQs, images, and 2026-12-31 dates', () => {
+  const buyingSlugs = [
+    'best-succulents-under-99-india',
+    'best-beginner-plants-india',
+    'best-balcony-plants-india',
+    'best-plant-gifts-india',
+    'best-indoor-low-light-plants-india',
+    'best-office-desk-plants-india',
+    'best-hanging-plants-india',
+    'best-colorful-succulents-india',
+    'best-cactus-plants-for-home-india',
+    'best-wedding-return-gift-plants-india',
+  ];
+
+  for (const slug of buyingSlugs) {
+    const hub = getContentHubBySlug(slug);
+    assert.ok(hub, `${slug} should exist`);
+    assert.equal(hub.image, `https://storage.googleapis.com/rosary-plant-house.firebasestorage.app/guides/buying-${slug}.jpg`);
+    assert.equal(hub.sections.length, 4, `${slug} should have exactly 4 sections`);
+    for (const section of hub.sections) {
+      assert.equal(section.body.length, 2, `${slug} section "${section.heading}" should have 2 body paragraphs`);
+    }
+    assert.equal(hub.faqs.length, 4, `${slug} should have exactly 4 FAQs`);
+    assert.equal(hub.datePublished, '2026-12-31');
+    assert.equal(hub.dateModified, '2026-12-31');
+  }
 });

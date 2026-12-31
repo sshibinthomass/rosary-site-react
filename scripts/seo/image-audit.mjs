@@ -73,6 +73,7 @@ async function auditGuideImages({ rootDir, errors, checkedAssets }) {
   const guideImagePaths = new Set(CONTENT_HUBS.map(getContentHubImage).filter(Boolean));
 
   for (const publicPath of guideImagePaths) {
+    if (/^https?:\/\//i.test(publicPath)) continue;
     const relativePath = publicRelativePath(publicPath);
     checkedAssets.push(relativePath.replaceAll(path.sep, '/'));
 

@@ -58,6 +58,6 @@ test('WhatsApp checkout message displays verified override names for 78 and 297 
   assert.doesNotMatch(message, /Aloe vera black/i);
   assert.doesNotMatch(message, /Gollum Jade/i);
   assert.match(message, /Total Plants= 6/);
-  assert.match(message, /Plants Total=INR 534/);
+  assert.match(message, /Total Price=INR 534/);
   assert.match(message, /78-2,297-1,1-3/);
 });

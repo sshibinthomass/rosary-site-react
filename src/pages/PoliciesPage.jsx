@@ -33,7 +33,7 @@ const POLICY_CARDS = [
       { label: 'Courier', value: SITE_POLICY.shipping.courier },
       {
         label: 'Charge',
-        value: SITE_POLICY.shipping.deliveryCharge,
+        value: `${SITE_POLICY.shipping.deliveryCharge} Typically ₹60–₹150 depending on location & parcel weight.`,
       },
       { label: 'Service area', value: SITE_POLICY.shipping.serviceArea },
     ],
@@ -70,7 +70,7 @@ const POLICY_CARDS = [
       { label: 'Methods', value: SITE_POLICY.payment.methods.join(', ') },
       { label: 'Cash on delivery', value: SITE_POLICY.payment.cod },
       // Page-local copy: SITE_POLICY has no payment-timing entry.
-      { label: 'When', value: 'Only after we confirm stock. Delivery charge is 10% of the order total.' },
+      { label: 'When', value: 'Only after we confirm stock and the delivery charge.' },
       {
         label: 'Support',
         // The number is the fastest way to reach us, so make it one tap.

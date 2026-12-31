@@ -1,5 +1,3 @@
-import { calculateShippingCharge } from '../utils/sitePolicy.js';
-
 export async function runVerifiedCheckout(input, dependencies) {
   const track = async (method, ...args) => {
     try {
@@ -29,7 +27,6 @@ export async function runVerifiedCheckout(input, dependencies) {
       orderId: dependencies.generateOrderId(),
       items: input.cartItems,
       totalAmount: input.total,
-      deliveryCharge: calculateShippingCharge(input.total),
       originalAmount,
       customerInfo: input.userInfo,
       userId: input.userId,

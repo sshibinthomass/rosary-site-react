@@ -22,7 +22,6 @@ import {
 } from '../config/constants';
 import { CATALOG_REFRESH_EVENT } from '../utils/catalogRefresh';
 import { normalizeCheckoutPincode } from '../utils/checkoutLocation';
-import { calculateShippingCharge } from '../utils/sitePolicy';
 import { trackBeginCheckout, trackPurchase } from '../utils/analytics';
 import { getStorefrontProductTitle, getVerifiedStoredItemName } from '../utils/productPresentation';
 import { Link } from 'react-router-dom';
@@ -142,8 +141,6 @@ export default function CartPage() {
   const discountedTotal = promoInfo ? Math.max(0, inStockTotal - promoInfo.discount) : inStockTotal;
   // The one number the summary, the free-plant card and the continue button share.
   const plantsTotal = discountedTotal;
-  const deliveryCharge = calculateShippingCharge(plantsTotal);
-  const orderTotal = plantsTotal + deliveryCharge;
   const freePlantRemaining = Math.max(0, FREE_PLANT_THRESHOLD - plantsTotal);
   const hasFreePlant = freePlantRemaining === 0;
 
@@ -699,7 +696,7 @@ export default function CartPage() {
       supportCode: checkoutResult?.supportCode || '',
       orderId: checkoutResult?.order?.orderId || '',
       itemCount: plantCount,
-      total: orderTotal,
+      total: plantsTotal,
       recordWhatsAppRetry: checkoutResult?.recordWhatsAppRetry
     });
 
@@ -707,8 +704,8 @@ export default function CartPage() {
       trackPurchase({
         transactionId: checkoutResult.order?.orderId || checkoutResult.order?.id || '',
         items: inStockItems,
-        value: orderTotal,
-        shipping: deliveryCharge,
+        value: plantsTotal,
+        shipping: checkoutResult.order?.deliveryCharge || 0,
       });
       if (checkoutResult.order) {
         setPendingOrders(prev => [
@@ -884,8 +881,8 @@ export default function CartPage() {
           </div>
 
           <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
-            {savedProfile.district || 'Your district'} is 1–2 days from dispatch. Delivery charge is
-            10% of your order total ({CURRENCY}{deliveryCharge.toLocaleString('en-IN')}), confirmed with stock on WhatsApp.
+            {savedProfile.district || 'Your district'} is 1–2 days from dispatch. The delivery charge
+            for this pincode comes on WhatsApp with your stock confirmation.
           </p>
 
           <div className="rounded-[28px] bg-[var(--bg-secondary)] p-5">
@@ -896,15 +893,9 @@ export default function CartPage() {
               </span>
             </div>
             <div className="mt-3 flex items-baseline justify-between gap-4">
-              <span className="text-sm text-[var(--text-secondary)]">Delivery charge (10%)</span>
-              <span className="text-sm font-bold text-[var(--text-primary)]">
-                {CURRENCY}{deliveryCharge.toLocaleString('en-IN')}
-              </span>
-            </div>
-            <div className="mt-3 flex items-baseline justify-between gap-4">
-              <span className="font-display text-[17px] text-[var(--text-primary)]">Order total</span>
+              <span className="font-display text-[17px] text-[var(--text-primary)]">Plants total</span>
               <span className="font-display text-[22px] text-[var(--text-primary)]">
-                {CURRENCY}{orderTotal.toLocaleString('en-IN')}
+                {CURRENCY}{plantsTotal.toLocaleString('en-IN')}
               </span>
             </div>
           </div>
@@ -1078,9 +1069,9 @@ export default function CartPage() {
           <NumberedStep index="1" title="Your cart reaches us">
             Opens WhatsApp with the list filled in. Nothing is charged.
           </NumberedStep>
-          <NumberedStep index="2" title="We confirm stock on WhatsApp">
-            Delivery charge is 10% of your order total. We confirm stock — usually within the hour,
-            9 AM to 9 PM.
+          <NumberedStep index="2" title="We tell you the delivery charge">
+            It depends on your location, so we confirm it with stock — usually within the hour, 9 AM
+            to 9 PM.
           </NumberedStep>
           <NumberedStep index="3" title="You pay the total">
             Plants plus delivery, by GPay, PayTM, PhonePe or net banking. No cash on delivery.
@@ -1354,16 +1345,16 @@ export default function CartPage() {
             )}
 
             <div className="flex justify-between gap-4 py-2.5">
-              <span className="text-sm text-[var(--text-secondary)]">Delivery charge (10%)</span>
-              <span className="text-right text-[13px] font-bold text-[var(--text-primary)]">
-                {CURRENCY}{deliveryCharge.toLocaleString('en-IN')}
+              <span className="text-sm text-[var(--text-secondary)]">Delivery charge</span>
+              <span className="text-right text-[13px] text-[var(--text-secondary)]">
+                We tell you on WhatsApp<br />before you pay
               </span>
             </div>
 
             <div className="flex items-baseline justify-between gap-4">
-              <span className="font-display text-lg text-[var(--text-primary)]">Order total</span>
+              <span className="font-display text-lg text-[var(--text-primary)]">Plants total</span>
               <span className="font-display text-2xl text-[var(--text-primary)]">
-                {CURRENCY}{orderTotal.toLocaleString('en-IN')}
+                {CURRENCY}{plantsTotal.toLocaleString('en-IN')}
               </span>
             </div>
 
@@ -1371,7 +1362,7 @@ export default function CartPage() {
               <button
                 type="button"
                 onClick={() => {
-                  trackBeginCheckout(inStockItems, orderTotal);
+                  trackBeginCheckout(inStockItems, plantsTotal);
               setShowCheckout(true);
                   setTimeout(() => {
                     checkoutRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1379,7 +1370,7 @@ export default function CartPage() {
                 }}
                 className="btn btn-primary w-full !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]"
               >
-                Continue · {CURRENCY}{orderTotal.toLocaleString('en-IN')}
+                Continue · {CURRENCY}{plantsTotal.toLocaleString('en-IN')}
               </button>
               <p className="mt-2 text-center text-xs text-[var(--text-secondary)]">
                 Nothing is charged yet
@@ -1402,8 +1393,8 @@ export default function CartPage() {
           </div>
 
           <p className="mt-4 text-[13px] leading-relaxed text-[var(--text-secondary)]">
-            Plants ship bare-root, no pot unless the listing says so. Delivery charge is 10% of the
-            order total, confirmed with stock on WhatsApp before you pay.
+            Plants ship bare-root, no pot unless the listing says so. Delivery is charged at cost and we
+            tell you the amount on WhatsApp before you pay.
           </p>
         </aside>
       </div>
@@ -1413,7 +1404,7 @@ export default function CartPage() {
           <button
             type="button"
             onClick={() => {
-              trackBeginCheckout(inStockItems, orderTotal);
+              trackBeginCheckout(inStockItems, plantsTotal);
               setShowCheckout(true);
               setTimeout(() => {
                 checkoutRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1421,7 +1412,7 @@ export default function CartPage() {
             }}
             className="btn btn-primary w-full !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]"
           >
-            Continue · {CURRENCY}{orderTotal.toLocaleString('en-IN')}
+            Continue · {CURRENCY}{plantsTotal.toLocaleString('en-IN')}
           </button>
           <p className="mt-2 text-center text-xs text-[var(--text-secondary)]">
             Nothing is charged yet

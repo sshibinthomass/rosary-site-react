@@ -71,7 +71,6 @@ export async function createOrder(orderData) {
         imageUrl: item.imageUrl || null
       })),
       totalAmount: orderData.totalAmount,
-      ...(Number.isFinite(orderData.deliveryCharge) ? { deliveryCharge: orderData.deliveryCharge } : {}),
       totalItems: orderData.items.reduce((sum, item) => sum + item.quantity, 0),
 
       // Promo / discount

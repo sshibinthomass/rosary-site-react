@@ -409,8 +409,8 @@ export const STOREFRONT_IDENTITY_OVERRIDES = {
     category: 'Creeper',
   },
   '126': {
-    title: "Golden Bird's Nest Snake Plant",
-    commonName: "Golden Bird's Nest Snake Plant",
+    title: 'Golden Hahnii Snake Plant',
+    commonName: 'Golden Hahnii Snake Plant',
   },
   '127': {
     title: 'Aeonium Silver',

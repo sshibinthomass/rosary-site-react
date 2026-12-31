@@ -555,82 +555,6 @@ function buildTroubleshootingProblems(troubleshooting = {}, product = {}) {
   }).filter(Boolean);
 }
 
-export const DEFAULT_SAFETY_PRECAUTION =
-  'Toxicity varies by plant and is not confirmed for this variety — keep out of reach of pets and children and check with us before placing it where they can chew or ingest it.';
-
-/**
- * Supported per-plant safety fields. Checked in order per item:
- * - `careGuide.toxicity` (falls back to `product.toxicity`)
- * - `careGuide.petSafety`
- * - `product.petSafe` (boolean formatted as Yes/No, or string)
- * - `careGuide.safetyNotes`
- *
- * When any supported field contains a non-empty value,
- * `buildProductCareSections()` renders a "Pet & child safety" section with
- * that exact data. Otherwise it renders `DEFAULT_SAFETY_PRECAUTION`.
- */
-export const SUPPORTED_SAFETY_FIELDS = Object.freeze([
-  'careGuide.toxicity',
-  'product.toxicity',
-  'careGuide.petSafety',
-  'product.petSafe',
-  'careGuide.safetyNotes',
-]);
-
-function cleanSafetyValue(value) {
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-  if (typeof value !== 'string') return '';
-  const clean = compactText(value);
-  if (!clean || /^(?:n\/a|na|null|undefined|-|—)$/i.test(clean)) return '';
-  return clean;
-}
-
-/**
- * Extract per-plant pet and child safety items from supported fields without
- * inventing toxicity claims. Falls back to `DEFAULT_SAFETY_PRECAUTION` when no
- * per-plant data is present.
- */
-export function getProductSafetyInfo(product = {}) {
-  const safeProduct = product && typeof product === 'object' ? product : {};
-  const careGuide = safeProduct.careGuide || {};
-  const items = [];
-
-  const toxicity = cleanSafetyValue(careGuide.toxicity) || cleanSafetyValue(safeProduct.toxicity);
-  if (toxicity) {
-    items.push({ label: 'Toxicity', key: 'toxicity', value: toxicity });
-  }
-
-  const petSafety = cleanSafetyValue(careGuide.petSafety);
-  if (petSafety) {
-    items.push({ label: 'Pet safety', key: 'petSafety', value: petSafety });
-  }
-
-  const petSafe = cleanSafetyValue(safeProduct.petSafe);
-  if (petSafe) {
-    items.push({ label: 'Pet safe', key: 'petSafe', value: petSafe });
-  }
-
-  const safetyNotes = cleanSafetyValue(careGuide.safetyNotes);
-  if (safetyNotes) {
-    items.push({ label: 'Safety notes', key: 'safetyNotes', value: safetyNotes });
-  }
-
-  if (items.length > 0) {
-    return { hasSpecificData: true, items };
-  }
-
-  return {
-    hasSpecificData: false,
-    items: [
-      {
-        label: 'Pet & child safety',
-        key: 'safetyPrecaution',
-        value: DEFAULT_SAFETY_PRECAUTION,
-      },
-    ],
-  };
-}
-
 export function buildProductCareSections(product = {}) {
   const safeProduct = product && typeof product === 'object' ? product : {};
   const careGuide = safeProduct.careGuide || {};
@@ -640,13 +564,6 @@ export function buildProductCareSections(product = {}) {
     title: section.title,
     items: buildCareItems(careGuide, section.items),
   })).filter((section) => section.items.length > 0);
-
-  const safetyInfo = getProductSafetyInfo(safeProduct);
-  careSections.push({
-    id: 'pet-child-safety',
-    title: 'Pet & child safety',
-    items: safetyInfo.items,
-  });
 
   const problems = buildTroubleshootingProblems(troubleshooting, safeProduct);
   if (problems.length > 0) {

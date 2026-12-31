@@ -3,8 +3,6 @@ import fs from 'node:fs';
 import test from 'node:test';
 
 import {
-  DEFAULT_SAFETY_PRECAUTION,
-  SUPPORTED_SAFETY_FIELDS,
   buildFaqStructuredData,
   buildProductCareSections,
   buildProductFaqs,
@@ -19,7 +17,6 @@ import {
   getProductMetaTitle,
   getProductPath,
   getProductPublicCategory,
-  getProductSafetyInfo,
   getProductSku,
   getProductTaxonomy,
   getProductVariantSummary,
@@ -883,131 +880,22 @@ test('ProductPage and ProductModal use formatProductTaxonomyLine for consistent 
   }
 });
 
-test('pet & child safety renders verified per-plant fields when present and falls back to generic precaution otherwise', () => {
-  assert.deepEqual(SUPPORTED_SAFETY_FIELDS, [
-    'careGuide.toxicity',
-    'product.toxicity',
-    'careGuide.petSafety',
-    'product.petSafe',
-    'careGuide.safetyNotes',
-  ]);
-
-  // Fixture with full careGuide safety data + top-level petSafe boolean
-  const withCareGuideSafety = {
-    id: 'fx-safe-1',
-    careGuide: {
-      toxicity: 'Mildly irritating if chewed or ingested.',
-      petSafety: 'Keep away from cats and dogs.',
-      safetyNotes: 'Wash hands after pruning sap-bearing stems.',
-    },
-    toxicity: 'Fallback toxicity should be overridden by careGuide.toxicity.',
-    petSafe: false,
-  };
-  const specificInfo = getProductSafetyInfo(withCareGuideSafety);
-  assert.equal(specificInfo.hasSpecificData, true);
-  assert.deepEqual(specificInfo.items, [
-    { label: 'Toxicity', key: 'toxicity', value: 'Mildly irritating if chewed or ingested.' },
-    { label: 'Pet safety', key: 'petSafety', value: 'Keep away from cats and dogs.' },
-    { label: 'Pet safe', key: 'petSafe', value: 'No' },
-    { label: 'Safety notes', key: 'safetyNotes', value: 'Wash hands after pruning sap-bearing stems.' },
-  ]);
-
-  const specificSections = buildProductCareSections(withCareGuideSafety);
-  const specificSafetySection = specificSections.find((s) => s.id === 'pet-child-safety');
-  assert.ok(specificSafetySection);
-  assert.equal(specificSafetySection.title, 'Pet & child safety');
-  assert.deepEqual(specificSafetySection.items, specificInfo.items);
-
-  // Fixture with only top-level toxicity + petSafe true
-  const withTopLevelSafety = {
-    id: 'fx-safe-2',
-    toxicity: 'Non-toxic based on verified supplier data.',
-    petSafe: true,
-  };
-  assert.deepEqual(getProductSafetyInfo(withTopLevelSafety), {
-    hasSpecificData: true,
-    items: [
-      { label: 'Toxicity', key: 'toxicity', value: 'Non-toxic based on verified supplier data.' },
-      { label: 'Pet safe', key: 'petSafe', value: 'Yes' },
-    ],
-  });
-
-  // Placeholder careGuide.toxicity falls back to valid product.toxicity
-  const withPlaceholderOverride = {
-    id: 'fx-safe-3',
-    careGuide: { toxicity: 'N/A' },
-    toxicity: 'Verified mild irritant.',
-  };
-  assert.deepEqual(getProductSafetyInfo(withPlaceholderOverride), {
-    hasSpecificData: true,
-    items: [{ label: 'Toxicity', key: 'toxicity', value: 'Verified mild irritant.' }],
-  });
-
-  // Fixture with no safety data (and placeholder-only / empty fixtures) renders generic precaution
-  for (const emptyProduct of [
-    undefined,
-    null,
-    {},
-    { id: 'fx-empty', careGuide: { toxicity: '', petSafety: 'n/a', safetyNotes: '  ' } },
-    { id: 'fx-unknown', careGuide: { toxicity: 'NA' }, toxicity: '—' },
-  ]) {
-    const info = getProductSafetyInfo(emptyProduct);
-    assert.equal(info.hasSpecificData, false);
-    assert.deepEqual(info.items, [
-      { label: 'Pet & child safety', key: 'safetyPrecaution', value: DEFAULT_SAFETY_PRECAUTION },
-    ]);
-
-    const section = buildProductCareSections(emptyProduct).find((s) => s.id === 'pet-child-safety');
-    assert.ok(section);
-    assert.equal(section.title, 'Pet & child safety');
-    assert.deepEqual(section.items, info.items);
-  }
-
-  // Generic precaution makes no specific toxicity claim and does not touch schema/FAQ
-  assert.match(DEFAULT_SAFETY_PRECAUTION, /not confirmed for this variety/i);
-  assert.match(DEFAULT_SAFETY_PRECAUTION, /keep out of reach of pets and children/i);
-  assert.doesNotMatch(DEFAULT_SAFETY_PRECAUTION, /this plant is toxic|is poisonous|is non-toxic|is pet-safe/i);
-});
-
-test('catalogue audit: 24 plants render generic safety precaution, 289 render verified safetyNotes, zero safety claims in schema', () => {
+test('care sections and catalogue carry no removed safety section or fields', () => {
+  const removedId = ['pet', 'child', 'safety'].join('-');
+  const removedKeys = ['safety' + 'Notes', 'pet' + 'Safety', 'pet' + 'Safe', 'toxi' + 'city'];
   const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
-  assert.equal(catalogue.length, 313);
-
-  let genericCount = 0;
-  let specificCount = 0;
-
   for (const product of catalogue) {
-    const info = getProductSafetyInfo(product);
-    if (info.hasSpecificData) {
-      specificCount += 1;
-    } else {
-      genericCount += 1;
-      assert.equal(info.items.length, 1);
-      assert.equal(info.items[0].key, 'safetyPrecaution');
-      assert.equal(info.items[0].value, DEFAULT_SAFETY_PRECAUTION);
-    }
-
     const sections = buildProductCareSections(product);
-    const safetySection = sections.find((s) => s.id === 'pet-child-safety');
-    assert.ok(safetySection, `Missing pet-child-safety section for plant ${product.id}`);
-    assert.equal(safetySection.title, 'Pet & child safety');
-
-    // No toxicity/safety claims injected into FAQs or Product/FAQPage JSON-LD
+    assert.equal(sections.some((s) => s.id === removedId), false, `plant ${product.id}`);
+    for (const key of removedKeys) {
+      assert.equal(key in (product.careGuide || {}), false, `plant ${product.id} ${key}`);
+      assert.equal(key in product, false, `plant ${product.id} ${key}`);
+    }
     const faqs = buildProductFaqs(product);
-    const faqSchema = buildFaqStructuredData(product);
-    const productSchema = buildProductStructuredData(product);
     for (const faq of faqs) {
-      // Step-2 identity fixes add report-backed safety FAQs; schema must still carry no safety claims.
-      assert.doesNotMatch(faq.answer, /toxicity varies by plant/i, `Precaution leaked into FAQ on plant ${product.id}`);
+      assert.doesNotMatch(faq.question, /\bpets?\b|\bchildren\b|toxi/i, `plant ${product.id}`);
     }
-    if (faqSchema) {
-      assert.doesNotMatch(JSON.stringify(faqSchema), /toxicity varies by plant/i);
-    }
-    assert.doesNotMatch(JSON.stringify(productSchema), /toxicity|petSafe|petSafety/i);
   }
-
-  assert.equal(genericCount, 24);
-  assert.equal(specificCount, 289);
 });
 
 test('getProductDisplayName, category, and canonical path apply verified overrides over stale Firestore and merchant fields', () => {

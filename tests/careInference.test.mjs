@@ -242,20 +242,6 @@ test('care section blurbs cover the sections the read-more rows render', () => {
     'First sentence here.'
   );
 
-  assert.equal(
-    getCareSectionBlurb({
-      id: 'pet-child-safety',
-      items: [{ key: 'safetyPrecaution', value: 'Toxicity varies by plant and is not confirmed.' }],
-    }),
-    'Keep out of reach until confirmed for this variety'
-  );
-  assert.equal(
-    getCareSectionBlurb({
-      id: 'pet-child-safety',
-      items: [{ key: 'toxicity', value: 'Mildly irritating if chewed. Keep away from pets.' }],
-    }),
-    'Mildly irritating if chewed.'
-  );
 });
 
 test('the home page spot entries carry the shop query that produces their list', () => {

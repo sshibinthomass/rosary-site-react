@@ -36,7 +36,6 @@ import {
 } from '../scripts/generate-seo-artifacts.js';
 import { CONTENT_HUBS, getContentHubBySlug } from '../src/utils/contentHubs.js';
 import {
-  DEFAULT_SAFETY_PRECAUTION,
   buildProductFaqs,
   buildProductStructuredData,
   getProductSku,
@@ -1452,61 +1451,20 @@ test('static product HTML renders labeled taxonomy under H1 for plants 1, 32, 58
   assert.doesNotMatch(minimalHtml, /Scientific name:|Family:|Genus:/);
 });
 
-test('static product HTML renders Pet & child safety precaution by default and exact data when provided', () => {
+test('static product HTML carries no removed safety section', () => {
   const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
   const byId = new Map(catalogue.map((item) => [String(item.id), item]));
-
-  for (const id of ['58', '71', '78']) {
-    const product = byId.get(id);
-    assert.ok(product, `Expected plant ${id} in src/data/products.json`);
-
+  const removedTitle = ['Pet', '&', 'child', 'safety'].join(' ');
+  for (const id of ['1', '32', '58']) {
     const html = buildStaticProductHtml({
       indexHtml: appShellHtml,
-      product,
+      product: byId.get(id),
       baseUrl: 'https://rosaryplanthouse.com',
     });
-
-    const sectionMatch = html.match(
-      /<section class="seo-product-care-section">\s*<h2>Pet &amp; child safety<\/h2>\s*<dl>[\s\S]*?<\/dl>\s*<\/section>/
-    );
-    assert.ok(sectionMatch, `Expected Pet & child safety section in static HTML for plant ${id}`);
-    const decoded = decodeHtmlEntities(sectionMatch[0]);
-    assert.ok(decoded.includes(DEFAULT_SAFETY_PRECAUTION));
-
-    // Confirm JSON-LD scripts contain no toxicity/pet-safety claims
-    const jsonLdMatches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
-    assert.ok(jsonLdMatches.length > 0);
-    for (const match of jsonLdMatches) {
-      assert.doesNotMatch(match[1], /toxicity varies by plant|petSafe|petSafety/i);
-    }
+    assert.equal(html.includes(removedTitle), false, `plant ${id}`);
+    assert.equal(html.includes(removedTitle.replace('&', '&amp;')), false, `plant ${id}`);
   }
-
-  // Fixture with per-plant safety data renders that exact data instead of generic precaution
-  const withSafetyHtml = buildStaticProductHtml({
-    indexHtml: appShellHtml,
-    product: {
-      ...byId.get('1'),
-      careGuide: {
-        ...byId.get('1').careGuide,
-        toxicity: 'Mild irritant if ingested.',
-        safetyNotes: 'Keep on a high shelf.',
-      },
-      petSafe: false,
-    },
-    baseUrl: 'https://rosaryplanthouse.com',
-  });
-  const specificSectionMatch = withSafetyHtml.match(
-    /<section class="seo-product-care-section">\s*<h2>Pet &amp; child safety<\/h2>\s*<dl>[\s\S]*?<\/dl>\s*<\/section>/
-  );
-  assert.ok(specificSectionMatch);
-  const specificDecoded = decodeHtmlEntities(specificSectionMatch[0]);
-  assert.ok(specificDecoded.includes('Mild irritant if ingested.'));
-  assert.ok(specificDecoded.includes('Keep on a high shelf.'));
-  assert.ok(specificDecoded.includes('<dt>Pet safe</dt>'));
-  assert.ok(specificDecoded.includes('<dd>No</dd>'));
-  assert.equal(specificDecoded.includes(DEFAULT_SAFETY_PRECAUTION), false);
 });
-
 test('stale Firebase and Merchant feed merges never leak old false names or categories for override plants (78/297/48/32/104)', () => {
   const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
   const byId = new Map(catalogue.map((item) => [String(item.id), item]));

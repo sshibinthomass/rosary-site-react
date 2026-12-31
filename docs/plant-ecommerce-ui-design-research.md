@@ -391,7 +391,6 @@ Data:
 - Cache product pages per category.
 - Add explicit product metadata for future filters:
   - isBeginnerFriendly
-  - isPetSafe
   - bestLocation
   - stockUrgency
   - transitRegionNotes

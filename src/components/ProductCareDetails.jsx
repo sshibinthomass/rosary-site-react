@@ -35,7 +35,6 @@ const READ_MORE_TITLES = Object.freeze({
   'maintenance-propagation': 'Maintenance and propagation',
   'seasonal-care': 'Seasonal care',
   'india-notes': 'Growing in India',
-  'pet-child-safety': 'Pet & child safety',
   'common-problems': 'Common problems',
   'recovery-tips': 'Recovery tips',
 });

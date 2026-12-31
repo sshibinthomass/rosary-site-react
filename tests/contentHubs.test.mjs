@@ -25,7 +25,7 @@ const rootDir = path.resolve('.');
 test('content hubs cover priority SEO and AI-answer themes', () => {
   const slugs = CONTENT_HUBS.map((hub) => hub.slug);
 
-  assert.ok(CONTENT_HUBS.length >= 27, 'high-intent static content hubs should exist');
+  assert.ok(CONTENT_HUBS.length >= 35, 'high-intent static content hubs should exist');
   assert.equal(new Set(slugs).size, slugs.length, 'content hub slugs should be unique');
   assert.ok(slugs.includes('succulents-in-india'));
   assert.ok(slugs.includes('low-water-balcony-plants'));
@@ -51,6 +51,14 @@ test('content hubs cover priority SEO and AI-answer themes', () => {
   assert.ok(slugs.includes('plant-delivery-kolkata'));
   assert.ok(slugs.includes('vishnu-kamal-kuberakshi-succulents-india'));
   assert.ok(slugs.includes('succulent-return-gifts-india'));
+  assert.ok(slugs.includes('succulent-watering-guide-india'));
+  assert.ok(slugs.includes('succulent-soil-mix-india'));
+  assert.ok(slugs.includes('succulent-propagation-guide'));
+  assert.ok(slugs.includes('succulent-sunlight-leggy-growth'));
+  assert.ok(slugs.includes('jade-plant-care-india'));
+  assert.ok(slugs.includes('snake-plant-care-india'));
+  assert.ok(slugs.includes('echeveria-care-india'));
+  assert.ok(slugs.includes('haworthia-care-india'));
 });
 
 test('each content hub has crawlable answer sections, FAQs, and canonical path data', () => {
@@ -141,7 +149,7 @@ test('product related SEO links resolve known plant categories, care guides, and
   ]);
   assert.deepEqual(links.problemGuides, [
     { label: 'Succulent Root Rot Fix: Save Overwatered Plants in India', path: '/guides/root-rot-succulent-care' },
-    { label: 'Indoor Succulent Care for Indian Apartments', path: '/guides/indoor-succulent-care' },
+    { label: 'Succulent Sunlight & Leggy Growth Fix for Indian Homes', path: '/guides/succulent-sunlight-leggy-growth' },
   ]);
   assert.deepEqual(links.products, [
     { label: 'Bergeranthus (Yellow-Flowering Mesemb)', path: '/plant/2-bergeranthus-yellow-flowering-mesemb/' },

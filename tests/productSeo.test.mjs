@@ -589,7 +589,7 @@ test('all 313 catalogue canonical SKUs are unique, complete, uppercase, and free
 
   const byId = new Map(catalogue.map((p) => [String(p.id), p]));
   assert.equal(getProductSku(byId.get('1')), 'RPH-1-SEMPERVIVUM-TECTORUM');
-  assert.equal(getProductSku(byId.get('4')), 'RPH-4-COOPER-S-HAWORTHIA');
+  assert.equal(getProductSku(byId.get('4')), 'RPH-4-LIME-WINDOW-HAWORTHIA-TYPE');
   assert.equal(getProductSku(byId.get('10')), 'RPH-10-LIFESAVER-CACTUS');
   assert.equal(getProductSku(byId.get('32')), 'RPH-32-SPIDER-ALOE');
   assert.equal(getProductSku(byId.get('105')), 'RPH-105-VARIEGATED-IRIS');

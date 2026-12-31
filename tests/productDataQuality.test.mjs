@@ -55,7 +55,7 @@ const REVIEWED_TITLE_DECISIONS = {
   58: 'Resnova sp.',
   104: 'Christmas Cactus',
   116: 'Tuberculate Gasteraloe',
-  129: 'California Sunset Graptosedum',
+  129: 'Peach Graptosedum',
   160: 'Echeveria (Big)',
   172: 'Green-Tipped Pygmyweed',
   226: 'Tradescantia spathacea',

@@ -1703,6 +1703,594 @@ const RAW_CONTENT_HUBS = [
     ],
     relatedHubSlugs: ['vishnu-kamal-kuberakshi-succulents-india', 'lakshmi-kamal-care-india', 'best-online-plant-store-south-india', 'ceramic-pot-succulents'],
   },
+  {
+    slug: 'succulent-watering-guide-india',
+    title: 'How Often to Water Succulents in India: Watering Guide',
+    h1: 'How often to water succulents in India: soak-and-dry seasonal guide',
+    metaDescription: 'Learn how often to water succulents in India using soak-and-dry cycles, pot checks, overwatering signs, and summer, monsoon & winter adjustments.',
+    intro: 'Watering is where most succulent collections succeed or fail in Indian homes. Because succulent leaves and stems already store moisture, watering on a fixed calendar schedule often leaves roots sitting in damp potting mix. Learning how to read your soil, pot material, leaf firmness and local weather lets you water deeply and safely across dry summers, humid monsoons and cool winters.',
+    answer: 'Water succulents in India using the soak-and-dry method: drench the potting mix thoroughly until excess water exits the drainage hole, then wait until the entire pot dries completely before watering again. Typical gaps range from 5–10 days in hot dry summer weather to 14–25+ days in humid monsoons or cool winter rooms, depending on pot size, soil mix and airflow.',
+    image: GUIDE_IMAGE_ASSETS.ceramic,
+    imageAlt: 'Potted succulents in ceramic planters illustrating safe watering routines for Indian homes',
+    productFilters: {
+      categories: ['Succulent', 'Echeveria', 'Haworthia', 'Jade', 'Crassula', 'Sedum', 'Aloe', 'Cactus'],
+      keywords: ['succulent', 'echeveria', 'haworthia', 'jade', 'crassula', 'sedum', 'aloe', 'cactus'],
+      watering: ['Low', 'Moderate/Medium', 'Moderate', 'Medium'],
+    },
+    sections: [
+      {
+        heading: 'How the soak-and-dry method actually works',
+        body: [
+          'Frequent tiny splashes keep only the top centimetre moist while leaving lower roots dry or suffocating the collar in constant dampness. Instead, pour water slowly around the soil rim until it flows cleanly from the bottom drainage hole, then empty the saucer after ten minutes so the pot never stands in runoff.',
+          'Before watering again, check moisture below the surface rather than trusting a dry top crust. Push a dry wooden skewer or toothpick deep into the potting mix; if damp soil clings to the wood, wait a few more days and test again.',
+        ],
+        bullets: [
+          'Water the potting mix around the base rather than pouring over tight leaf crowns.',
+          'Always empty drip trays after watering so roots can pull fresh air back into the soil.',
+          'Skip watering altogether if the pot still feels noticeably heavy when lifted.',
+        ],
+      },
+      {
+        heading: 'Signs of overwatering vs underwatering',
+        body: [
+          'Overwatered succulents develop soft, translucent or yellowing lower leaves that fall off with a gentle touch, and the stem base may darken or feel spongy. Paradoxically, a plant with rotted roots can also look wrinkled because damaged roots can no longer draw up water.',
+          'Genuine underwatering shows up as thin, deflated, slightly wrinkled leaves that still feel firm and matte rather than mushy or see-through. Once watered deeply in an airy mix, a thirsty succulent usually plumps back up within two to four days.',
+        ],
+        bullets: [
+          'Translucent, mushy or blackened lower leaves signal excess moisture or root rot.',
+          'Slightly puckered, papery or curling lower leaves in bone-dry soil indicate thirst.',
+          'When unsure between the two, check root firmness before adding more water.',
+        ],
+      },
+      {
+        heading: 'How pot size, material and mix change watering gaps',
+        body: [
+          'Two identical plants on the same balcony can need completely different watering intervals. Small unglazed terracotta pots dry quickly through their porous walls, whereas glazed ceramic, plastic or oversized pots hold moisture near the centre for much longer.',
+          'A gritty mineral-heavy mix dries far faster than dense garden soil or heavy cocopeat. Matching your pot size closely to the root ball prevents unused pockets of wet soil from lingering around the roots.',
+        ],
+      },
+      {
+        heading: 'Indian seasonal watering ranges: summer, monsoon and winter',
+        body: [
+          'In dry Indian summers (March to June), warm wind and bright balcony light can dry small gritty pots in roughly 5–10 days, though indoor or shaded pots still take longer. Water early in the morning or after sunset so roots are not steamed in hot midday pots.',
+          'During monsoon (June to September, and October to December in Northeast monsoon zones), high humidity slows evaporation sharply—stretch gaps to 14–21+ days and count any rain splash as watering. In winter, cooler temperatures and shorter days slow growth for many varieties, so intervals often widen to 12–25 days depending on pot size, mix and local weather.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Should succulents be watered every day in Indian summers?',
+        answer: 'No. Even in hot Indian summers, daily watering keeps roots wet and invites rot. Water deeply only after the potting mix dries through, which is typically every 5–10 days in gritty balcony pots and longer indoors.',
+      },
+      {
+        question: 'Is bottom watering better than top watering for succulents?',
+        answer: 'Bottom watering works well for tight rosettes like Echeveria because it keeps leaves dry, provided the pot has a drainage hole and you remove it once the surface darkens. Top watering is equally effective when aimed at the soil edge and followed by good drainage.',
+      },
+      {
+        question: 'Can I mist succulents instead of watering the soil?',
+        answer: 'No. Misting wets the leaves without hydrating the deep roots and encourages fungal marks or crown rot, especially in humid Indian weather or still indoor rooms.',
+      },
+      {
+        question: 'How do I know if my succulent is ready for water without guessing?',
+        answer: 'Combine two checks: insert a dry wooden skewer deep into the pot to confirm the mix is completely dry, and gently feel the lower leaves for slight softness or light wrinkling.',
+      },
+    ],
+    relatedHubSlugs: ['succulent-soil-mix-india', 'root-rot-succulent-care', 'monsoon-succulent-care', 'succulents-in-india'],
+  },
+  {
+    slug: 'succulent-soil-mix-india',
+    title: 'Best Soil Mix for Succulents in India: Drainage Guide',
+    h1: 'Best soil mix for succulents in India: gritty components & drainage guide',
+    metaDescription: 'Build a fast-draining succulent soil mix in India using coarse sand, perlite, pumice or cinder, with cocopeat cautions, drainage tips and repotting signs.',
+    intro: 'A forgiving succulent routine starts below the rim of the pot. Most succulent losses in Indian cities happen not because a plant is fragile, but because ordinary red garden soil or heavy cocopeat stays soggy long after watering. Building a loose, gritty potting mix with locally available mineral aggregates lets water pass through rapidly while keeping air pockets open around delicate roots.',
+    answer: 'The best soil mix for succulents in India combines roughly 60–75% mineral grit (such as pumice, cinder, perlite or washed coarse river sand) with 25–40% light organic matter (sifted compost or leaf mould). Always pair this mix with a pot that has a clear drainage hole, and avoid dense garden clay or cocopeat-heavy blends in humid climates.',
+    image: GUIDE_IMAGE_ASSETS.delivery,
+    imageAlt: 'Potting bench and succulent care supplies for building fast-draining soil mixes in India',
+    productFilters: {
+      categories: ['Succulent', 'Cactus', 'Echeveria', 'Haworthia', 'Jade', 'Crassula', 'Aloe', 'Sedum'],
+      keywords: ['succulent', 'cactus', 'echeveria', 'haworthia', 'jade', 'crassula', 'aloe', 'sedum'],
+      watering: ['Low', 'Moderate/Medium', 'Moderate', 'Medium'],
+    },
+    sections: [
+      {
+        heading: 'Why regular Indian garden soil and pure cocopeat cause trouble',
+        body: [
+          'Standard Indian nursery red earth, black clay and alluvial garden soil compact tightly inside small pots once watered a few times. As the particles pack together, air space disappears, water drains sluggishly, and roots suffocate before rotting.',
+          'Cocopeat is widely sold in India because it is lightweight, but it behaves like a sponge. While a small fraction (10–15%) can help in very hot, dry summer balconies, cocopeat-dominant mixes stay damp for weeks in coastal humidity or monsoon weather and frequently trigger stem rot.',
+        ],
+        bullets: [
+          'Avoid sticky garden clay, fine construction sand and unmixed cocopeat bricks.',
+          'Rinse coarse river sand thoroughly so fine silt does not turn into cement at the bottom of the pot.',
+          'Remember that a gritty mix should crumble apart when squeezed in your hand rather than forming a wet clump.',
+        ],
+      },
+      {
+        heading: 'Gritty mix ingredients easily available in India',
+        body: [
+          'You do not need imported potting blends to grow strong succulents. Across Indian nurseries and online garden suppliers, reliable mineral components include horticultural perlite, pumice, sifted cinder (lava grit), washed coarse river sand (2–4 mm grain) and small horticultural charcoal bits.',
+          'Blend 60–75% of these inorganic materials with 25–40% sifted vermicompost, leaf mould or light coco-compost. Lean toward the higher grit end (70%+) for rosette succulents, cacti and humid coastal cities, and closer to 60% grit for leafy Jade or dry inland balconies.',
+        ],
+        bullets: [
+          'Pumice or cinder: porous, weighty, does not float during watering and holds helpful air pockets.',
+          'Perlite: lightweight and widely available, best mixed with heavier grit so it does not wash to the top.',
+          'Horticultural charcoal chips: small amounts help keep the root zone airy and fresh.',
+        ],
+      },
+      {
+        heading: 'Drainage holes, pot depth and when to repot',
+        body: [
+          'Even the best gritty mix fails inside a sealed container with no exit for excess water. Always plant directly into a pot with at least one clear drainage hole, using terracotta or slotted plastic pots when airflow is limited. Adding pebbles to the bottom of a hole-less pot does not create drainage—it only raises the wet zone closer to the roots.',
+          'Repot succulents every 1–2 years or whenever roots poke steadily through the drainage hole, water runs straight down the gap between soil and pot wall, or old organic soil has broken down into dense dust. After repotting, wait 3–5 days before watering so tiny bruised roots can seal cleanly.',
+        ],
+      },
+      {
+        heading: 'Adjusting your soil mix for Indian seasons and climates',
+        body: [
+          'During hot, dry Indian summers (April to June), an ultra-rocky mix in a tiny terracotta pot may dry in just a few days on a breezy balcony; monitor leaf firmness and water deeply when dry rather than switching to heavy clay. In monsoon, the extra mineral grit protects roots when humidity stays above 80% for days at a time.',
+          'Mild autumn or early spring and cool winter days (depending on your region) are the calmest windows to refresh tired soil. Avoid repotting stressed succulents during peak 42°C summer heatwaves or continuous monsoon downpours unless you are rescuing a plant from root rot.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can I grow succulents in normal garden soil mixed with sand?',
+        answer: 'Ordinary garden clay mixed with fine sand often hardens like mortar over time. Use washed coarse river sand (2–4 mm grit) combined with perlite, pumice or cinder and light compost instead of heavy garden clay.',
+      },
+      {
+        question: 'Is cocopeat bad for succulents in India?',
+        answer: 'Pure or high-ratio cocopeat holds too much water for most succulents, especially in humid cities and during monsoon. If used at all, keep cocopeat to a small share inside a mix that is mostly mineral grit.',
+      },
+      {
+        question: 'How do I test if my succulent soil drains fast enough?',
+        answer: 'Water the pot thoroughly over a sink or balcony drain. Water should begin dripping out of the drainage hole within a few seconds rather than pooling on the surface for half a minute.',
+      },
+      {
+        question: 'Should I water right after repotting into fresh gritty soil?',
+        answer: 'Usually wait 3–5 days after repotting into dry gritty mix. This short dry pause lets minor root breaks callus over and lowers the chance of rot.',
+      },
+    ],
+    relatedHubSlugs: ['succulent-watering-guide-india', 'root-rot-succulent-care', 'monsoon-succulent-care', 'succulents-in-india'],
+  },
+  {
+    slug: 'succulent-propagation-guide',
+    title: 'Succulent Propagation Guide for India: Leaf, Stem & Pups',
+    h1: 'Succulent propagation guide: leaf, stem-cutting and offset methods in India',
+    metaDescription: 'Propagate succulents in India by leaf, stem cutting or offsets with callusing steps, genus tips, watering care for babies and realistic rooting timelines.',
+    intro: 'Multiplying succulents at home is one of the most rewarding parts of growing them, and it also gives you a reliable backup when a plant stretches or faces monsoon stress. Different genera respond best to different propagation methods—some sprout easily from a single fallen leaf, while others only succeed from stem cuttings or side offsets.',
+    answer: 'Succulents are propagated by three main methods: whole-leaf propagation (for Echeveria, Sedum and Jade), stem cuttings (for leggy or branching succulents), and dividing offsets or pups (for Haworthia, Aloe and Sempervivum). Always let cut surfaces callus for 2–5 days in dry shade before placing them on airy mix, and expect roots in roughly 2–6 weeks depending on genus and weather.',
+    image: GUIDE_IMAGE_ASSETS.group,
+    imageAlt: 'Cluster of rosette succulents and offsets for Rosary Plant House propagation guide',
+    productFilters: {
+      categories: ['Succulent', 'Echeveria', 'Sedum', 'Jade', 'Crassula', 'Haworthia', 'Aloe'],
+      keywords: ['succulent', 'echeveria', 'sedum', 'jade', 'crassula', 'haworthia', 'aloe', 'sempervivum'],
+      watering: ['Low', 'Moderate/Medium', 'Moderate', 'Medium'],
+    },
+    sections: [
+      {
+        heading: 'Choosing the right method for each succulent genus',
+        body: [
+          'Not every succulent propagates from a single leaf. Plump-leaved Echeveria, Graptopetalum, Sedum, Jade (Crassula ovata) and many Kalanchoe varieties often sprout roots and tiny rosettes from clean whole leaves, though success rates still vary by species.',
+          'By contrast, Sempervivum (Lakshmi Kamal), Aloe and most Haworthia rarely succeed from detached leaves and are far easier to multiply by separating mature offsets (pups) once they reach roughly a third of the mother plant’s size. Branching or stretched Crassula, Sedum and Echeveria respond reliably to stem cuttings.',
+        ],
+        bullets: [
+          'Whole leaves: best for Echeveria, Sedum, Graptopetalum and Crassula ovata.',
+          'Stem cuttings: best for leggy rosettes, trailing Sedum and woody Jade branches.',
+          'Offsets / pups: best for Haworthia, Aloe, Gasteria and Sempervivum.',
+        ],
+      },
+      {
+        heading: 'Step-by-step callusing for leaves, stems and offsets',
+        body: [
+          'For leaf propagation, gently wiggle a healthy, firm leaf side to side until it snaps cleanly off the stem with the entire base intact—torn or mushy leaves usually rot before rooting. For stem cuttings or pups, use clean, sharp pruners or a sterilised blade and strip a few lower leaves so 2–3 cm of bare stem is exposed.',
+          'Lay all cuttings and leaves on dry paper in bright shade with good airflow for 2–5 days (thicker woody stems may need up to 5–7 days) until the raw end dries into a sealed callus. Planting fresh wet cuts directly into damp soil is the fastest way to invite fungal rot.',
+        ],
+        bullets: [
+          'Keep callusing cuttings out of direct hot sun so they do not shrivel before rooting.',
+          'Place callused leaves flat on top of dry gritty soil rather than burying them.',
+          'Insert callused stem cuttings or offsets gently into dry, porous succulent mix.',
+        ],
+      },
+      {
+        heading: 'Watering propagated babies and realistic rooting timelines',
+        body: [
+          'Hold off on watering until roots actually appear; a cutting without roots cannot drink, and standing moisture only causes rot. Leaf propagations draw moisture from the mother leaf itself—only lightly moisten the soil beneath tiny new roots once they emerge, and gradually shift to normal soak-and-dry watering after the mother leaf dries up naturally.',
+          'Patience matters. Fast growers like Sedum and some Echeveria may show pink roots in 2–4 weeks, while thick Jade stems or slow Haworthia pups can take 4–8 weeks or longer to anchor firmly, depending on pot size, mix and weather.',
+        ],
+      },
+      {
+        heading: 'Best Indian seasons for succulent propagation',
+        body: [
+          'Mild, bright periods—typically post-monsoon autumn (October to November) and late winter to early spring (February to March) in much of India—give the cleanest rooting with minimal rot. Warm air encourages root growth without baking tender baby rosettes.',
+          'Avoid starting delicate leaf propagations during peak 40°C+ summer heatwaves or sticky monsoon downpours when high humidity turns fresh cuts mushy. If you must take an emergency stem cutting during monsoon to save a rotting plant, callus it indoors under a ceiling fan and use an extra-gritty dry mix.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Why did my succulent leaf turn translucent or black instead of rooting?',
+        answer: 'Leaf rot usually happens when the leaf tore at the base, was not allowed to callus, or sat on wet soil in humid or low-airflow conditions. Start with firm, clean leaves on dry gritty mix in bright shade.',
+      },
+      {
+        question: 'Can you propagate Haworthia or Aloe from a single leaf?',
+        answer: 'Rarely. Aloe and most Haworthia species are much more reliably propagated by separating rooted side offsets (pups) from the mother plant once the pups have grown sturdy.',
+      },
+      {
+        question: 'How long do succulent stem cuttings take to grow roots?',
+        answer: 'Most healthy stem cuttings begin forming roots within 2–6 weeks depending on the genus, warmth and airflow. Gently tug after a few weeks—light resistance means roots have started anchoring.',
+      },
+      {
+        question: 'Should I keep propagating succulent leaves in direct sunlight?',
+        answer: 'No. Direct sun dehydrates detached leaves and scorches tiny baby rosettes. Keep propagation trays in bright indirect light until the young plants are well rooted, then acclimate gradually.',
+      },
+    ],
+    relatedHubSlugs: ['succulent-soil-mix-india', 'succulent-sunlight-leggy-growth', 'echeveria-care-india', 'haworthia-care-india'],
+  },
+  {
+    slug: 'succulent-sunlight-leggy-growth',
+    title: 'Succulent Sunlight & Leggy Growth Fix for Indian Homes',
+    h1: 'Succulent sunlight guide: fixing leggy growth and sunburn in India',
+    metaDescription: 'Fix leggy, stretched succulents and prevent sunburn in Indian homes with balcony light placement, gradual acclimation, pot rotation and seasonal tips.',
+    intro: 'Light shapes almost everything you see on a succulent—how tight the rosette stays, how upright the stem grows, and whether the leaf tips show crisp natural colour. In Indian apartments, plants often swing between two extremes: stretching tall in dim indoor corners or scorching under sudden afternoon balcony glare. Understanding how to balance brightness and acclimation solves both problems.',
+    answer: 'Most succulents need 3–6 hours of bright filtered light or gentle morning sun each day to stay compact. Leggy growth (etiolation) means the plant is reaching for more light and cannot shrink back, but you can move it gradually to a brighter spot, rotate the pot weekly, and propagate the compact top if needed. Prevent sunburn by acclimating plants over 7–14 days and shading harsh Indian afternoon sun.',
+    image: GUIDE_IMAGE_ASSETS.flowering,
+    imageAlt: 'Sun-grown compact succulents and cacti illustrating healthy light habits in Indian homes',
+    productFilters: {
+      categories: ['Succulent', 'Echeveria', 'Sedum', 'Cactus', 'Jade', 'Crassula', 'Aloe', 'Haworthia'],
+      keywords: ['succulent', 'echeveria', 'sedum', 'cactus', 'jade', 'crassula', 'aloe', 'haworthia'],
+      sunlight: ['High', 'Moderate/Medium', 'Moderate', 'Medium'],
+    },
+    sections: [
+      {
+        heading: 'Recognising etiolation (leggy growth) and how to fix it',
+        body: [
+          'When a succulent does not get enough light, it stretches its stem to search for brightness, leaving wide gaps between leaves, pale green centres and downward-pointing rosettes. This stretching is called etiolation, and it also makes stems weaker and slower to dry out after watering.',
+          'Already-stretched stem sections will not compress back to normal, but new growth at the crown will turn compact once you improve light. Once a healthy, tight rosette forms at the top, you can optionally behead the top with a clean blade, let it callus for 2–5 days and root it in gritty soil while the lower stem often sprouts fresh side pups.',
+        ],
+        bullets: [
+          'Move stretched plants closer to an east window or covered balcony gradually rather than overnight.',
+          'Rotate pots a quarter-turn every 7–10 days so stems grow upright instead of leaning sideways.',
+          'Reduce watering slightly whenever a plant sits in lower light, because shaded pots dry much slower.',
+        ],
+      },
+      {
+        heading: 'Sunburn signs and safe light acclimation',
+        body: [
+          'Moving a shaded indoor succulent or newly unpacked plant straight into harsh midday sun causes sunburn—permanent bleached white, tan or dark brown dry patches on the upper leaf surfaces that face the sun. Unlike gentle sun-stress colour along leaf margins, sunburn looks sunken, papery or scorched.',
+          'Acclimate plants over 7–14 days by starting in bright shade, then giving 1–2 hours of gentle early morning sun before extending exposure slowly. Existing scorch marks will not heal, so simply protect the plant from further glare and let fresh undamaged leaves grow out over time.',
+        ],
+        bullets: [
+          'Morning sun (roughly 7–11 AM) is much gentler than harsh 12–4 PM west-facing glare.',
+          'Watch for sudden pale patches after shifting pots outdoors and pull back into filtered light immediately.',
+          'Keep shade-preferring genera like Haworthia and Gasteria out of direct scorching midday sun.',
+        ],
+      },
+      {
+        heading: 'Balcony and window placement in Indian apartments',
+        body: [
+          'East-facing balconies and bright windowsills are usually the easiest spots in Indian homes because they offer cool morning sun without intense afternoon heat. South-facing balconies also work well for sun-loving Echeveria, Sedum, Jade and cacti, provided there is airflow and light summer filtering.',
+          'West-facing high-rise balconies can bake pots in reflected concrete heat during afternoon hours, so use a 35–50% shade cloth or place plants slightly back from the railing. North-facing windows or bright indoor sills without direct sun are better matched to Haworthia, Sansevieria and Peperomia than sun-hungry rosettes.',
+        ],
+      },
+      {
+        heading: 'Seasonal light shifts across Indian summer, monsoon and winter',
+        body: [
+          'In peak Indian summers (April to June), harsh afternoon heat and dry winds can scorch even sun-tolerant succulents; shift pots into morning sun or filtered shade and avoid misting leaves in midday light. During monsoon (June to September), overcast skies drop light levels dramatically, so keep pots in the brightest rain-sheltered spot available and cut back watering to prevent weak, stretched growth.',
+          'Winter across most of India brings softer sun angles and cleaner skies, making it the safest season to give succulents brighter morning-to-midday light and help compact colour return—just protect cold-sensitive varieties from icy winter drafts in northern cities.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Will a leggy succulent go back to normal if I give it more sunlight?',
+        answer: 'The stretched stem will stay tall, but new growth at the top will come in tighter and healthier. Once the new crown is compact, you can trim, callus and re-root it for a neat shape.',
+      },
+      {
+        question: 'How many hours of sunlight do succulents need in India?',
+        answer: 'Most rosette succulents, Jade and cacti do best with 3–6 hours of gentle morning sun or very bright filtered balcony light. Shade-tolerant types like Haworthia and Sansevieria prefer bright indirect light without harsh afternoon glare.',
+      },
+      {
+        question: 'What is the difference between healthy sun stress and sunburn?',
+        answer: 'Healthy sun stress brings smooth pink, red, orange or purple blush along leaf tips and edges while leaves stay firm. Sunburn creates sudden bleached, tan or blackened papery scars on the sun-facing side of leaves.',
+      },
+      {
+        question: 'Why is my windowsill succulent leaning to one side?',
+        answer: 'Plants naturally grow toward the strongest light source. Give the pot a quarter-turn every week or two so all sides receive even light and the stem stays balanced.',
+      },
+    ],
+    relatedHubSlugs: ['indoor-succulent-care', 'succulent-propagation-guide', 'echeveria-care-india', 'haworthia-care-india'],
+  },
+  {
+    slug: 'jade-plant-care-india',
+    title: 'Jade Plant Care in India: Crassula Ovata & Kuberakshi',
+    h1: 'Jade plant (Crassula ovata / Kuberakshi) care guide for Indian homes',
+    metaDescription: 'Grow healthy Jade plants (Crassula ovata / Kuberakshi) in India with bright light, soak-and-dry watering, gritty soil, pruning tips and leaf-drop fixes.',
+    intro: 'Jade plant (Crassula ovata), widely called Kuberakshi in India, is a long-lived woody succulent prized for its glossy, coin-shaped leaves and sturdy branching stems. It adapts well to Indian balconies and sunny windowsills once you give it bright light, fast-draining soil and patient watering gaps rather than treating it like a shade-loving foliage houseplant.',
+    answer: 'To care for a Jade plant (Crassula ovata / Kuberakshi) in India, give it 3–5 hours of gentle morning sun or very bright filtered light, pot it in a gritty 60% mineral soil mix with drainage holes, and water deeply only after the soil dries completely. Protect it from harsh afternoon summer glare and heavy monsoon rain, and prune lightly in mild weather to encourage a thick, bushy trunk.',
+    image: GUIDE_IMAGE_ASSETS.hanging,
+    imageAlt: 'Healthy Jade and balcony succulents representing Crassula ovata care in Indian homes',
+    productFilters: {
+      categories: ['Jade', 'Crassula'],
+      keywords: ['jade', 'crassula', 'ovata', 'gollum', 'kuberakshi'],
+    },
+    sections: [
+      {
+        heading: 'Light needs and indoor vs balcony placement',
+        body: [
+          'Crassula ovata grows strongest on a bright east-facing balcony, covered verandah or directly beside a sunny window receiving 3–5 hours of gentle direct morning light. In bright conditions, leaf spacing stays tight and leaf edges often develop a subtle red rim.',
+          'Although Jade is frequently placed on indoor coffee tables or office desks, dim rooms cause pale, floppy stems and steady leaf drop. If you keep a Jade plant indoors, place it right next to your brightest window and rotate the pot regularly for balanced branching.',
+        ],
+        bullets: [
+          'Give 3–5 hours of morning sun or very bright indirect light daily.',
+          'Acclimate newly moved plants over 7–10 days before placing them in stronger balcony sun.',
+          'Keep Jade off dark interior shelves where soil stays wet and stems stretch quickly.',
+        ],
+      },
+      {
+        heading: 'Watering, gritty soil and pot choice for Jade plants',
+        body: [
+          'Use a loose succulent mix made with roughly 60% mineral grit (pumice, perlite, cinder or washed coarse sand) and 40% light compost inside a pot with a clear drainage hole. Unglazed terracotta pots are especially helpful for Jade plants because their weight balances top-heavy branches while helping excess moisture evaporate.',
+          'Water thoroughly until water exits the drainage hole, then wait until the entire pot dries before watering again. Depending on pot size, mix and local weather, that gap can be 7–12 days in warm dry weather and 14–21+ days indoors or in humid spells.',
+        ],
+      },
+      {
+        heading: 'Pruning, shaping and fixing common Jade problems',
+        body: [
+          'Pinching or pruning overgrown branch tips just above a leaf node encourages two new shoots to form, building a compact, tree-like canopy over time. Clean, callused stem cuttings also root readily in dry gritty mix within 3–6 weeks.',
+          'Sudden leaf drop and soft, yellowing leaves almost always point to overwatering, poor drainage or very low light. By contrast, thin, matte, slightly wrinkled leaves in bone-dry soil simply signal thirst—a thorough soak normally plumps them back up within a few days.',
+        ],
+        bullets: [
+          'Soft yellow leaves dropping easily: stop watering, check drainage and inspect roots for rot.',
+          'Wrinkled, deflated leaves in dry soil: give a deep soak-and-dry watering and check root health.',
+          'White cottony specks in leaf joints: wipe early mealybugs gently with a damp cotton bud and improve airflow.',
+        ],
+      },
+      {
+        heading: 'Indian seasonal care: summer heat, monsoon and winter',
+        body: [
+          'During intense April–June Indian summers, shield Jade plants from harsh 12–4 PM afternoon sun so leaves do not scorch or drop from heat stress, and water early in the morning once the mix dries. In monsoon, move pots under cover away from repeated rain splash and stretch watering intervals sharply to avoid stem rot.',
+          'Mild autumn and winter weather suits Crassula ovata well across most of India, bringing crisp foliage and compact growth. In cooler North Indian winters, keep pots in bright winter sunshine, water sparingly on sunny mornings, and protect plants from frost or icy night drafts.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is Kuberakshi the same as a Jade plant?',
+        answer: 'In India, Kuberakshi is a widely used local name for the Jade plant (Crassula ovata), though some nurseries also apply it loosely to dwarf lookalikes such as Portulacaria afra (Elephant Bush). Checking the botanical name helps confirm exact leaf size and care.',
+      },
+      {
+        question: 'Why is my Jade plant dropping healthy-looking leaves?',
+        answer: 'Leaf drop is usually caused by overwatering, compacted soil that stays damp too long, sudden relocation to a dark indoor corner, or sharp temperature stress. Check soil dryness and move the plant to brighter, airier light.',
+      },
+      {
+        question: 'How often should I water a Jade plant in India?',
+        answer: 'Water only after the potting mix dries completely—typically every 7–12 days in warm dry balcony weather, and every 2–3 weeks or longer during monsoon or in cooler indoor rooms, depending on pot size and mix.',
+      },
+      {
+        question: 'When is the best time to prune a Jade plant in India?',
+        answer: 'Light pruning works best in mild, active growing months such as February–March or October–November, avoiding peak summer heatwaves and heavy monsoon humidity.',
+      },
+    ],
+    relatedHubSlugs: ['succulent-watering-guide-india', 'succulent-soil-mix-india', 'vishnu-kamal-kuberakshi-succulents-india', 'low-water-balcony-plants'],
+  },
+  {
+    slug: 'snake-plant-care-india',
+    title: 'Snake Plant Care in India: Sansevieria Growing Guide',
+    h1: 'Snake plant (Sansevieria / Dracaena trifasciata) care guide for India',
+    metaDescription: 'Complete Snake plant (Sansevieria) care in India: low-light tolerance vs bright growth, watering gaps, gritty soil, division propagation and rot fixes.',
+    intro: 'Snake plant—still widely known as Sansevieria and now classified under Dracaena trifasciata—is one of the most resilient foliage succulents for Indian homes and offices. Its upright, architectural leaves tolerate missed waterings and varied indoor rooms far better than delicate houseplants, yet it still follows one golden succulent rule: wet, airless soil causes trouble much faster than dryness.',
+    answer: 'Snake plants (Sansevieria / Dracaena trifasciata) tolerate low indoor light but grow faster, sturdier and brighter in bright indirect light or gentle morning sun. Plant them in a fast-draining gritty mix with drainage holes, water thoroughly only after the soil dries completely (often every 10–21+ days depending on light and season), and propagate by rhizome division to preserve yellow leaf margins.',
+    image: GUIDE_IMAGE_ASSETS.ceramic,
+    imageAlt: 'Upright indoor succulents in ceramic pots for Rosary Plant House Snake plant care guide',
+    productFilters: {
+      categories: ['Sansevieria', 'Indoor'],
+      keywords: ['snake plant', 'sansevieria', 'dracaena', 'hahnii', 'laurentii', "bird's nest"],
+    },
+    sections: [
+      {
+        heading: 'Low-light tolerance vs where Snake plants grow best',
+        body: [
+          'Snake plants can survive in dimmer bedrooms, hallways and office corners where most succulents stretch immediately, which is why they are famous for easy indoor care. However, surviving is not the same as thriving—in low light, growth slows to a crawl, leaves grow thinner and may lean, and variegated stripes fade.',
+          'For strong upright blades and regular new pups, place your Sansevieria near a bright window with filtered daylight or a covered east balcony with gentle morning sun. Avoid sudden exposure to scorching midday sun, which can bleach or burn the leaf blades.',
+        ],
+        bullets: [
+          'Bright indirect light gives the firmest leaves and crispest variegation.',
+          'In low-light rooms, water far less often because the plant uses very little moisture.',
+          'Wipe dust off broad blades occasionally with a soft dry or lightly damp cloth.',
+        ],
+      },
+      {
+        heading: 'Watering gaps and fast-draining soil mix',
+        body: [
+          'Thick underground rhizomes store plenty of water, so Snake plants prefer thorough watering followed by a long dry stretch. Depending on pot size, light, soil mix and weather, watering gaps typically run 10–14 days in warm bright balcony spots and 18–30+ days in shaded air-conditioned rooms.',
+          'Plant in a gritty mix—around 50–65% coarse sand, perlite, pumice or cinder blended with light compost—inside a pot with a drainage hole. Slightly snug terracotta or heavy ceramic pots help anchor tall blades so they do not tip over.',
+        ],
+      },
+      {
+        heading: 'Propagation by division vs leaf cuttings (variegation note)',
+        body: [
+          'The fastest and most reliable way to multiply a Snake plant is rhizome division during repotting: gently separate rooted pups or sections of the underground rhizome with a clean knife, let cut ends dry for a day or two, and pot into dry gritty mix.',
+          'You can also root callused leaf cuttings in dry gritty mix or clean water, though rooting takes several weeks to a couple of months. Importantly, leaf cuttings taken from yellow-edged varieties like Laurentii or Golden Hahnii typically revert to plain green-banded leaves; use rhizome division whenever you want to keep yellow variegation.',
+        ],
+        bullets: [
+          'Rhizome division: fastest establishment and preserves yellow-edged variegation.',
+          'Leaf cuttings: work well for plain green varieties; always plant the cutting right-side up after callusing.',
+          'Wait 3–5 days after potting divisions before the first light watering.',
+        ],
+      },
+      {
+        heading: 'Common problems and Indian seasonal care',
+        body: [
+          'Soft, mushy yellowing leaves that pull away easily from the soil line signal overwatering or rhizome rot—remove the plant, trim mushy sections, let healthy rhizomes dry and repot into fresh dry grit. Wrinkled or curling blades in bone-dry soil usually indicate prolonged thirst, while brown dry tips can follow erratic watering or harsh sun.',
+          'In hot Indian summers, bright shaded balconies and occasional deep watering keep growth steady. During humid monsoons, keep pots out of direct rain and stretch watering intervals sharply; in cool North Indian winters, keep Sansevieria indoors or in a bright sheltered spot and water sparingly only when completely dry.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can a Snake plant grow in a room with no sunlight?',
+        answer: 'A Snake plant can tolerate low indoor light for long stretches, but it still needs at least indirect daylight or regular ambient room light to stay healthy. In very dim spots, growth nearly stops and watering must be reduced dramatically.',
+      },
+      {
+        question: 'Why are my Snake plant leaves turning soft, yellow or falling over?',
+        answer: 'Mushy, yellow or collapsing leaves are almost always caused by overwatering, a pot without drainage or water trapped in the leaf centre. Stop watering, check the rhizomes for rot and repot healthy parts into dry gritty mix.',
+      },
+      {
+        question: 'Why did my propagated variegated Snake plant grow plain green leaves?',
+        answer: 'Yellow-bordered varieties like Laurentii lose their edge variegation when propagated from leaf cuttings. To preserve the yellow margins, propagate by dividing rooted offsets or rhizomes instead.',
+      },
+      {
+        question: 'How often should I water a Snake plant in Indian monsoon and winter?',
+        answer: 'During humid monsoons or cool winters, Snake plants can easily go 3–4 weeks or longer between waterings depending on pot size, soil mix and indoor light. Always verify the soil is bone dry deep down first.',
+      },
+    ],
+    relatedHubSlugs: ['indoor-succulent-care', 'succulent-watering-guide-india', 'succulent-soil-mix-india', 'root-rot-succulent-care'],
+  },
+  {
+    slug: 'echeveria-care-india',
+    title: 'Echeveria Care in India: Rosette Light & Monsoon Guide',
+    h1: 'Echeveria care in India: compact rosettes, farina & monsoon survival',
+    metaDescription: 'Keep Echeveria rosettes compact and colourful in India with bright morning sun, crown-safe watering, farina protection, offset care and monsoon tips.',
+    intro: 'Echeveria are the classic lotus-shaped rosette succulents that draw collectors in with their pastel blues, pinks, purples and neat symmetry. In Indian homes, they reward growers who focus on three details: strong morning light to keep rosettes tight, crown-safe watering in a gritty mix, and extra airflow during humid monsoon months.',
+    answer: 'Grow Echeveria in India with 3–5 hours of gentle morning sun or very bright filtered balcony light, a fast-draining 65–75% gritty mix, and soak-and-dry watering directed strictly at the soil edge—never into the rosette centre. Avoid touching the powdery farina coating on leaves, and keep pots rain-sheltered with strong airflow throughout monsoon.',
+    image: GUIDE_IMAGE_ASSETS.group,
+    imageAlt: 'Compact Echeveria rosette succulents arranged at Rosary Plant House nursery',
+    productFilters: {
+      categories: ['Echeveria'],
+      keywords: ['echeveria', 'topsy turvy', 'mexican snowball', 'white lotus', 'plush plant'],
+    },
+    sections: [
+      {
+        heading: 'Light for tight rosettes and natural stress colour',
+        body: [
+          'Echeveria need brighter light than indoor-tolerant genera like Haworthia or Sansevieria. An east-facing balcony, bright terrace edge with afternoon shade, or a very sunny windowsill with 3–5 hours of morning sun keeps leaves stacked tightly and brings out natural pink, coral or lilac margins.',
+          'When light drops too low, the rosette flattens outward, lower leaves bend downward and the centre stretches into a tall stem. Move stretching plants to brighter light gradually over 7–14 days so tender leaves do not sunburn.',
+        ],
+        bullets: [
+          'Aim for 3–5 hours of gentle morning sun or bright, airy balcony light.',
+          'Rotate pots weekly so rosettes stay symmetrical instead of tilting.',
+          'Avoid keeping Echeveria on dark interior tables or enclosed shelves.',
+        ],
+      },
+      {
+        heading: 'Crown-safe watering and protecting leaf farina',
+        body: [
+          'Water sitting inside the tight central crown of an Echeveria can trigger sudden crown rot, especially overnight or in humid weather. Always water slowly along the rim of the pot or bottom-water from a shallow tray, and gently blow away any stray droplets that land in the centre.',
+          'Many Echeveria species wear a chalky, powdery coating called farina (epicuticular wax) that shields leaves from strong sun and water spots. Handle plants by the pot rim rather than the leaves, because wiped-off farina leaves glossy smudges and does not grow back on existing leaves.',
+        ],
+        bullets: [
+          'Use a 65–75% mineral grit mix inside a draining terracotta or slotted pot.',
+          'Wait until the potting mix is completely dry and lower leaves feel slightly pliable before soaking again.',
+          'Never mist or wipe powdery Echeveria leaves—dry dust blows off gently without damaging farina.',
+        ],
+      },
+      {
+        heading: 'Offsets, lower-leaf drying and neat rosette upkeep',
+        body: [
+          'As an Echeveria matures, it naturally reabsorbs its oldest bottom leaves, turning them dry and papery before they crisp up. Gently clear away dried leaves from beneath the rosette with tweezers so damp debris does not harbour fungus or mealybugs.',
+          'Healthy plants often produce side offsets (chicks) along the base or stem. Leave offsets attached to form a fuller cluster, or detach larger pups with a clean blade, callus for 2–4 days in shade and root them in dry gritty mix.',
+        ],
+      },
+      {
+        heading: 'Monsoon humidity, summer heat and winter care in India',
+        body: [
+          'Monsoon is the toughest stretch for Echeveria in India because high humidity, cloudy skies and still air slow drying dramatically. Move pots under a bright roof overhang with strong cross-ventilation, remove saucers and stretch watering gaps to 14–21+ days depending on pot size, mix and local weather.',
+          'In peak April–June Indian summers, shield powdery rosettes from harsh 12–4 PM afternoon glare with a light shade net or recessed balcony ledge. Cooler, drier autumn and winter months (October to February) are when Echeveria look their crispest across most of India, building tight form and vivid colour.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can Echeveria grow indoors in Indian apartments?',
+        answer: 'Only right beside a very bright, sunny window with strong airflow. On a dim desk or away from a window, Echeveria quickly flatten, stretch and lose colour.',
+      },
+      {
+        question: 'Why is there white powder on my Echeveria leaves—is it fungus?',
+        answer: 'A smooth, even powdery layer across healthy leaves is natural farina, a protective wax that blocks harsh sun and sheds water. Avoid wiping it off; unlike cottony mealybugs or patchy mildew, farina is uniform and beneficial.',
+      },
+      {
+        question: 'Why are the bottom leaves of my Echeveria drying up?',
+        answer: 'If only the oldest lowest leaves slowly turn papery and crisp while the rosette stays firm, that is normal leaf reabsorption. If lower leaves turn yellow, translucent and mushy, that points to overwatering or poor drainage.',
+      },
+      {
+        question: 'How do I keep Echeveria alive during Indian monsoons?',
+        answer: 'Keep pots strictly out of direct rain, place them in a bright airy spot with strong breeze or fan airflow, use a 70%+ gritty mix, clear dead lower leaves and pause watering until the mix is completely dry.',
+      },
+    ],
+    relatedHubSlugs: ['succulent-watering-guide-india', 'succulent-sunlight-leggy-growth', 'monsoon-succulent-care', 'succulent-propagation-guide'],
+  },
+  {
+    slug: 'haworthia-care-india',
+    title: 'Haworthia Care in India: Indoor Desk & Window Guide',
+    h1: 'Haworthia care in India: bright indirect light, watering & pup guide',
+    metaDescription: 'Grow Haworthia indoors on bright Indian windowsills and desks with filtered light, gritty soil, careful watering, pup division and browning-tip fixes.',
+    intro: 'If you want a compact succulent that genuinely fits bright Indian windowsills, study ledges and well-lit office desks without stretching for full balcony sun, Haworthia (and closely related Haworthiopsis like Zebra Haworthia) is one of the smartest choices. These slow-growing rosettes thrive in bright indirect light, stay tidy in small pots and reward simple soak-and-dry care.',
+    answer: 'Haworthia grows best in bright indirect light or gentle early-morning sun—avoiding harsh direct afternoon rays that turn leaves brown. Plant it in a gritty 65–75% mineral soil mix with a drainage hole, water deeply only after the mix dries through, and multiply mature clusters by separating rooted side pups.',
+    image: GUIDE_IMAGE_ASSETS.ceramic,
+    imageAlt: 'Compact Haworthia-style succulents in ceramic pots suited for bright Indian indoor desks',
+    productFilters: {
+      categories: ['Haworthia'],
+      keywords: ['haworthia', 'haworthiopsis', 'zebra haworthia', 'window haworthia', 'fairy washboard'],
+    },
+    sections: [
+      {
+        heading: 'Why Haworthia suits bright indoor windows and office desks',
+        body: [
+          'Unlike sun-hungry Echeveria or cacti that stretch quickly indoors, Haworthia species evolved growing partly shaded by rocks and scrub. Window-leaved varieties (with translucent leaf tips) and striped Zebra Haworthiopsis stay compact on bright east or north-east windowsills and well-lit desks near natural daylight.',
+          'Keep in mind that bright indirect light still means a spot where you can easily read without switching on a lamp; a completely windowless corner will eventually make even Haworthia pale and loose. Protect them from harsh midday or west-facing afternoon glass glare.',
+        ],
+        bullets: [
+          'Ideal spots: bright windowsills, shaded verandahs and desks within a couple of feet of a bright window.',
+          'Compact size makes Haworthia easy to grow in small draining ceramic or terracotta pots.',
+          'Avoid harsh direct afternoon sun, which turns green rosettes dull brown or reddish-grey.',
+        ],
+      },
+      {
+        heading: 'Watering and gritty soil for thick Haworthia roots',
+        body: [
+          'Haworthia grow thick, fleshy roots that dislike sitting in dense, soggy compost. Plant them in a loose mix of roughly 65–75% mineral grit (pumice, cinder, perlite or washed coarse sand) and 25–35% light compost inside a pot with a clear drainage hole—slightly deeper pots give their sturdy roots room to anchor.',
+          'Water deeply along the soil edge, then let the potting mix dry completely before watering again. Depending on pot size, mix and indoor airflow, gaps commonly range from 8–14 days in warm dry weather to 14–25+ days indoors or in humid spells.',
+        ],
+      },
+      {
+        heading: 'Pups, offsets and fixing browning tips or mushy bases',
+        body: [
+          'Healthy Haworthia steadily form baby rosettes (pups) around the base. You can leave them together for a sculptural clump or gently separate pups that have developed their own roots during repotting, letting any cut surfaces dry for 2–3 days before potting into dry gritty mix.',
+          'Brown, crispy leaf tips usually come from harsh direct sun, very dry heat or underwatering over a long stretch, while a soft, darkened or mushy base signals overwatering or poor drainage. If the base softens, unpot immediately, remove mushy roots and repot firm healthy parts or pups into dry gritty soil.',
+        ],
+        bullets: [
+          'Browning or reddish-brown tint: pull back from harsh direct sun into bright filtered light.',
+          'Shrivelled, inward-curling leaves in dry mix: check that roots are alive, then soak thoroughly.',
+          'Mushy or loose base: stop watering at once, improve drainage and check for root rot.',
+        ],
+      },
+      {
+        heading: 'Indian seasonal care: summer, monsoon and winter',
+        body: [
+          'During hot Indian summers (April to June), many Haworthia slow down in intense heat; keep them in cool bright shade with good airflow and avoid overwatering while growth pauses. In humid monsoons, shelter pots from rain splash, skip drip trays and stretch watering gaps so thick roots never stay damp.',
+          'Mild autumn through early spring (roughly October to March in much of India) is when Haworthia look plumpest and actively push fresh roots and pups. Water steadily on a dry-cycle rhythm during these cooler, bright months and avoid icy drafts in northern winters.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can Haworthia survive on an office desk in India?',
+        answer: 'Yes, if the desk receives bright natural window light or strong indirect daylight. In a dark windowless cubicle, Haworthia will slowly pale and stretch, so rotate it to a bright window periodically or keep it near daylight.',
+      },
+      {
+        question: 'Why is my Haworthia turning brown or dull red?',
+        answer: 'A brown or dull reddish shift is usually a stress response to too much direct sun or heat. Move the pot into bright filtered light and give it a few weeks to return to crisp green.',
+      },
+      {
+        question: 'When should I separate Haworthia pups from the mother plant?',
+        answer: 'Wait until a pup is roughly one-third the size of the mother plant and has a few roots of its own. Separate gently with a clean knife, callus for 2–3 days in shade, and pot into dry gritty mix.',
+      },
+      {
+        question: 'How often should I water Haworthia indoors?',
+        answer: 'Water only after the gritty potting mix dries completely—typically every 10–14 days in warm dry conditions and every 2–3+ weeks in humid monsoons or air-conditioned indoor rooms, depending on pot size and mix.',
+      },
+    ],
+    relatedHubSlugs: ['indoor-succulent-care', 'succulent-watering-guide-india', 'succulent-soil-mix-india', 'succulent-propagation-guide'],
+  },
 ];
 
 export const CONTENT_HUBS = Object.freeze(
@@ -1837,7 +2425,9 @@ const RELATED_CATEGORY_ALIASES = new Map([
 const RELATED_CARE_GUIDE_ALIASES = new Map([
   ['succulent-care-guide', 'succulents-in-india'],
   ['succulent-care', 'succulents-in-india'],
-  ['watering-succulents', 'succulents-in-india'],
+  ['watering-succulents', 'succulent-watering-guide-india'],
+  ['succulent-soil-mix', 'succulent-soil-mix-india'],
+  ['succulent-propagation', 'succulent-propagation-guide'],
   ['monsoon-succulent-care', 'monsoon-succulent-care'],
   ['balcony-succulent-care', 'low-water-balcony-plants'],
   ['indoor-plant-care', 'indoor-succulent-care'],
@@ -1850,9 +2440,11 @@ const RELATED_CARE_GUIDE_ALIASES = new Map([
   ['cactus-and-mesemb-watering', 'cactus-care-india'],
   ['watering-cactus', 'cactus-care-india'],
   ['watering-indoor-plants', 'indoor-succulent-care'],
-  ['echeveria-care-guide', 'succulents-in-india'],
-  ['haworthia-care-guide', 'indoor-succulent-care'],
-  ['jade-plant-care-guide', 'low-water-balcony-plants'],
+  ['echeveria-care-guide', 'echeveria-care-india'],
+  ['haworthia-care-guide', 'haworthia-care-india'],
+  ['jade-plant-care-guide', 'jade-plant-care-india'],
+  ['snake-plant-care-guide', 'snake-plant-care-india'],
+  ['sansevieria-care-guide', 'snake-plant-care-india'],
   ['sunny-balcony-plants', 'low-water-balcony-plants'],
   ['trailing-succulent-care', 'hanging-plants-balcony'],
   ['trailing-plant-care', 'hanging-plants-balcony'],
@@ -1875,9 +2467,9 @@ const RELATED_PROBLEM_GUIDE_ALIASES = new Map([
   ['succulent-leaf-yellowing', 'root-rot-succulent-care'],
   ['yellow-leaves-guide', 'root-rot-succulent-care'],
   ['leaf-yellowing', 'root-rot-succulent-care'],
-  ['succulent-leggy-growth', 'indoor-succulent-care'],
-  ['leggy-growth', 'indoor-succulent-care'],
-  ['succulent-sunburn', 'indoor-succulent-care'],
+  ['succulent-leggy-growth', 'succulent-sunlight-leggy-growth'],
+  ['leggy-growth', 'succulent-sunlight-leggy-growth'],
+  ['succulent-sunburn', 'succulent-sunlight-leggy-growth'],
   ['cactus-sunburn', 'cactus-care-india'],
   ['succulent-leaf-drop', 'monsoon-succulent-care'],
   ['succulent-pests', 'monsoon-succulent-care'],

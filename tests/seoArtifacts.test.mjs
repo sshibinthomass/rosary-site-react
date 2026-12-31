@@ -486,7 +486,7 @@ test('static public pages replace the SPA shell with route-specific crawlable HT
     assert.doesNotMatch(html, /<title>Rosary Plant House<\/title>/);
 
     if (page === 'home') {
-      assert.equal(CONTENT_HUBS.length, 27);
+      assert.equal(CONTENT_HUBS.length, 35);
       for (const hub of CONTENT_HUBS) {
         assert.match(html, new RegExp(`href="/guides/${hub.slug}"`));
       }

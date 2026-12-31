@@ -7,6 +7,7 @@ import {
   CONTENT_HUBS,
   GUIDE_IMAGE_ASSETS,
   GUIDE_TOPICS,
+  buildContentHubSchemaItems,
   estimateContentHubReadMinutes,
   getContentHubBySlug,
   getContentHubImage,
@@ -16,6 +17,7 @@ import {
   getContentHubTopicLabel,
   getRelatedProductLinks,
   getProductRelatedSeoLinks,
+  scoreProductForContentHub,
 } from '../src/utils/contentHubs.js';
 
 const rootDir = path.resolve('.');
@@ -155,7 +157,7 @@ test('related product links prefer matching subcategories and exclude non-public
   };
   const subject = {
     ...published,
-    id: '10',
+    id: '1010',
     title: 'Subject Rosette',
     seo: { slug: 'subject-rosette' },
     careGuide: { siteCategory: 'Succulent', subcategory: 'Rosette succulent' },
@@ -164,21 +166,21 @@ test('related product links prefer matching subcategories and exclude non-public
     subject,
     {
       ...published,
-      id: '4',
+      id: '1004',
       title: 'Category Fallback',
       seo: { slug: 'category-fallback' },
       careGuide: { siteCategory: 'Succulent', subcategory: 'Trailing succulent' },
     },
     {
       ...published,
-      id: '3',
+      id: '1003',
       title: 'Matching Variety',
       seo: { slug: 'matching-variety' },
       careGuide: { siteCategory: 'Succulent', subcategory: 'Rosette succulent' },
     },
     {
       ...published,
-      id: '2',
+      id: '1002',
       title: 'Unavailable Match',
       available: false,
       seo: { slug: 'unavailable-match' },
@@ -186,7 +188,7 @@ test('related product links prefer matching subcategories and exclude non-public
     },
     {
       ...published,
-      id: '1',
+      id: '1001',
       title: 'Unverified Match',
       identityVerified: false,
       seo: { slug: 'unverified-match' },
@@ -194,7 +196,7 @@ test('related product links prefer matching subcategories and exclude non-public
     },
     {
       ...published,
-      id: '5',
+      id: '1005',
       title: 'Different Category',
       category: 'Cactus',
       seo: { slug: 'different-category' },
@@ -203,8 +205,8 @@ test('related product links prefer matching subcategories and exclude non-public
   ];
 
   assert.deepEqual(getRelatedProductLinks(subject, candidates, 2), [
-    { label: 'Matching Variety', path: '/plant/3-matching-variety/' },
-    { label: 'Category Fallback', path: '/plant/4-category-fallback/' },
+    { label: 'Matching Variety', path: '/plant/1003-matching-variety/' },
+    { label: 'Category Fallback', path: '/plant/1004-category-fallback/' },
   ]);
 });
 
@@ -466,4 +468,121 @@ test('pan-India metro delivery hubs and auspicious/gifting buying hubs include t
   );
   const returnGiftsAnswer = getContentHubBySlug('succulent-return-gifts-india').answer;
   assert.match(returnGiftsAnswer, /10–21 days ahead/);
+});
+
+test('content hubs and related SEO links use verified identity for override plants', () => {
+  const repoProducts = JSON.parse(fs.readFileSync(new URL('../src/data/products.json', import.meta.url), 'utf8'));
+  const byId = new Map(repoProducts.map((product) => [String(product.id), product]));
+
+  const p78 = {
+    ...byId.get('78'),
+    title: 'Aloe vera',
+    name: 'Aloe vera black',
+    commonName: 'Aloe vera black',
+    category: 'Aloe',
+    available: true,
+    seoStatus: 'published',
+    identityVerified: true,
+    merchant: { ...(byId.get('78').merchant || {}), title: 'Snake Plant Type' },
+  };
+  const p297 = {
+    ...byId.get('297'),
+    title: "Crassula ovata 'Gollum' group",
+    name: 'Gollum Jade',
+    commonName: 'Gollum Jade',
+    category: 'Echeveria',
+    available: true,
+    seoStatus: 'published',
+    identityVerified: true,
+    merchant: { ...(byId.get('297').merchant || {}), title: 'Gollum Jade Plant' },
+  };
+  const p48 = {
+    ...byId.get('48'),
+    title: 'Peperomia caperata',
+    name: 'Pepromia Long leaf',
+    commonName: 'Pepromia Long leaf',
+    category: 'Peperomia',
+    available: true,
+    seoStatus: 'published',
+    identityVerified: true,
+    merchant: { ...(byId.get('48').merchant || {}), title: 'Ripple Peperomia' },
+  };
+  const p1 = {
+    ...byId.get('1'),
+    title: 'Sempervivum tectorum',
+    name: 'Sempervivum Alias',
+    commonName: 'Houseleek Common Alias',
+    category: 'Succulent',
+    available: true,
+    seoStatus: 'published',
+    identityVerified: true,
+  };
+
+  // Override plants exclude raw false title/name/commonName/category in hub scoring
+  assert.equal(scoreProductForContentHub({ productFilters: { categories: ['Aloe'] } }, p78), 0);
+  assert.equal(scoreProductForContentHub({ productFilters: { keywords: ['aloe vera black'] } }, p78), 0);
+  assert.equal(scoreProductForContentHub({ productFilters: { keywords: ['snake plant type'] } }, p78), 0);
+  assert.ok(scoreProductForContentHub({ productFilters: { categories: ['Succulent'] } }, p78) > 0);
+
+  assert.equal(scoreProductForContentHub({ productFilters: { categories: ['Echeveria'] } }, p297), 0);
+  assert.equal(scoreProductForContentHub({ productFilters: { keywords: ['gollum jade'] } }, p297), 0);
+  assert.ok(scoreProductForContentHub(getContentHubBySlug('cactus-care-india'), p297) > 0);
+
+  assert.equal(scoreProductForContentHub({ productFilters: { keywords: ['pepromia long leaf'] } }, p48), 0);
+  assert.equal(scoreProductForContentHub({ productFilters: { keywords: ['ripple peperomia'] } }, p48), 0);
+  assert.ok(scoreProductForContentHub({ productFilters: { keywords: ["peperomia 'rosso'"] } }, p48) > 0);
+
+  // Non-override plant 1 keeps raw title/commonName matching
+  assert.ok(scoreProductForContentHub({ productFilters: { keywords: ['houseleek common alias'] } }, p1) > 0);
+
+  // Schema ItemList for matched hub products uses verified names
+  const cactusHub = getContentHubBySlug('cactus-care-india');
+  const cactusProducts = getContentHubProducts(cactusHub, [p78, p297, p48, p1]);
+  const schemaItems = buildContentHubSchemaItems(cactusHub, { products: cactusProducts });
+  const itemList = schemaItems.find((item) => item['@type'] === 'ItemList' && item.name.includes('recommended plants'));
+  assert.ok(itemList.itemListElement.some((entry) => entry.name === 'Dancing Bones Cactus'));
+  assert.equal(itemList.itemListElement.some((entry) => /gollum jade/i.test(entry.name)), false);
+
+  // getRelatedProductLinks respects override category, gating, and verified names
+  assert.deepEqual(getRelatedProductLinks(p1, [p1, p78, p297], 5), []);
+  const cactusSubject = {
+    id: '9999',
+    category: 'Cactus',
+    available: true,
+    seoStatus: 'published',
+    identityVerified: true,
+  };
+  assert.deepEqual(getRelatedProductLinks(cactusSubject, [cactusSubject, p297, p48], 5), [
+    { label: 'Dancing Bones Cactus', path: '/plant/297-dancing-bones-cactus/' },
+  ]);
+  const echeveriaSubject = {
+    id: '9998',
+    category: 'Echeveria',
+    available: true,
+    seoStatus: 'published',
+    identityVerified: true,
+  };
+  assert.deepEqual(getRelatedProductLinks(echeveriaSubject, [echeveriaSubject, p297], 5), []);
+
+  // getProductRelatedSeoLinks corrects stale labels/paths for override plants and deduplicates
+  const links = getProductRelatedSeoLinks({
+    seo: {
+      relatedProducts: [
+        { label: 'Aloe vera black', path: '/plant/78-snake-plant-type/' },
+        { label: 'Snake Plant Type', path: '/plant/78-aloe-vera-black/' },
+        { label: 'Gollum Jade', path: '/plant/297-crassula-ovata-gollum-group/' },
+        { label: 'Ripple Peperomia', path: '/plant/48-ripple-peperomia/' },
+        { label: 'Short-Leaved Aloe', path: '/plant/32/' },
+        { label: 'Sempervivum tectorum', path: '/plant/1-sempervivum-tectorum/' },
+      ],
+    },
+  });
+
+  assert.deepEqual(links.products, [
+    { label: 'White-spotted Gasteria Type', path: '/plant/78-white-spotted-gasteria-type/' },
+    { label: 'Dancing Bones Cactus', path: '/plant/297-dancing-bones-cactus/' },
+    { label: "Peperomia 'Rosso'", path: '/plant/48-peperomia-rosso/' },
+    { label: 'Spider Aloe Type', path: '/plant/32-spider-aloe-type/' },
+    { label: 'Sempervivum tectorum', path: '/plant/1-sempervivum-tectorum/' },
+  ]);
 });

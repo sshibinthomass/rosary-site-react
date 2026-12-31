@@ -13,6 +13,7 @@ import Icon, { GoogleMark } from '../components/Icon';
 import { ListRow, PageBar } from '../components/storefront';
 import { NURSERY_HOURS } from '../config/constants';
 import { buildOrderSupportMessage, buildWhatsAppLink } from '../utils/nurseryMessages';
+import { getVerifiedStoredItemName } from '../utils/productPresentation';
 
 const ACCOUNT_ICON_PATHS = Object.freeze({
   leaf: (
@@ -253,7 +254,7 @@ export default function AccountPage() {
       try {
         await addToCart({
           id: item.productId,
-          name: item.name,
+          name: getVerifiedStoredItemName(item),
           price: item.price,
           imageUrl: item.imageUrl
         }, item.quantity || 1);

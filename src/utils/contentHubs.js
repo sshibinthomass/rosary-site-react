@@ -1,5 +1,6 @@
 import {
   PRODUCT_SEO_SITE,
+  extractProductIdFromParam,
   getAbsoluteImageUrl,
   getProductCanonicalUrl,
   getProductDisplayName,
@@ -7,6 +8,7 @@ import {
   getProductPublicCategory,
   isSeoIndexable,
 } from './productSeo.js';
+import { getStorefrontIdentityOverride } from './productPresentation.js';
 import { CATEGORIES } from '../config/constants.js';
 
 export const GUIDE_IMAGE_ASSETS = Object.freeze({
@@ -1738,6 +1740,24 @@ function normalizeCareLevel(value) {
 }
 
 function productSearchText(product = {}) {
+  const override = getStorefrontIdentityOverride(product);
+  // Exclude raw Firestore title/name/commonName/category for override plants so
+  // old false names never influence content hub matching or leak via search text.
+  if (override) {
+    return [
+      getProductDisplayName(product),
+      getProductPublicCategory(product),
+      product.seo?.slug,
+      product.seo?.metaTitle,
+      product.seo?.metaDescription,
+      product.schema?.name,
+      product.schema?.description,
+      product.careGuide?.plantName,
+      product.careGuide?.shortDescription,
+      product.careGuide?.longDescription,
+    ].filter(Boolean).join(' ').toLowerCase();
+  }
+
   return [
     product.title,
     product.name,
@@ -1936,6 +1956,33 @@ function resolveRelatedGuideLink(value, aliases) {
   };
 }
 
+function normalizeRelatedProductLink(link) {
+  if (!link?.label || typeof link.path !== 'string' || !/^\/plant\//.test(link.path)) {
+    return null;
+  }
+
+  const slugParam = link.path.replace(/^\/plant\//, '').replace(/\/.*$/, '');
+  const id = extractProductIdFromParam(slugParam);
+  const override = id ? getStorefrontIdentityOverride({ id }) : null;
+
+  if (override) {
+    // Replace stale generated seo.relatedProducts labels/paths for override
+    // plants with the verified override display name and canonical path so old
+    // false labels are never displayed.
+    const verifiedProduct = {
+      id,
+      title: override.title,
+      commonName: override.commonName,
+    };
+    return {
+      label: getProductDisplayName(verifiedProduct),
+      path: getProductPath(verifiedProduct),
+    };
+  }
+
+  return link;
+}
+
 export function getProductRelatedSeoLinks(product = {}) {
   const seo = product.seo || {};
   const relatedProducts = Array.isArray(seo.relatedProducts) ? seo.relatedProducts : [];
@@ -1950,7 +1997,7 @@ export function getProductRelatedSeoLinks(product = {}) {
   );
 
   return {
-    products: uniqueLinks(relatedProducts.filter((link) => link?.label && /^\/plant\//.test(link.path || ''))),
+    products: uniqueLinks(relatedProducts.map(normalizeRelatedProductLink).filter(Boolean)),
     plants: uniqueLinks(relatedPlants.map(resolveRelatedCategoryLink).filter(Boolean)),
     careGuides,
     problemGuides,
@@ -1965,8 +2012,9 @@ export function getRelatedContentHubs(hub = {}) {
 }
 
 export function scoreProductForContentHub(hub = {}, product = {}) {
+  const override = getStorefrontIdentityOverride(product);
   const filters = hub.productFilters || {};
-  const category = normalizeText(product.category);
+  const category = normalizeText(override ? getProductPublicCategory(product) : product.category);
   const watering = normalizeCareLevel(product.watering || product.careGuide?.watering);
   const sunlight = normalizeCareLevel(product.sunlight || product.careGuide?.sunlight);
   const transit = normalizeCareLevel(product.transit);

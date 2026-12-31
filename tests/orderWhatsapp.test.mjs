@@ -55,3 +55,25 @@ test('buildWhatsAppUrlForOrder falls back to the document id when no display ord
   assert.match(message, /Order ID: doc-only-order/);
   assert.match(message, /\*View Order:\* https:\/\/rosaryplanthouse\.com\/order\/doc-only-order/);
 });
+
+test('buildWhatsAppUrlForOrder uses verified display names for pending historical orders with override plants', () => {
+  const url = buildWhatsAppUrlForOrder({
+    id: 'pending-override-order',
+    orderId: 'RPH-20260706-OVR123',
+    customer: { name: 'Anu' },
+    items: [
+      { productId: '78', name: 'Aloe vera black', price: 89, quantity: 2 },
+      { productId: '297', name: 'Gollum Jade – (2"-3")', price: 119, quantity: 1 },
+      { productId: '1', name: 'Sempervivum tectorum', price: 79, quantity: 1 },
+    ],
+    totalAmount: 376,
+    orderUrl: 'https://rosaryplanthouse.com/order/pending-override-order',
+  });
+
+  const message = new URL(url).searchParams.get('text');
+  assert.match(message, /78\. White-spotted Gasteria Type- ₹89 \* 2 = ₹178/);
+  assert.match(message, /297\. Dancing Bones Cactus – \(2"-3"\)- ₹119 \* 1 = ₹119/);
+  assert.match(message, /1\. Sempervivum tectorum- ₹79 \* 1 = ₹79/);
+  assert.doesNotMatch(message, /Aloe vera black/i);
+  assert.doesNotMatch(message, /Gollum Jade/i);
+});

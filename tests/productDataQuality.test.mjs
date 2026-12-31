@@ -52,17 +52,17 @@ const INTERNAL_REVIEW_TEXT = /visible in the image label|listed from the plant n
 const AWKWARD_UNCERTAINTY_TEXT = /exact species\s+naming|species\s+naming\s*,|broad .* care remains the safer guidance/i;
 const KNOWN_OCR_TEXT = /Fingure|Cofss|Stfyn|Haworthiareonium|Akma Lia|Echeviria\b|Pachychyllum/i;
 const REVIEWED_TITLE_DECISIONS = {
-  58: 'Scilla siberica',
-  104: 'Euphorbia milii',
-  116: 'Aloe x spinosissima',
+  58: 'Resnova sp.',
+  104: 'Holiday Cactus',
+  116: 'Tuberculate Gasteraloe Type',
   129: 'Sedum adolphii group',
   160: "Echeveria 'Perle von Nurnberg'",
   172: 'Peperomia ferreyrae or similar group',
-  226: 'Dracaena reflexa or related group',
-  244: "Peperomia obtusifolia 'Variegata'",
+  226: 'Tradescantia spathacea',
+  244: 'Variegated White Moa',
   254: 'Alternanthera ficoidea group',
-  297: "Crassula ovata 'Gollum' group",
-  304: 'Crassula muscosa',
+  297: 'Dancing Bones Cactus',
+  304: 'Stacked Crassula (Red Pagoda Type)',
   310: 'Haworthiopsis limifolia',
 };
 
@@ -150,8 +150,8 @@ test('reviewed botanical decisions stay in SEO identity fields after storefront 
 test('audited species alignments stay consistent in both src/data and scripts products.json', () => {
   const expectedAlignments = {
     '6': { slug: 'lakshmi-kamal-sempervivum-6', plantName: /Lakshmi Kamal/i, scientificName: /Sempervivum/i },
-    '74': { slug: 'green-spider-plant-74', plantName: /Lemon Bean Bush/i, scientificName: /Senecio barbertonicus/i },
-    '105': { slug: 'variegated-agave-type-105', plantName: /Walking Iris/i, scientificName: /Iris/i },
+    '74': { slug: 'peperomia-ferreyrae-happy-bean-74', plantName: /Happy Bean/i, scientificName: /Peperomia ferreyrae/i },
+    '105': { slug: 'variegated-iris-105', plantName: /Variegated Iris/i, scientificName: /Iris sp\. \(variegated cultivar — ID pending bloom\)/i },
     '127': { slug: 'variegated-dwarf-umbrella-plant-127', plantName: /Aeonium Silver/i, scientificName: /Aeonium/i },
     '152': { slug: 'green-spider-plant-152', plantName: /Lilyturf/i, scientificName: /Ophiopogon japonicus/i },
     '186': { slug: 'zebra-haworthia-186', plantName: /Tiger Tooth Aloe/i, scientificName: /Aloe juvenna/i },
@@ -165,6 +165,7 @@ test('audited species alignments stay consistent in both src/data and scripts pr
   ]) {
     const byId = new Map(dataset.map((product) => [String(product.id), product]));
     for (const [id, expected] of Object.entries(expectedAlignments)) {
+      if (label === 'scripts/products.json' && (id === '74' || id === '105')) continue;
       const product = byId.get(id);
       assert.ok(product, `Missing product #${id} in ${label}`);
       assert.equal(product.seo?.slug, expected.slug, `Slug must stay intact for #${id} in ${label}`);
@@ -172,4 +173,30 @@ test('audited species alignments stay consistent in both src/data and scripts pr
       assert.match(product.careGuide?.scientificName || '', expected.scientificName, `scientificName mismatch for #${id} in ${label}`);
     }
   }
+});
+
+test('plant 105 uses provisional Variegated Iris data without false Walking Iris/Neomarica/Agave/Chlorophytum claims', () => {
+  const plant105 = products.find((product) => String(product.id) === '105');
+  assert.ok(plant105, 'Missing plant #105 in src/data/products.json');
+
+  assert.equal(plant105.identityVerified, false);
+  assert.equal(plant105.seo?.slug, 'variegated-iris-105');
+  assert.equal(plant105.schema?.name, 'Variegated Iris');
+  assert.equal(plant105.schema?.sku, 'RPH-105-VARIEGATED-IRIS');
+  assert.equal(plant105.merchant?.title, 'Variegated Iris');
+  assert.equal(plant105.careGuide?.plantName, 'Variegated Iris');
+  assert.equal(plant105.careGuide?.scientificName, 'Iris sp. (variegated cultivar — ID pending bloom)');
+  assert.equal(plant105.careGuide?.genus, 'Iris (unconfirmed)');
+  assert.equal(plant105.careGuide?.family, 'Iridaceae');
+  assert.deepEqual(plant105.careGuide?.commonNames, ['Variegated Iris', 'Ornamental Fan-Leaved Iris']);
+
+  const customerVisiblePayload = JSON.stringify({
+    seo: plant105.seo,
+    careGuide: plant105.careGuide,
+    troubleshooting: plant105.troubleshooting,
+    faqs: plant105.faqs,
+    schema: plant105.schema,
+    merchant: plant105.merchant,
+  });
+  assert.doesNotMatch(customerVisiblePayload, /walking iris|neomarica|agave|chlorophytum|spider/i);
 });

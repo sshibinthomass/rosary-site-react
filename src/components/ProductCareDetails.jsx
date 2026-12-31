@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import Icon from './Icon';
 import {
   buildProductCareSections,
+  buildProductFaqs,
   getProductLongDescription,
 } from '../utils/productSeo';
 import { getCareSectionBlurb } from '../utils/careInference';
@@ -34,6 +35,7 @@ const READ_MORE_TITLES = Object.freeze({
   'maintenance-propagation': 'Maintenance and propagation',
   'seasonal-care': 'Seasonal care',
   'india-notes': 'Growing in India',
+  'pet-child-safety': 'Pet & child safety',
   'common-problems': 'Common problems',
   'recovery-tips': 'Recovery tips',
 });
@@ -47,12 +49,6 @@ function CleanMarkdown({ text }) {
 function firstSentence(value) {
   const sentence = String(value ?? '').split('.')[0];
   return sentence ? `${sentence.trim()}.` : '';
-}
-
-function getFaqs(product) {
-  return Array.isArray(product?.faqs)
-    ? product.faqs.filter((faq) => faq?.question && faq?.answer)
-    : [];
 }
 
 /**
@@ -80,7 +76,7 @@ function buildReadMoreRows(product) {
     });
   }
 
-  const faqs = getFaqs(product);
+  const faqs = buildProductFaqs(product);
   if (faqs.length > 0) {
     rows.push({
       id: 'questions',

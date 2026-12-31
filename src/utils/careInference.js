@@ -322,6 +322,18 @@ const READ_MORE_SECTION_BLURBS = Object.freeze({
 
 /** One-line summaries used by the "Read more" accordion rows. */
 export function getCareSectionBlurb(section = {}) {
+  if (section.id === 'pet-child-safety') {
+    const firstItem = Array.isArray(section.items) ? section.items[0] : null;
+    if (firstItem?.key === 'safetyPrecaution') {
+      return 'Keep out of reach until confirmed for this variety';
+    }
+    if (firstItem?.value) {
+      const sentence = String(firstItem.value).split('.')[0];
+      return sentence ? `${sentence.trim()}.` : '';
+    }
+    return 'Keep out of reach until confirmed for this variety';
+  }
+
   if (READ_MORE_SECTION_BLURBS[section.id]) return READ_MORE_SECTION_BLURBS[section.id];
 
   const firstItem = Array.isArray(section.items) ? section.items[0] : null;

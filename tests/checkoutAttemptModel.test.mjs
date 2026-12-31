@@ -281,3 +281,21 @@ test('date-only filters include both local-day boundaries and exclude adjacent i
     ['end', 'start'],
   );
 });
+
+test('checkout attempt snapshots normalize stale names for override plants while keeping plant 1, price, and quantity intact', () => {
+  const attempt = createCheckoutAttempt({
+    ...input,
+    totalAmount: 376,
+    items: [
+      { productId: '78', name: 'Aloe vera black – (2"-3")', price: 89, quantity: 2 },
+      { productId: '297', name: 'Gollum Jade', price: 119, quantity: 1 },
+      { productId: '1', name: 'Sempervivum tectorum – (1.5"-2")', price: 79, quantity: 1 },
+    ],
+  }, fixedGenerators);
+
+  assert.deepEqual(attempt.items, [
+    { productId: '78', name: 'White-spotted Gasteria Type – (2"-3")', price: 89, quantity: 2 },
+    { productId: '297', name: 'Dancing Bones Cactus', price: 119, quantity: 1 },
+    { productId: '1', name: 'Sempervivum tectorum – (1.5"-2")', price: 79, quantity: 1 },
+  ]);
+});

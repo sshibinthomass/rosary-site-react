@@ -11,7 +11,11 @@ import { EmptyState, PageBar } from '../components/storefront';
 import { resolveImageUrl } from '../utils/imageCompressor';
 import { getProductById, getProductsPage } from '../services/productService';
 import { getLimitedById } from '../services/limitedService';
-import { getStorefrontProductTitle } from '../utils/productPresentation';
+import {
+  getStorefrontIdentityOverride,
+  getStorefrontProductTitle,
+  getVerifiedStoredItemName,
+} from '../utils/productPresentation';
 import { getProductDisplayName, getProductPath } from '../utils/productSeo';
 import { buildRestockAlertMessage, buildWhatsAppLink } from '../utils/nurseryMessages';
 
@@ -28,8 +32,8 @@ function WishlistRow({ item, product, onOpen, onAddToCart, onRemove, inCart, out
     && Number.isFinite(Number(livePrice))
     && Number.isFinite(Number(savedPrice))
     && Number(livePrice) < Number(savedPrice);
-  const title = product ? getStorefrontProductTitle(product) : item.name;
-  const category = product?.category || item.category || 'Plant';
+  const title = product ? getStorefrontProductTitle(product) : getVerifiedStoredItemName(item);
+  const category = product?.category || getStorefrontIdentityOverride(item)?.category || item.category || 'Plant';
   const image = resolveImageUrl(product?.imageUrl || item.imageUrl);
   const restockHref = buildWhatsAppLink(buildRestockAlertMessage({ id: item.productId, title }));
 
@@ -180,7 +184,7 @@ export default function WishlistPage() {
   const handleMoveToCart = async (item, quantity = 1) => {
     const product = {
       id: item.productId,
-      name: item.name,
+      name: getVerifiedStoredItemName(item),
       price: item.price,
       imageUrl: item.imageUrl,
       category: item.category

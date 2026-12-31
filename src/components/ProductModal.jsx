@@ -19,6 +19,7 @@ import { useCart } from '../context/CartContext';
 import {
   buildBreadcrumbStructuredData,
   buildFaqStructuredData,
+  formatProductTaxonomyLine,
   getProductCanonicalUrl,
   getProductMetaDescription,
   getProductMetaTitle,
@@ -129,9 +130,7 @@ export default function ProductModal({ product, isOpen, onClose, onAddToCart, in
 
   const careGuide = product.careGuide || {};
   const category = product.category || getProductPublicCategory(product);
-  const identityLine = [careGuide.scientificName, careGuide.family, `#${plantId}`]
-    .filter(Boolean)
-    .join(' · ');
+  const identityLine = formatProductTaxonomyLine(product, { includeId: true });
   const relatedLinks = getProductRelatedSeoLinks(product);
 
   // Use createPortal to render modal at document.body level
@@ -259,7 +258,9 @@ export default function ProductModal({ product, isOpen, onClose, onAddToCart, in
             <h2 className="mt-3.5 font-display text-[27px] leading-tight text-[var(--text-primary)]">
               {title}
             </h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">{identityLine}</p>
+            {identityLine && (
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">{identityLine}</p>
+            )}
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <span className="font-display text-[30px] text-[var(--text-primary)]">

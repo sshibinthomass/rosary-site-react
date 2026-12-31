@@ -304,7 +304,8 @@ test('homepage uses OnlineStore organization schema and South India online store
   const homeSource = readText('src/pages/HomePage.jsx');
 
   assert.match(homeSource, /import\s*\{[^}]*buildOrganizationSchema[^}]*\}\s*from\s*'\.\.\/utils\/siteSeo';/);
-  assert.match(homeSource, /buildOrganizationSchema\(\{\s*reviews:\s*reviewsData\s*\}\)/);
+  assert.match(homeSource, /buildOrganizationSchema\(\)/);
+  assert.doesNotMatch(homeSource, /buildOrganizationSchema\(\{[^}]*(?:includeAggregateRating|reviews)/);
   assert.doesNotMatch(homeSource, /'@type':\s*'LocalBusiness'/);
   assert.match(homeSource, /title="Rosary Plant House \| Succulents & Plants Online India"/);
   assert.match(homeSource, /description="[^"]*South India[^"]*"/);
@@ -389,6 +390,6 @@ test('SEO removes pre-rendered static JSON-LD when client schema mounts and Revi
   assert.match(seoSource, /data-seo-client="true"/);
 
   assert.match(reviewsSource, /import\s*\{[^}]*buildOrganizationSchema[^}]*\}\s*from\s*'\.\.\/utils\/siteSeo';/);
-  assert.match(reviewsSource, /buildOrganizationSchema\(\{\s*reviews:\s*reviewsData\s*\}\)/);
+  assert.match(reviewsSource, /buildOrganizationSchema\(\{\s*includeAggregateRating:\s*true,\s*reviews:\s*reviewsData\s*\}\)/);
   assert.doesNotMatch(reviewsSource, /"@type":\s*"Product"|'@type':\s*'Product'/);
 });

@@ -35,7 +35,7 @@ export default function ProductCard({ product, index }) {
   // Normalize product fields (handle both old and new schema)
   const seoName = getProductDisplayName(product);
   const name = getStorefrontProductTitle(product);
-  const productPath = getProductPath({ ...product, title: seoName });
+  const productPath = getProductPath(product);
   const productLinkState = { backgroundLocation: location, product };
   const price = product.salesPrice || product.price;
   const originalPrice = product.originalPrice;
@@ -103,7 +103,7 @@ export default function ProductCard({ product, index }) {
       <div className="relative w-full overflow-hidden bg-[var(--bg-sunken)]">
         <img
           src={primaryImage || '/placeholder-plant.jpg'}
-          alt={`${name} - ${category} from Rosary Plant House`}
+          alt={`${seoName} - ${category} from Rosary Plant House`}
           className={`washed aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105 ${inStock ? '' : 'opacity-60'}`}
           loading={index < 3 ? 'eager' : 'lazy'}
           fetchPriority={index === 0 ? 'high' : undefined}

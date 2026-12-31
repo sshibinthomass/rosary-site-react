@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
-import { withStorefrontProductTitle } from '../utils/productPresentation';
+import { normalizeStoredCartItems, withStorefrontProductTitle } from '../utils/productPresentation';
 
 const CartContext = createContext(null);
 let cartServicePromise = null;
@@ -27,11 +27,11 @@ function loadWishlistService() {
 const LOCAL_CART_KEY = 'rosary_guest_cart';
 const LOCAL_WISHLIST_KEY = 'rosary_guest_wishlist';
 
-// Helper functions for localStorage
+// Helper functions for localStorage (read-only normalization; stored docs unchanged)
 const getLocalCart = () => {
   try {
     const data = localStorage.getItem(LOCAL_CART_KEY);
-    return data ? JSON.parse(data) : [];
+    return data ? normalizeStoredCartItems(JSON.parse(data)) : [];
   } catch {
     return [];
   }
@@ -48,7 +48,7 @@ const setLocalCart = (cart) => {
 const getLocalWishlist = () => {
   try {
     const data = localStorage.getItem(LOCAL_WISHLIST_KEY);
-    return data ? JSON.parse(data) : [];
+    return data ? normalizeStoredCartItems(JSON.parse(data)) : [];
   } catch {
     return [];
   }
@@ -118,11 +118,13 @@ export function CartProvider({ children }) {
         loadWishlistService()
       ]);
 
-      // Get cloud data
-      const [cloudCart, cloudWishlist] = await Promise.all([
+      // Get cloud data (normalized on read without rewriting Firestore docs)
+      const [rawCloudCart, rawCloudWishlist] = await Promise.all([
         cartService.getCart(user.uid),
         wishlistService.getWishlist(user.uid)
       ]);
+      const cloudCart = normalizeStoredCartItems(rawCloudCart);
+      const cloudWishlist = normalizeStoredCartItems(rawCloudWishlist);
 
       // Get local data
       const localCart = getLocalCart();
@@ -190,8 +192,8 @@ export function CartProvider({ children }) {
       cartService.getCart(user.uid),
       wishlistService.getWishlist(user.uid)
     ]);
-    setCart(newCart);
-    setWishlist(newWishlist);
+    setCart(normalizeStoredCartItems(newCart));
+    setWishlist(normalizeStoredCartItems(newWishlist));
   };
 
   // Merge dialog handlers
@@ -260,8 +262,8 @@ export function CartProvider({ children }) {
       cartService.getCart(user.uid),
       wishlistService.getWishlist(user.uid)
     ]);
-    setCart(newCart);
-    setWishlist(newWishlist);
+    setCart(normalizeStoredCartItems(newCart));
+    setWishlist(normalizeStoredCartItems(newWishlist));
     clearLocalData();
     setShowMergeDialog(false);
     success('Carts merged!');
@@ -474,8 +476,8 @@ export function CartProvider({ children }) {
         cartService.getCart(user.uid),
         wishlistService.getWishlist(user.uid)
       ]);
-      setCart(cartData);
-      setWishlist(wishlistData);
+      setCart(normalizeStoredCartItems(cartData));
+      setWishlist(normalizeStoredCartItems(wishlistData));
     } catch (error) {
       console.error('Error loading user data:', error);
     } finally {

@@ -74,7 +74,7 @@ test('buildAggregateRatingSummary summarizes finite positive ratings and returns
   assert.equal(buildAggregateRatingSummary([{ rating: 0 }, { rating: -3 }, { rating: 'bad' }]), null);
 });
 
-test('organization schema includes regional South India states, metro cities, AggregateRating, shipping, and return policy details', () => {
+test('organization schema includes regional South India states, metro cities, shipping, and return policy details, with opt-in AggregateRating', () => {
   const schema = buildOrganizationSchema();
 
   assert.equal(schema['@context'], 'https://schema.org');
@@ -133,13 +133,21 @@ test('organization schema includes regional South India states, metro cities, Ag
     );
   }
 
-  assert.ok(schema.aggregateRating);
-  assert.equal(schema.aggregateRating['@type'], 'AggregateRating');
-  assert.equal(typeof schema.aggregateRating.ratingValue, 'number');
-  assert.ok(Number.isFinite(schema.aggregateRating.ratingValue));
-  assert.ok(schema.aggregateRating.reviewCount >= 30);
+  assert.equal(schema.aggregateRating, undefined);
+  assert.equal('aggregateRating' in schema, false);
 
-  const withoutReviews = buildOrganizationSchema({ reviews: [] });
+  const withReviewsButNotOptedIn = buildOrganizationSchema({ reviews: [{ rating: 5 }] });
+  assert.equal(withReviewsButNotOptedIn.aggregateRating, undefined);
+  assert.equal('aggregateRating' in withReviewsButNotOptedIn, false);
+
+  const withAggregateRating = buildOrganizationSchema({ includeAggregateRating: true });
+  assert.ok(withAggregateRating.aggregateRating);
+  assert.equal(withAggregateRating.aggregateRating['@type'], 'AggregateRating');
+  assert.equal(typeof withAggregateRating.aggregateRating.ratingValue, 'number');
+  assert.ok(Number.isFinite(withAggregateRating.aggregateRating.ratingValue));
+  assert.ok(withAggregateRating.aggregateRating.reviewCount >= 30);
+
+  const withoutReviews = buildOrganizationSchema({ includeAggregateRating: true, reviews: [] });
   assert.equal(withoutReviews.aggregateRating, undefined);
   assert.equal('aggregateRating' in withoutReviews, false);
 

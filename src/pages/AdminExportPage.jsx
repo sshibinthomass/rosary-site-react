@@ -4,10 +4,13 @@ import { getAllProducts } from '../services/productService';
 import { CURRENCY } from '../config/constants';
 import { useToast } from '../context/ToastContext';
 import { escapeHtml } from '../utils/htmlEscape';
+import { useAdminNameDisplay } from '../hooks/useAdminNameDisplay';
+import { getAdminDisplayName } from '../utils/adminNameDisplay';
 import logo from '../assets/logo.png';
 
 export default function AdminExportPage() {
   const { error } = useToast();
+  const { nameDisplay } = useAdminNameDisplay();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -44,7 +47,7 @@ export default function AdminExportPage() {
     const baseUrl = window.location.origin;
 
     const productCards = availableProducts.map((product) => {
-      const fullName = product.title || product.commonName || product.name || '';
+      const fullName = getAdminDisplayName(product, nameDisplay);
       const name = escapeHtml(fullName.length > 20 ? fullName.slice(0, 20) : fullName);
 
       // Resolve to absolute URL so the blank export window can load images

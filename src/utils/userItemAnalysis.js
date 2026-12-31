@@ -1,3 +1,8 @@
+import {
+  DEFAULT_ADMIN_NAME_DISPLAY,
+  getAdminDisplayName,
+} from './adminNameDisplay.js';
+
 function normalizeQuantity(value, fallback = 1) {
   const quantity = Number(value);
   return Number.isFinite(quantity) && quantity > 0 ? quantity : fallback;
@@ -9,6 +14,10 @@ function getUserLabel(user) {
 
 export function buildUserItemStats(entries, options = {}) {
   const quantityMode = options.quantityMode || 'quantity';
+  const nameDisplay = options.nameDisplay || DEFAULT_ADMIN_NAME_DISPLAY;
+  const productMap = new Map(
+    (options.products || []).map((product) => [String(product.id), product])
+  );
   const statsMap = new Map();
 
   for (const entry of entries || []) {
@@ -17,9 +26,15 @@ export function buildUserItemStats(entries, options = {}) {
     const key = item.productId || item.id || item.name || 'Unknown';
     const quantity = quantityMode === 'entry' ? 1 : normalizeQuantity(item.quantity);
     const price = Number(item.price || item.salesPrice || 0);
+    const product = productMap.get(String(item.productId || item.id || ''));
+    const displayName = (
+      product
+        ? getAdminDisplayName(product, nameDisplay)
+        : getAdminDisplayName(item, nameDisplay)
+    ) || 'Unknown plant';
     const existing = statsMap.get(key) || {
       productId: item.productId || item.id || null,
-      name: item.name || item.title || item.commonName || 'Unknown plant',
+      name: displayName,
       imageUrl: item.imageUrl || '',
       category: item.category || '',
       totalQuantity: 0,

@@ -763,3 +763,36 @@ test('override plants exclude stale Firestore names, category, and merchant.titl
   assert.equal(matchesShopSearch(p1, 'Legacy Merchant Alias'), true);
   assert.equal(matchesShopSearch(p1, 'Houseleek Common Alias'), true);
 });
+
+test('shop search never matches admin-only internal names for override or non-override plants', async () => {
+  const {
+    buildShopIdentitySearchText,
+    matchesShopSearch,
+  } = await import('../src/utils/shopSearch.js');
+
+  const p285 = {
+    id: '285',
+    name: 'pencil',
+    internalName: 'pencil',
+    title: 'Pickle Plant',
+    commonName: 'Pickle Plant',
+    category: 'Succulent',
+  };
+  assert.doesNotMatch(buildShopIdentitySearchText(p285), /\bpencil\b/);
+  assert.equal(matchesShopSearch(p285, 'pencil'), false);
+  assert.equal(matchesShopSearch(p285, 'pickle'), true);
+
+  const nonOverride = {
+    id: '999',
+    name: 'secretworkername',
+    internalName: 'secretworkername',
+    title: 'Ficus lyrata',
+    commonName: 'Fiddle Leaf Fig',
+    category: 'Indoor',
+  };
+  const nonOverrideText = buildShopIdentitySearchText(nonOverride);
+  assert.doesNotMatch(nonOverrideText, /secretworkername/);
+  assert.equal(matchesShopSearch(nonOverride, 'secretworkername'), false);
+  assert.equal(matchesShopSearch(nonOverride, 'fiddle'), true);
+  assert.equal(matchesShopSearch(nonOverride, 'ficus'), true);
+});

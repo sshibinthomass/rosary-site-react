@@ -2,6 +2,11 @@ import { useState, useEffect, useRef } from 'react';
 import { useSettings } from '../context/SettingsContext';
 import { updateSettings } from '../services/settingsService';
 import { useToast } from '../context/ToastContext';
+import { useAdminNameDisplay } from '../hooks/useAdminNameDisplay';
+import {
+  ADMIN_NAME_DISPLAY_OPTIONS,
+  DEFAULT_ADMIN_NAME_DISPLAY,
+} from '../utils/adminNameDisplay';
 import {
   getAllPromoCodes,
   createPromoCode,
@@ -48,6 +53,7 @@ const EMPTY_FORM = {
 };
 export default function AdminSettingsPage() {
   const { settings, setSettings } = useSettings();
+  const { nameDisplay, setNameDisplay } = useAdminNameDisplay();
   const { success: toastSuccess, error: toastError } = useToast();
   const [saving, setSaving] = useState(false);
 
@@ -176,6 +182,56 @@ export default function AdminSettingsPage() {
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
           Configure what is shown to customers on the home page.
         </p>
+      </div>
+
+      {/* Per-admin Plant Name Display */}
+      <div className="card p-5 space-y-3">
+        <div>
+          <h2 className="text-sm font-semibold text-[var(--text-secondary)] uppercase tracking-wide">
+            Plant name display (only for you)
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+            Choose which plant name is shown to you in admin pages. The internal name is
+            admin-only and is never shown to customers, stored on orders/cart, or printed
+            on customer invoices. Saved per admin account on this browser only.
+          </p>
+        </div>
+        <div
+          className="grid grid-cols-1 sm:grid-cols-3 gap-2"
+          role="radiogroup"
+          aria-label="Plant name display (only for you)"
+        >
+          {ADMIN_NAME_DISPLAY_OPTIONS.map((option) => {
+            const isSelected = nameDisplay === option.value;
+            return (
+              <label
+                key={option.value}
+                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg border text-sm cursor-pointer transition-colors ${
+                  isSelected
+                    ? 'border-[var(--color-forest)] bg-[var(--color-forest)]/10 text-[var(--color-forest)] font-medium'
+                    : 'border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="adminNameDisplay"
+                  value={option.value}
+                  checked={isSelected}
+                  onChange={() => setNameDisplay(option.value)}
+                  className="accent-[var(--color-forest)]"
+                />
+                <span>
+                  {option.label}
+                  {option.value === DEFAULT_ADMIN_NAME_DISPLAY && (
+                    <span className="text-xs text-[var(--text-secondary)] font-normal ml-1">
+                      (default)
+                    </span>
+                  )}
+                </span>
+              </label>
+            );
+          })}
+        </div>
       </div>
 
       {/* Display Settings */}

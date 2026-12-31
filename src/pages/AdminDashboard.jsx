@@ -16,10 +16,16 @@ import {
 } from '../config/constants';
 import { useToast } from '../context/ToastContext';
 import { escapeHtml } from '../utils/htmlEscape';
+import { useAdminNameDisplay } from '../hooks/useAdminNameDisplay';
+import {
+  getAdminDisplayName,
+  matchesAdminPlantSearch,
+} from '../utils/adminNameDisplay';
 import logo from '../assets/logo.png';
 
 const emptyProduct = {
   // Basic info
+  internalName: '',
   commonName: '',
   title: '',
   imageUrl: '',
@@ -54,6 +60,7 @@ const emptyProduct = {
 
 export default function AdminDashboard() {
   const { success, error } = useToast();
+  const { nameDisplay } = useAdminNameDisplay();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -65,6 +72,7 @@ export default function AdminDashboard() {
   const [seedProgress, setSeedProgress] = useState({ current: 0, total: 0 });
   const [seedProductCount, setSeedProductCount] = useState(null);
   const [availabilityFilter, setAvailabilityFilter] = useState('all'); // all, available, hidden
+  const [searchQuery, setSearchQuery] = useState('');
   const fileInputRef = useRef(null);
 
   useEffect(() => {
@@ -183,6 +191,9 @@ export default function AdminDashboard() {
     }
 
     try {
+      const resolvedInternalName = (formData.internalName || '').trim()
+        || editingProduct?.internalName
+        || formData.commonName.trim();
       const productData = {
         ...formData,
         imageUrls: formData.imageUrls && formData.imageUrls.length
@@ -194,11 +205,13 @@ export default function AdminDashboard() {
         salesPrice: parseFloat(formData.salesPrice),
         originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : null,
         qtyAvailable: formData.qtyAvailable ? parseInt(formData.qtyAvailable) : 0,
-        // Legacy field mapping for compatibility
-        name: formData.commonName,
+        // Legacy Firestore field `name` holds the admin-only internal name.
+        // Never overwrite an existing internal name with commonName.
+        name: resolvedInternalName,
         price: parseFloat(formData.salesPrice),
         inStock: formData.available && formData.qtyAvailable > 0
       };
+      delete productData.internalName;
 
       if (editingProduct) {
         const oldUrls = editingProduct.imageUrls || (editingProduct.imageUrl ? [editingProduct.imageUrl] : []);
@@ -211,12 +224,14 @@ export default function AdminDashboard() {
         ));
         await updateProduct(editingProduct.id, productData);
         setProducts(prev => prev.map(p =>
-          p.id === editingProduct.id ? { ...p, ...productData } : p
+          p.id === editingProduct.id
+            ? { ...p, ...productData, internalName: resolvedInternalName }
+            : p
         ));
         success('Product updated!');
       } else {
         const newProduct = await addProduct(productData);
-        setProducts(prev => [...prev, newProduct]);
+        setProducts(prev => [...prev, { ...newProduct, internalName: resolvedInternalName }]);
         success('Product added!');
       }
 
@@ -235,7 +250,8 @@ export default function AdminDashboard() {
     setEditingProduct(product);
     setShowForm(false); // close "Add new" form if open
     setFormData({
-      commonName: product.commonName || product.name || '',
+      internalName: product.internalName || '',
+      commonName: product.commonName || '',
       title: product.title || '',
       imageUrl: product.imageUrl || (product.imageUrls && product.imageUrls[0]) || '',
       imageUrls: product.imageUrls || (product.imageUrl ? [product.imageUrl] : []),
@@ -311,7 +327,7 @@ export default function AdminDashboard() {
     const baseUrl = window.location.origin;
 
     const productCards = availableProducts.map((product) => {
-      const fullName = product.title || product.commonName || product.name || '';
+      const fullName = getAdminDisplayName(product, nameDisplay);
       const name = escapeHtml(fullName.length > 20 ? fullName.slice(0, 20) : fullName);
       const imageUrl = escapeHtml(product.imageUrl || '/placeholder-plant.jpg');
       const salesPrice = escapeHtml((product.salesPrice || product.price || '').toString());
@@ -610,9 +626,9 @@ export default function AdminDashboard() {
   };
 
   const filteredProducts = products.filter(p => {
-    if (availabilityFilter === 'available') return p.available;
-    if (availabilityFilter === 'hidden') return !p.available;
-    return true; // all
+    if (availabilityFilter === 'available' && !p.available) return false;
+    if (availabilityFilter === 'hidden' && p.available) return false;
+    return matchesAdminPlantSearch(p, searchQuery);
   }).sort((a, b) => {
     // Attempt numeric sort based on ID (which we assume is stringified number from Excel import)
     const idA = parseInt(a.id, 10);
@@ -781,6 +797,23 @@ export default function AdminDashboard() {
                 />
                 <p className="mt-1 text-xs text-[var(--color-forest)]/60">
                   First image will be shown on cards. You can upload multiple photos.
+                </p>
+              </div>
+
+              {/* Internal Name (admin only) */}
+              <div>
+                <label className="block text-sm font-medium text-[var(--color-forest)] mb-1">
+                  Internal name (admin only)
+                </label>
+                <input
+                  type="text"
+                  value={formData.internalName}
+                  onChange={(e) => updateField('internalName', e.target.value)}
+                  className="input"
+                  placeholder="Optional nursery/worker label"
+                />
+                <p className="mt-1 text-xs text-[var(--color-forest)]/60">
+                  Never shown to customers. Defaults to Common Name if left blank.
                 </p>
               </div>
 
@@ -1077,7 +1110,14 @@ export default function AdminDashboard() {
         <h2 className="text-lg font-medium text-[var(--color-forest)]">
           Products ({filteredProducts.length})
         </h2>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search name, title, internal name, ID..."
+            className="input !py-1.5 text-sm w-full sm:w-64"
+          />
           <select
             value={availabilityFilter}
             onChange={(e) => setAvailabilityFilter(e.target.value)}
@@ -1116,7 +1156,7 @@ export default function AdminDashboard() {
                 <div className="w-16 h-16 rounded-lg overflow-hidden bg-[var(--color-cream-dark)] flex-shrink-0">
                   <img
                     src={resolveImageUrl(product.imageUrl) || '/placeholder-plant.jpg'}
-                    alt={product.commonName || product.name}
+                    alt={getAdminDisplayName(product, nameDisplay)}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -1126,7 +1166,7 @@ export default function AdminDashboard() {
                   <div className="flex items-start justify-between">
                     <div>
                       <h3 className="font-medium text-[var(--color-forest)] truncate">
-                        #{product.id} - {product.commonName || product.name}
+                        #{product.id} - {getAdminDisplayName(product, nameDisplay)}
                       </h3>
                       <p className="text-sm text-[var(--color-forest)]/60">
                         {CURRENCY}{(product.salesPrice || product.price)?.toLocaleString('en-IN')}
@@ -1177,7 +1217,7 @@ export default function AdminDashboard() {
               {/* Inline Edit Form — renders right below this product */}
               {editingProduct?.id === product.id && (
                 <form onSubmit={handleSubmit} className="card p-4 border-2 border-[var(--color-forest)] animate-slide-up">
-                  <h2 className="font-semibold text-[var(--color-forest)] mb-4">Edit: {product.commonName || product.name}</h2>
+                  <h2 className="font-semibold text-[var(--color-forest)] mb-4">Edit: {getAdminDisplayName(product, nameDisplay)}</h2>
 
                   {/* Tabs */}
                   <div className="flex gap-1 mb-4 overflow-x-auto no-scrollbar">
@@ -1215,6 +1255,19 @@ export default function AdminDashboard() {
                         </div>
                       </div>
 
+                      <div>
+                        <label className="block text-sm font-medium text-[var(--color-forest)] mb-1">Internal name (admin only)</label>
+                        <input
+                          type="text"
+                          value={formData.internalName}
+                          onChange={(e) => updateField('internalName', e.target.value)}
+                          className="input"
+                          placeholder="Optional nursery/worker label"
+                        />
+                        <p className="mt-1 text-xs text-[var(--color-forest)]/60">
+                          Never shown to customers. Leaving blank preserves the existing internal name.
+                        </p>
+                      </div>
                       <div>
                         <label className="block text-sm font-medium text-[var(--color-forest)] mb-1">Common Name *</label>
                         <input type="text" value={formData.commonName} onChange={(e) => updateField('commonName', e.target.value)} className="input" required />

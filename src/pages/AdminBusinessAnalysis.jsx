@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { CURRENCY } from '../config/constants';
 import { getBusinessAnalysisData } from '../services/businessAnalysisService';
+import { useAdminNameDisplay } from '../hooks/useAdminNameDisplay';
 import {
   buildCustomerValueAnalysis,
   buildLocationAnalysis,
@@ -36,7 +37,7 @@ const ANALYSIS_CONFIG = {
     title: 'Product demand analysis',
     description: 'Plants ranked by sold quantity, active cart demand, and wishlist saves.',
     emptyText: 'No product demand found yet.',
-    build: (data) => buildProductDemandAnalysis(data),
+    build: (data, nameDisplay) => buildProductDemandAnalysis({ ...data, nameDisplay }),
     summary: [
       ['Products', 'products', 'number'],
       ['Sold quantity', 'totalSold', 'number'],
@@ -94,7 +95,7 @@ const ANALYSIS_CONFIG = {
     title: 'Stock/sales analysis',
     description: 'Stock risk compared with sold quantity, carts, and wishlists.',
     emptyText: 'No stock or sales data found.',
-    build: (data) => buildStockSalesAnalysis(data),
+    build: (data, nameDisplay) => buildStockSalesAnalysis({ ...data, nameDisplay }),
     summary: [
       ['Products', 'products', 'number'],
       ['Unavailable demand', 'unavailableWithDemand', 'number'],
@@ -183,6 +184,7 @@ function SummaryCard({ label, value, type }) {
 
 export default function AdminBusinessAnalysis({ type = 'revenue', embedded = false }) {
   const config = ANALYSIS_CONFIG[type] || ANALYSIS_CONFIG.revenue;
+  const { nameDisplay } = useAdminNameDisplay();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -223,8 +225,8 @@ export default function AdminBusinessAnalysis({ type = 'revenue', embedded = fal
       return { summary: {}, rows: [] };
     }
 
-    return config.build(data);
-  }, [config, data]);
+    return config.build(data, nameDisplay);
+  }, [config, data, nameDisplay]);
 
   return (
     <div className={embedded ? '' : 'animate-fade-in pb-20'}>

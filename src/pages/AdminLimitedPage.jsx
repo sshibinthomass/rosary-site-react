@@ -5,6 +5,8 @@ import { storage } from '../config/firebase';
 import { useToast } from '../context/ToastContext';
 import { CURRENCY } from '../config/constants';
 import { compressImage } from '../utils/imageCompressor';
+import { useAdminNameDisplay } from '../hooks/useAdminNameDisplay';
+import { getAdminDisplayName } from '../utils/adminNameDisplay';
 import {
   getLimitedPlants,
   addLimitedPlant,
@@ -26,6 +28,7 @@ const emptyLimited = {
 
 export default function AdminLimitedPage() {
   const { success, error } = useToast();
+  const { nameDisplay } = useAdminNameDisplay();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState(emptyLimited);
@@ -459,7 +462,7 @@ export default function AdminLimitedPage() {
                       item.imageUrl ||
                       '/placeholder-plant.jpg'
                     }
-                    alt={item.commonName}
+                    alt={getAdminDisplayName(item, nameDisplay)}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -467,7 +470,7 @@ export default function AdminLimitedPage() {
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-medium text-[var(--color-forest)] truncate">
-                        {item.id} · {item.title || item.commonName}
+                        {item.id} · {getAdminDisplayName(item, nameDisplay)}
                       </p>
                       <p className="text-sm text-[var(--color-forest)]/70">
                         {CURRENCY}

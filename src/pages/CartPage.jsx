@@ -22,7 +22,7 @@ import {
 } from '../config/constants';
 import { CATALOG_REFRESH_EVENT } from '../utils/catalogRefresh';
 import { normalizeCheckoutPincode } from '../utils/checkoutLocation';
-import { getStorefrontProductTitle } from '../utils/productPresentation';
+import { getStorefrontProductTitle, getVerifiedStoredItemName } from '../utils/productPresentation';
 import { Link } from 'react-router-dom';
 import ProductModal from '../components/ProductModal';
 import SEO from '../components/SEO';
@@ -1165,7 +1165,7 @@ export default function CartPage() {
                     <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-[var(--bg-tertiary)]">
                       <img
                         src={resolveImageUrl(item.imageUrl) || '/placeholder-plant.jpg'}
-                        alt={getStorefrontProductTitle(item)}
+                        alt={getVerifiedStoredItemName(item) || getStorefrontProductTitle(item)}
                         width="48"
                         height="48"
                         className="washed h-full w-full object-cover"
@@ -1173,7 +1173,7 @@ export default function CartPage() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="line-clamp-2 text-[13px] font-bold text-[var(--text-primary)]">
-                        {getStorefrontProductTitle(item)}
+                        {getVerifiedStoredItemName(item) || getStorefrontProductTitle(item)}
                       </p>
                       <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                         Out of stock – cannot be ordered
@@ -1182,7 +1182,7 @@ export default function CartPage() {
                     <button
                       type="button"
                       onClick={() => removeFromCart(item.productId)}
-                      aria-label={`Remove ${getStorefrontProductTitle(item)} from cart`}
+                      aria-label={`Remove ${getVerifiedStoredItemName(item) || getStorefrontProductTitle(item)} from cart`}
                       className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-color)] px-3.5 text-[13px] font-bold text-[var(--color-accent-700)] transition-colors hover:bg-[var(--bg-tertiary)]"
                     >
                       <Icon name="x" className="h-4 w-4" />
@@ -1207,7 +1207,7 @@ export default function CartPage() {
                 <div className="h-[78px] w-[78px] shrink-0 overflow-hidden rounded-[20px] bg-[var(--bg-sunken)]">
                   <img
                     src={resolveImageUrl(item.imageUrl) || '/placeholder-plant.jpg'}
-                    alt={getStorefrontProductTitle(item)}
+                    alt={getVerifiedStoredItemName(item) || getStorefrontProductTitle(item)}
                     width="78"
                     height="78"
                     className="washed h-full w-full object-cover"
@@ -1217,7 +1217,7 @@ export default function CartPage() {
 
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-2 font-display text-base leading-tight text-[var(--text-primary)]">
-                    {getStorefrontProductTitle(item)}
+                    {getVerifiedStoredItemName(item) || getStorefrontProductTitle(item)}
                   </p>
                   <p className="mt-1 truncate text-xs text-[var(--text-secondary)]">
                     {[item.category, `#${item.productId}`, `${CURRENCY}${(item.price || 0).toLocaleString('en-IN')} each`]
@@ -1243,7 +1243,7 @@ export default function CartPage() {
                     <button
                       type="button"
                       onClick={() => removeFromCart(item.productId)}
-                      aria-label={`Remove ${getStorefrontProductTitle(item)} from cart`}
+                      aria-label={`Remove ${getVerifiedStoredItemName(item) || getStorefrontProductTitle(item)} from cart`}
                       className="ml-auto flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-color)] px-3.5 text-[13px] font-bold text-[var(--text-secondary)] transition-colors hover:border-[var(--color-accent-700)] hover:text-[var(--color-accent-700)]"
                     >
                       <Icon name="x" className="h-4 w-4" />

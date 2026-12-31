@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { CURRENCY } from '../config/constants';
+import { getAllProducts } from '../services/productService';
+import { getLimitedPlants } from '../services/limitedService';
 import { getAllUserItemEntries } from '../services/userItemAnalysisService';
+import { useAdminNameDisplay } from '../hooks/useAdminNameDisplay';
 import { resolveImageUrl } from '../utils/imageCompressor';
 import { buildUserItemStats } from '../utils/userItemAnalysis';
 
@@ -62,8 +65,10 @@ function UserList({ users }) {
 
 export default function AdminUserItemAnalysis({ type = 'wishlist', embedded = false }) {
   const config = ANALYSIS_CONFIG[type] || ANALYSIS_CONFIG.wishlist;
+  const { nameDisplay } = useAdminNameDisplay();
   const [users, setUsers] = useState([]);
   const [entries, setEntries] = useState([]);
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -75,10 +80,15 @@ export default function AdminUserItemAnalysis({ type = 'wishlist', embedded = fa
       setError(null);
 
       try {
-        const data = await getAllUserItemEntries(type);
+        const [data, allProducts, limitedPlants] = await Promise.all([
+          getAllUserItemEntries(type),
+          getAllProducts(),
+          getLimitedPlants({ availableOnly: false }),
+        ]);
         if (!active) return;
         setUsers(data.users);
         setEntries(data.entries);
+        setProducts([...(allProducts || []), ...(limitedPlants || [])]);
       } catch (err) {
         console.error(`Failed to load ${type} analysis`, err);
         if (active) {
@@ -99,8 +109,12 @@ export default function AdminUserItemAnalysis({ type = 'wishlist', embedded = fa
   }, [type, config.title]);
 
   const itemStats = useMemo(() => {
-    return buildUserItemStats(entries, { quantityMode: config.quantityMode });
-  }, [entries, config.quantityMode]);
+    return buildUserItemStats(entries, {
+      quantityMode: config.quantityMode,
+      products,
+      nameDisplay,
+    });
+  }, [entries, config.quantityMode, products, nameDisplay]);
 
   const usersWithItems = useMemo(() => {
     return new Set(entries.map((entry) => entry.user?.uid).filter(Boolean)).size;

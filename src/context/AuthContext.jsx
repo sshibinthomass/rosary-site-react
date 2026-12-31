@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { ADMIN_EMAILS } from '../config/constants';
 import { getGoogleSignInStrategy } from '../utils/nativeAppSupport';
 import { getNativeGoogleCredentialTokens, getNativeGoogleSignInErrorMessage } from '../utils/nativeGoogleAuth';
+import { getWebGoogleSignInMethod, shouldFallbackToRedirect } from '../utils/webGoogleAuth';
 
 const AuthContext = createContext(null);
 let firebaseAuthApiPromise = null;
@@ -130,6 +131,9 @@ export function AuthProvider({ children }) {
 
   const signInWithGoogle = async () => {
     let authApi;
+    const strategy = getGoogleSignInStrategy(Capacitor);
+    let attemptedRedirect = false;
+
     try {
       authApi = await loadFirebaseAuthApi();
       const {
@@ -138,10 +142,11 @@ export function AuthProvider({ children }) {
         GoogleAuthProvider,
         signInWithCredential,
         signInWithPopup,
+        signInWithRedirect,
       } = authApi;
 
       loggingInRef.current = true;
-      if (getGoogleSignInStrategy(Capacitor) === 'native') {
+      if (strategy === 'native') {
         const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication');
         const nativeResult = await FirebaseAuthentication.signInWithGoogle({
           skipNativeAuth: true,
@@ -157,6 +162,14 @@ export function AuthProvider({ children }) {
         return result;
       }
 
+      if (getWebGoogleSignInMethod() === 'redirect') {
+        attemptedRedirect = true;
+        console.log('Popup sign-in unavailable; using redirect...');
+        sessionStorage.setItem('isFreshLogin', 'true');
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
+
       // Try popup first (works better on desktop & bypasses tracking prevention)
       const result = await signInWithPopup(auth, googleProvider);
       // Popup success - manually set user state if listener lags
@@ -165,10 +178,8 @@ export function AuthProvider({ children }) {
     } catch (error) {
       console.error('Google sign-in error:', error);
       
-      // If popup blocked or closed, try redirect (better for mobile)
-      if (error.code === 'auth/popup-blocked' || 
-          error.code === 'auth/popup-closed-by-user' ||
-          error.code === 'auth/cancelled-popup-request') {
+      // If popup is blocked, closed, or unavailable (e.g. window.open missing), try redirect
+      if (strategy !== 'native' && !attemptedRedirect && shouldFallbackToRedirect(error)) {
         try {
           const { auth, googleProvider, signInWithRedirect } = authApi || await loadFirebaseAuthApi();
           console.log('Falling back to redirect...');

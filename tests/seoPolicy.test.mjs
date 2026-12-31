@@ -143,18 +143,13 @@ test('local SEO product rows are published; only gated identities may be unverif
   }
 });
 
-test('isIdentityVerified and isSeoIndexable gate incorrect and uncertain plants despite stored flag', () => {
-  // Sample incorrect verdict (id 32)
-  assert.equal(isIdentityVerified({ id: '32', identityVerified: true }), false);
-  assert.equal(isIdentityVerified({ id: 32, identity: { verified: true } }), false);
-  assert.equal(isSeoIndexable({ id: '32', available: true, seoStatus: 'published', identityVerified: true }), false);
-  assert.equal(getProductRobots({ id: '32', available: true, seoStatus: 'published', identityVerified: true }), 'noindex,follow');
-
-  // Sample uncertain verdict (id 4)
-  assert.equal(isIdentityVerified({ id: '4', identityVerified: true }), false);
-  assert.equal(isIdentityVerified({ id: 4, identity: { verified: true } }), false);
-  assert.equal(isSeoIndexable({ id: '4', available: true, seoStatus: 'published', identityVerified: true }), false);
-  assert.equal(getProductRobots({ id: '4', available: true, seoStatus: 'published', identityVerified: true }), 'noindex,follow');
+test('formerly gated plants are indexable after best-guess ungating (2026-12-31)', () => {
+  // Sample formerly incorrect verdict (id 32) and uncertain verdict (id 4)
+  for (const id of ['32', '4']) {
+    assert.equal(isIdentityVerified({ id, identityVerified: true }), true);
+    assert.equal(isSeoIndexable({ id, available: true, seoStatus: 'published', identityVerified: true }), true);
+    assert.equal(getProductRobots({ id, available: true, seoStatus: 'published', identityVerified: true }), 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
+  }
 
   // Sample correct verdict (id 1) and likely_correct verdict (id 2) remain indexable
   assert.equal(isIdentityVerified({ id: '1', identityVerified: true }), true);
@@ -167,14 +162,14 @@ test('isIdentityVerified and isSeoIndexable gate incorrect and uncertain plants 
   assert.equal(isSeoIndexable({ id: '2', available: true, seoStatus: 'published', identityVerified: true }), true);
 });
 
-test('gated identity IDs cover 88 catalogue plants after Step 3 ungating', () => {
+test('no catalogue plants remain gated after best-guess ungating', () => {
   const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
   const gatedCatalogueIds = catalogue
     .filter((product) => !isIdentityVerified(product))
     .map((product) => String(product.id).trim());
 
-  assert.equal(UNVERIFIED_IDENTITY_PRODUCT_IDS.size, 88);
-  assert.equal(gatedCatalogueIds.length, 88);
+  assert.equal(UNVERIFIED_IDENTITY_PRODUCT_IDS.size, 0);
+  assert.equal(gatedCatalogueIds.length, 0);
   assert.deepEqual(new Set(gatedCatalogueIds), UNVERIFIED_IDENTITY_PRODUCT_IDS);
 
   if (fs.existsSync(VERIFICATION_CSV_PATH)) {

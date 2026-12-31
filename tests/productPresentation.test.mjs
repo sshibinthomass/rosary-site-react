@@ -122,8 +122,8 @@ test('verified-name overrides replace stale Firestore identity fields for 78, 13
         category: 'Aloe',
         size: '(2"-3")',
       },
-      expectedName: 'White-spotted Gasteria Type',
-      expectedTitleWithSize: 'White-spotted Gasteria Type – (2"-3")',
+      expectedName: 'White-Spotted Gasteria',
+      expectedTitleWithSize: 'White-Spotted Gasteria – (2"-3")',
       expectedCategory: 'Succulent',
     },
     {
@@ -290,7 +290,7 @@ test('stored cart and wishlist normalization replaces old names for 78 and 297 w
   assert.deepEqual(storedItems, snapshotBefore);
 
   // Firestore-style stored cart item for 78 (no id or size field, size in name)
-  assert.equal(normalized[0].name, 'White-spotted Gasteria Type – (2"-3")');
+  assert.equal(normalized[0].name, 'White-Spotted Gasteria – (2"-3")');
   assert.equal(normalized[0].category, 'Succulent');
   assert.equal(normalized[0].productId, '78');
   assert.equal(normalized[0].price, 89);
@@ -298,9 +298,9 @@ test('stored cart and wishlist normalization replaces old names for 78 and 297 w
   assert.equal(normalized[0].imageUrl, 'https://example.com/78.jpg');
 
   // Guest localStorage-style item for 78 without size
-  assert.equal(normalized[1].name, 'White-spotted Gasteria Type');
-  assert.equal(normalized[1].title, 'White-spotted Gasteria Type');
-  assert.equal(normalized[1].commonName, 'White-spotted Gasteria Type');
+  assert.equal(normalized[1].name, 'White-Spotted Gasteria');
+  assert.equal(normalized[1].title, 'White-Spotted Gasteria');
+  assert.equal(normalized[1].commonName, 'White-Spotted Gasteria');
   assert.equal(normalized[1].category, 'Succulent');
   assert.equal(normalized[1].id, '78');
   assert.equal(normalized[1].productId, '78');
@@ -323,12 +323,12 @@ test('stored cart and wishlist normalization replaces old names for 78 and 297 w
   assert.deepEqual(normalizeStoredCartItem(normalized[2]), normalized[2]);
 
   // getStorefrontProductTitle and withStorefrontProductTitle preserve stored size via productId/name
-  assert.equal(getStorefrontProductTitle(storedItems[0]), 'White-spotted Gasteria Type – (2"-3")');
+  assert.equal(getStorefrontProductTitle(storedItems[0]), 'White-Spotted Gasteria – (2"-3")');
   assert.equal(
     withStorefrontProductTitle({ id: '297', name: 'Gollum Jade – (2"-3")', price: 119 }).name,
     'Dancing Bones Cactus – (2"-3")'
   );
-  assert.equal(getVerifiedStoredItemName(storedItems[0]), 'White-spotted Gasteria Type – (2"-3")');
+  assert.equal(getVerifiedStoredItemName(storedItems[0]), 'White-Spotted Gasteria – (2"-3")');
   assert.equal(getVerifiedStoredItemName({ productId: '297', name: 'Gollum Jade' }), 'Dancing Bones Cactus');
   assert.equal(getVerifiedStoredItemName(storedItems[3]), 'Sempervivum tectorum – (1.5"-2")');
 });
@@ -346,8 +346,8 @@ test('order item display resolver prefers verified override over Firestore produ
     commonName: 'Aloe vera black',
   };
   assert.deepEqual(resolveOrderItemNames(orderItem78, staleFirestore78), {
-    title: 'White-spotted Gasteria Type',
-    commonName: 'White-spotted Gasteria Type',
+    title: 'White-Spotted Gasteria',
+    commonName: 'White-Spotted Gasteria',
   });
   assert.equal(orderItem78.name, 'Aloe vera black');
   assert.equal(orderItem78.price, 89);

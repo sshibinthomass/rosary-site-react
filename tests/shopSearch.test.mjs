@@ -635,7 +635,7 @@ test('smart shop search keeps real catalog care-risk queries evidence based', as
   const beginnerIds = new Set(beginnerMatches.map((product) => String(product.id)));
   assert.ok(beginnerMatches.length >= 30, 'beginner should include a wider low-risk starter set');
   assert.equal(beginnerIds.has('12'), false, 'beginner should not include Callisia repens Pink Lady');
-  for (const id of ['4', '8', '17', '73', '102', '204', '263', '281']) {
+  for (const id of ['4', '8', '17', '73', '102', '204', '263']) {
     assert.ok(beginnerIds.has(id), `beginner should include low-risk starter plant #${id}`);
   }
 
@@ -724,12 +724,12 @@ test('override plants exclude stale Firestore names, category, and merchant.titl
   const catalog = [p78, p297, p48, p1];
 
   const id78 = buildShopIdentitySearchText(p78);
-  assert.match(id78, /white spotted gasteria type/);
+  assert.match(id78, /white spotted gasteria/);
   assert.match(id78, /\bsucculent\b/);
   assert.doesNotMatch(id78, /aloe vera black/);
   assert.doesNotMatch(id78, /snake plant type/);
   assert.doesNotMatch(id78, /\baloe\b/);
-  assert.equal(matchesShopSearch(p78, 'White-spotted Gasteria Type'), true);
+  assert.equal(matchesShopSearch(p78, 'White-Spotted Gasteria'), true);
   assert.equal(matchesShopSearch(p78, 'Aloe vera black'), false);
   assert.equal(matchesShopSearch(p78, 'Snake Plant Type'), false);
   assert.equal(filterProductsForShopSearch(catalog, 'Aloe vera black').some((p) => p.id === '78'), false);

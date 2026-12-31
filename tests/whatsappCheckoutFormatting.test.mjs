@@ -52,7 +52,7 @@ test('WhatsApp checkout message displays verified override names for 78 and 297 
     'INR '
   );
 
-  assert.match(message, /78\. White-spotted Gasteria Type – \(2"-3"\)- INR 89 \* 2 = INR 178/);
+  assert.match(message, /78\. White-Spotted Gasteria – \(2"-3"\)- INR 89 \* 2 = INR 178/);
   assert.match(message, /297\. Dancing Bones Cactus- INR 119 \* 1 = INR 119/);
   assert.match(message, /1\. Sempervivum tectorum – \(1\.5"-2"\)- INR 79 \* 3 = INR 237/);
   assert.doesNotMatch(message, /Aloe vera black/i);

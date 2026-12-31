@@ -592,9 +592,9 @@ test('all 313 catalogue canonical SKUs are unique, complete, uppercase, and free
 
   const byId = new Map(catalogue.map((p) => [String(p.id), p]));
   assert.equal(getProductSku(byId.get('1')), 'RPH-1-SEMPERVIVUM-TECTORUM');
-  assert.equal(getProductSku(byId.get('4')), 'RPH-4-WINDOW-HAWORTHIA-PALE-GREEN-TYPE');
+  assert.equal(getProductSku(byId.get('4')), 'RPH-4-COOPER-S-HAWORTHIA');
   assert.equal(getProductSku(byId.get('10')), 'RPH-10-LIFESAVER-CACTUS');
-  assert.equal(getProductSku(byId.get('32')), 'RPH-32-SPIDER-ALOE-TYPE');
+  assert.equal(getProductSku(byId.get('32')), 'RPH-32-SPIDER-ALOE');
   assert.equal(getProductSku(byId.get('105')), 'RPH-105-VARIEGATED-IRIS');
 });
 
@@ -969,7 +969,7 @@ test('pet & child safety renders verified per-plant fields when present and fall
   assert.doesNotMatch(DEFAULT_SAFETY_PRECAUTION, /this plant is toxic|is poisonous|is non-toxic|is pet-safe/i);
 });
 
-test('catalogue audit: 132 plants render generic safety precaution, 181 render verified safetyNotes, zero safety claims in schema', () => {
+test('catalogue audit: 24 plants render generic safety precaution, 289 render verified safetyNotes, zero safety claims in schema', () => {
   const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
   assert.equal(catalogue.length, 313);
 
@@ -1006,8 +1006,8 @@ test('catalogue audit: 132 plants render generic safety precaution, 181 render v
     assert.doesNotMatch(JSON.stringify(productSchema), /toxicity|petSafe|petSafety/i);
   }
 
-  assert.equal(genericCount, 132);
-  assert.equal(specificCount, 181);
+  assert.equal(genericCount, 24);
+  assert.equal(specificCount, 289);
 });
 
 test('getProductDisplayName, category, and canonical path apply verified overrides over stale Firestore and merchant fields', () => {
@@ -1021,10 +1021,10 @@ test('getProductDisplayName, category, and canonical path apply verified overrid
         category: 'Aloe',
         size: '(2"-3")',
         merchant: { title: 'Aloe vera black – (2"-3")' },
-        seo: { slug: 'white-spotted-gasteria-type-78' },
+        seo: { slug: 'white-spotted-gasteria-78' },
       },
-      expectedDisplay: 'White-spotted Gasteria Type – (2"-3")',
-      expectedPath: '/plant/78-white-spotted-gasteria-type/',
+      expectedDisplay: 'White-Spotted Gasteria – (2"-3")',
+      expectedPath: '/plant/78-white-spotted-gasteria/',
       expectedCategory: 'Succulent',
     },
     {
@@ -1149,7 +1149,7 @@ test('getProductDisplayName, category, and canonical path apply verified overrid
       commonName: 'Aloe vera black',
       size: '(2"-3")',
     }),
-    '/plant/78-white-spotted-gasteria-type/'
+    '/plant/78-white-spotted-gasteria/'
   );
 
   // Plant 1 remains unchanged

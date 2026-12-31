@@ -53,16 +53,16 @@ const AWKWARD_UNCERTAINTY_TEXT = /exact species\s+naming|species\s+naming\s*,|br
 const KNOWN_OCR_TEXT = /Fingure|Cofss|Stfyn|Haworthiareonium|Akma Lia|Echeviria\b|Pachychyllum/i;
 const REVIEWED_TITLE_DECISIONS = {
   58: 'Resnova sp.',
-  104: 'Holiday Cactus',
-  116: 'Tuberculate Gasteraloe Type',
-  129: 'Golden Sedum',
+  104: 'Christmas Cactus',
+  116: 'Tuberculate Gasteraloe',
+  129: 'California Sunset Graptosedum',
   160: 'Echeveria (Big)',
-  172: 'Crassula sp. (Green-Tipped Pygmyweed)',
+  172: 'Green-Tipped Pygmyweed',
   226: 'Tradescantia spathacea',
   244: 'Variegated White Moa',
   254: 'Red Alternanthera (Alternanthera ficoidea)',
   297: 'Dancing Bones Cactus',
-  304: 'Stacked Crassula (Red Pagoda Type)',
+  304: 'Red Pagoda Crassula',
   310: 'Haworthiopsis limifolia',
 };
 
@@ -151,7 +151,7 @@ test('audited species alignments stay consistent in both src/data and scripts pr
   const expectedAlignments = {
     '6': { slug: 'lakshmi-kamal-sempervivum-6', plantName: /Lakshmi Kamal/i, scientificName: /Sempervivum/i },
     '74': { slug: 'peperomia-ferreyrae-happy-bean-74', plantName: /Happy Bean/i, scientificName: /Peperomia ferreyrae/i },
-    '105': { slug: 'variegated-iris-105', plantName: /Variegated Iris/i, scientificName: /Iris sp\. \(variegated cultivar — ID pending bloom\)/i },
+    '105': { slug: 'variegated-iris-105', plantName: /Variegated Iris/i, scientificName: /^Iris sp\.$/i },
     '127': { slug: 'variegated-dwarf-umbrella-plant-127', plantName: /Aeonium Silver/i, scientificName: /Aeonium/i },
     '152': { slug: 'dwarf-lilyturf-152', plantName: /Dwarf Lilyturf/i, scientificName: /Ophiopogon japonicus/i },
     '186': { slug: 'tiger-tooth-aloe-big-186', plantName: /Tiger Tooth Aloe \(Big\)/i, scientificName: /Aloe juvenna/i },
@@ -175,18 +175,18 @@ test('audited species alignments stay consistent in both src/data and scripts pr
   }
 });
 
-test('plant 105 uses provisional Variegated Iris data without false Walking Iris/Neomarica/Agave/Chlorophytum claims', () => {
+test('plant 105 uses honest genus-only Variegated Iris data without false Walking Iris/Neomarica/Agave/Chlorophytum claims', () => {
   const plant105 = products.find((product) => String(product.id) === '105');
   assert.ok(plant105, 'Missing plant #105 in src/data/products.json');
 
-  assert.equal(plant105.identityVerified, false);
+  assert.equal(plant105.identityVerified, true);
   assert.equal(plant105.seo?.slug, 'variegated-iris-105');
   assert.equal(plant105.schema?.name, 'Variegated Iris');
   assert.equal(plant105.schema?.sku, 'RPH-105-VARIEGATED-IRIS');
   assert.equal(plant105.merchant?.title, 'Variegated Iris');
   assert.equal(plant105.careGuide?.plantName, 'Variegated Iris');
-  assert.equal(plant105.careGuide?.scientificName, 'Iris sp. (variegated cultivar — ID pending bloom)');
-  assert.equal(plant105.careGuide?.genus, 'Iris (unconfirmed)');
+  assert.equal(plant105.careGuide?.scientificName, 'Iris sp.');
+  assert.equal(plant105.careGuide?.genus, 'Iris');
   assert.equal(plant105.careGuide?.family, 'Iridaceae');
   assert.deepEqual(plant105.careGuide?.commonNames, ['Variegated Iris', 'Ornamental Fan-Leaved Iris']);
 

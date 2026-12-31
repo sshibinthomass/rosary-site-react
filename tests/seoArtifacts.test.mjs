@@ -1278,7 +1278,7 @@ test('static product HTML visible FAQs exactly match FAQPage schema with no dupl
   );
 
   const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
-  for (const id of ['1', '32', '58']) {
+  for (const id of ['58', '71', '78']) {
     const product = catalogue.find((item) => String(item.id) === id);
     assert.ok(product, `Expected plant ${id} in src/data/products.json`);
 
@@ -1305,7 +1305,7 @@ test('static product HTML visible FAQs exactly match FAQPage schema with no dupl
 test('schema SKU equals merchant feed id for sample catalogue products and feed parse round-trips plant id', () => {
   const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
   const sampleIds = ['1', '2', '5', '10'];
-  const gatedSampleIds = ['4', '32'];
+  const formerlyGatedSampleIds = ['4', '32'];
   const hydrate = (id) => {
     const entry = catalogue.find((item) => String(item.id) === id);
     assert.ok(entry, `Expected plant ${id} in src/data/products.json`);
@@ -1320,11 +1320,11 @@ test('schema SKU equals merchant feed id for sample catalogue products and feed 
     };
   };
   const sampleProducts = sampleIds.map(hydrate);
-  const gatedProducts = gatedSampleIds.map(hydrate);
+  const formerlyGatedProducts = formerlyGatedSampleIds.map(hydrate);
 
-  const feed = buildMerchantFeedTsv([...sampleProducts, ...gatedProducts], { baseUrl: 'https://rosaryplanthouse.com' });
+  const feed = buildMerchantFeedTsv([...sampleProducts, ...formerlyGatedProducts], { baseUrl: 'https://rosaryplanthouse.com' });
   const parsedRows = parseMerchantFeedTsv(feed);
-  assert.equal(parsedRows.length, sampleProducts.length);
+  assert.equal(parsedRows.length, sampleProducts.length + formerlyGatedProducts.length);
 
   for (let index = 0; index < sampleProducts.length; index += 1) {
     const product = sampleProducts[index];
@@ -1393,7 +1393,7 @@ test('static product HTML renders labeled taxonomy under H1 for plants 1, 32, 58
     },
     {
       id: '32',
-      expectedLine: 'Scientific name: Aloe sp. (likely Aloe humilis) · Family: Asphodelaceae · Genus: Aloe',
+      expectedLine: 'Scientific name: Aloe humilis · Family: Asphodelaceae · Genus: Aloe',
       hasFamily: true,
       hasGenus: true,
     },
@@ -1456,7 +1456,7 @@ test('static product HTML renders Pet & child safety precaution by default and e
   const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
   const byId = new Map(catalogue.map((item) => [String(item.id), item]));
 
-  for (const id of ['1', '32', '58']) {
+  for (const id of ['58', '71', '78']) {
     const product = byId.get(id);
     assert.ok(product, `Expected plant ${id} in src/data/products.json`);
 
@@ -1649,27 +1649,31 @@ test('stale Firebase and Merchant feed merges never leak old false names or cate
       assert.equal(p297.commonName, 'Dancing Bones Cactus');
       assert.equal(p48.title, "Peperomia 'Rosso'");
       assert.equal(p48.category, 'Peperomia');
-      assert.equal(p78.title, 'White-spotted Gasteria Type');
-      assert.equal(p32.title, 'Spider Aloe Type');
-      assert.equal(p104.title, 'Holiday Cactus');
+      assert.equal(p78.title, 'White-Spotted Gasteria');
+      assert.equal(p32.title, 'Spider Aloe');
+      assert.equal(p104.title, 'Christmas Cactus');
     }
 
-    // Merchant feed TSV: ungated 297/48 present with verified names & categories; gated 78/32/104 excluded.
+    // Merchant feed TSV: ungated 297/48 and formerly gated 78/32/104 present with verified names & categories.
     const feed = buildMerchantFeedTsv(merged, { baseUrl: 'https://rosaryplanthouse.com' });
     assert.match(feed, /RPH-297-DANCING-BONES-CACTUS\tDancing Bones Cactus\t.*Live plants > Cactus/);
     assert.match(feed, /RPH-48-PEPEROMIA-EDEN-ROSSO-PEPEROMIA-MARMORATA-PEPEROMIA-METALLICA\tPeperomia 'Rosso'\t.*Live plants > Peperomia/);
-    assert.doesNotMatch(feed, /PEPROMIA-LONG-LEAF|GOLLUM-JADE|SNAKE-PLANT-TYPE|WHITE-ALOE|CHRISTMAS-CACTUS/i);
-    assert.doesNotMatch(feed, /Gollum Jade|Pepromia Long leaf|Snake Plant Type|White Aloe|Christmas cactus/i);
-    assert.doesNotMatch(feed, /RPH-(78|32|104)-/);
+    assert.doesNotMatch(feed, /PEPROMIA-LONG-LEAF|GOLLUM-JADE|SNAKE-PLANT-TYPE|WHITE-ALOE/i);
+    assert.doesNotMatch(feed, /Gollum Jade|Pepromia Long leaf|Snake Plant Type|White Aloe/i);
+    assert.match(feed, /RPH-78-WHITE-SPOTTED-GASTERIA\tWhite-Spotted Gasteria\t/);
+    assert.match(feed, /RPH-32-SPIDER-ALOE\tSpider Aloe\t/);
+    assert.match(feed, /RPH-104-CHRISTMAS-CACTUS\tChristmas Cactus\t/);
 
-    // Sitemap XML (incl. image:title): ungated 297/48 present; gated 78/32/104 excluded.
+    // Sitemap XML (incl. image:title): ungated 297/48 and formerly gated 78/32/104 present.
     const sitemap = buildSitemapXml(merged, { baseUrl: 'https://rosaryplanthouse.com' });
     assert.match(sitemap, /\/plant\/297-dancing-bones-cactus\//);
     assert.match(sitemap, /<image:title>Dancing Bones Cactus from Rosary Plant House<\/image:title>/);
     assert.match(sitemap, /\/plant\/48-peperomia-rosso\//);
     assert.match(sitemap, /<image:title>Peperomia &#39;Rosso&#39; from Rosary Plant House<\/image:title>/);
-    assert.doesNotMatch(sitemap, /\/plant\/(78|32|104)-/);
-    assert.doesNotMatch(sitemap, /Gollum Jade|Pepromia Long leaf|Snake Plant Type|White Aloe|Christmas cactus/i);
+    assert.match(sitemap, /\/plant\/78-white-spotted-gasteria\//);
+    assert.match(sitemap, /\/plant\/32-spider-aloe\//);
+    assert.match(sitemap, /\/plant\/104-christmas-cactus\//);
+    assert.doesNotMatch(sitemap, /Gollum Jade|Pepromia Long leaf|Snake Plant Type|White Aloe/i);
 
     // llms.txt & llms-full.txt
     const llms = buildLlmsTxt(merged, { baseUrl: 'https://rosaryplanthouse.com' });
@@ -1678,8 +1682,10 @@ test('stale Firebase and Merchant feed merges never leak old false names or cate
     assert.match(llms, /Peperomia 'Rosso': https:\/\/rosaryplanthouse\.com\/plant\/48-peperomia-rosso\//);
     assert.match(llmsFull, /### Dancing Bones Cactus[\s\S]*?- Category: Cactus/);
     assert.match(llmsFull, /### Peperomia 'Rosso'[\s\S]*?- Category: Peperomia/);
-    assert.doesNotMatch(llms, /\/plant\/(78|32|104)-|Gollum Jade|Pepromia Long leaf|Snake Plant Type|White Aloe|Christmas cactus/i);
-    assert.doesNotMatch(llmsFull, /\/plant\/(78|32|104)-|Gollum Jade|Pepromia Long leaf|Snake Plant Type|White Aloe|Christmas cactus/i);
+    assert.match(llms, /White-Spotted Gasteria: https:\/\/rosaryplanthouse\.com\/plant\/78-white-spotted-gasteria\//);
+    assert.doesNotMatch(llms, /Gollum Jade|Pepromia Long leaf|Snake Plant Type|White Aloe/i);
+    assert.match(llmsFull, /### White-Spotted Gasteria/);
+    assert.doesNotMatch(llmsFull, /Gollum Jade|Pepromia Long leaf|Snake Plant Type|White Aloe/i);
 
     // Static product HTML (title, meta, OG, Twitter, JSON-LD Product/Breadcrumb/FAQ, img alt)
     const html297 = buildStaticProductHtml({
@@ -1704,14 +1710,14 @@ test('stale Firebase and Merchant feed merges never leak old false names or cate
     assert.match(html48, /"category":"Peperomia"/);
     assert.doesNotMatch(html48, /Pepromia Long leaf/i);
 
-    // Gated static product HTML renders noindex and verified identity
-    for (const [gatedProduct, expectedName] of [[p78, 'White-spotted Gasteria Type'], [p32, 'Spider Aloe Type'], [p104, 'Holiday Cactus']]) {
+    // Formerly gated static product HTML renders indexable verified identity
+    for (const [ungatedProduct, expectedName] of [[p78, 'White-Spotted Gasteria'], [p32, 'Spider Aloe'], [p104, 'Christmas Cactus']]) {
       const gatedHtml = buildStaticProductHtml({
         indexHtml: appShellHtml,
-        product: gatedProduct,
+        product: ungatedProduct,
         baseUrl: 'https://rosaryplanthouse.com',
       });
-      assert.match(gatedHtml, /<meta name="robots" content="noindex,follow" \/>/);
+      assert.match(gatedHtml, /<meta name="robots" content="index,follow/);
       assert.match(gatedHtml, new RegExp(`<title>[^<]*${expectedName}[^<]*</title>`));
       assert.doesNotMatch(gatedHtml, /Snake Plant Type|White Aloe/i);
     }
@@ -1728,7 +1734,7 @@ test('stale Firebase and Merchant feed merges never leak old false names or cate
     assert.doesNotMatch(echeveriaHtml, /\/plant\/297-/);
     assert.match(peperomiaHtml, /\/plant\/48-peperomia-rosso\//);
     for (const pageHtml of [homeHtml, shopHtml, cactusHtml, echeveriaHtml, peperomiaHtml]) {
-      assert.doesNotMatch(pageHtml, /\/plant\/(78|32|104)-|Gollum Jade|Pepromia Long leaf|Snake Plant Type|White Aloe|Christmas cactus/i);
+      assert.doesNotMatch(pageHtml, /Gollum Jade|Pepromia Long leaf|Snake Plant Type|White Aloe/i);
     }
   }
 });

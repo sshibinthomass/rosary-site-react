@@ -71,7 +71,7 @@ test('buildWhatsAppUrlForOrder uses verified display names for pending historica
   });
 
   const message = new URL(url).searchParams.get('text');
-  assert.match(message, /78\. White-spotted Gasteria Type- ₹89 \* 2 = ₹178/);
+  assert.match(message, /78\. White-Spotted Gasteria- ₹89 \* 2 = ₹178/);
   assert.match(message, /297\. Dancing Bones Cactus – \(2"-3"\)- ₹119 \* 1 = ₹119/);
   assert.match(message, /1\. Sempervivum tectorum- ₹79 \* 1 = ₹79/);
   assert.doesNotMatch(message, /Aloe vera black/i);

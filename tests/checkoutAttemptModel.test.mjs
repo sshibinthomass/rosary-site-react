@@ -294,7 +294,7 @@ test('checkout attempt snapshots normalize stale names for override plants while
   }, fixedGenerators);
 
   assert.deepEqual(attempt.items, [
-    { productId: '78', name: 'White-spotted Gasteria Type – (2"-3")', price: 89, quantity: 2 },
+    { productId: '78', name: 'White-Spotted Gasteria – (2"-3")', price: 89, quantity: 2 },
     { productId: '297', name: 'Dancing Bones Cactus', price: 119, quantity: 1 },
     { productId: '1', name: 'Sempervivum tectorum – (1.5"-2")', price: 79, quantity: 1 },
   ]);

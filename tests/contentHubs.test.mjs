@@ -543,8 +543,10 @@ test('content hubs and related SEO links use verified identity for override plan
   assert.ok(itemList.itemListElement.some((entry) => entry.name === 'Dancing Bones Cactus'));
   assert.equal(itemList.itemListElement.some((entry) => /gollum jade/i.test(entry.name)), false);
 
-  // getRelatedProductLinks respects override category, gating, and verified names
-  assert.deepEqual(getRelatedProductLinks(p1, [p1, p78, p297], 5), []);
+  // getRelatedProductLinks respects override category and verified names (78 ungated 2026-12-31)
+  assert.deepEqual(getRelatedProductLinks(p1, [p1, p78, p297], 5), [
+    { label: 'White-Spotted Gasteria', path: '/plant/78-white-spotted-gasteria/' },
+  ]);
   const cactusSubject = {
     id: '9999',
     category: 'Cactus',
@@ -579,10 +581,10 @@ test('content hubs and related SEO links use verified identity for override plan
   });
 
   assert.deepEqual(links.products, [
-    { label: 'White-spotted Gasteria Type', path: '/plant/78-white-spotted-gasteria-type/' },
+    { label: 'White-Spotted Gasteria', path: '/plant/78-white-spotted-gasteria/' },
     { label: 'Dancing Bones Cactus', path: '/plant/297-dancing-bones-cactus/' },
     { label: "Peperomia 'Rosso'", path: '/plant/48-peperomia-rosso/' },
-    { label: 'Spider Aloe Type', path: '/plant/32-spider-aloe-type/' },
+    { label: 'Spider Aloe', path: '/plant/32-spider-aloe/' },
     { label: 'Sempervivum tectorum', path: '/plant/1-sempervivum-tectorum/' },
   ]);
 });

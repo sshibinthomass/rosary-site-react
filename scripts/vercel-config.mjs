@@ -1,5 +1,6 @@
 import { CATEGORIES } from '../src/config/constants.js';
 import { getProductPath, isSeoIndexable } from '../src/utils/productSeo.js';
+import legacySlugRedirects from '../src/data/legacySlugRedirects.json' with { type: 'json' };
 
 const PRIVATE_ROUTES = [
   '/cart',
@@ -187,6 +188,10 @@ export function buildVercelConfig(products) {
       ...CATEGORY_CASE_REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: true })),
       ...HTML_REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: true })),
       ...buildLegacyProductRedirects(products),
+      ...legacySlugRedirects.flatMap(({ from, to }) => [
+        { source: from, destination: to, permanent: true },
+        { source: from.replace(/\/$/, ''), destination: to, permanent: true },
+      ]),
       {
         source: '/plant/:slug([^/]+-[^/]+)',
         destination: '/plant/:slug/',

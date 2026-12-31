@@ -80,6 +80,7 @@ export function getProductSeoSlug(product = {}) {
     override?.title ||
     override?.commonName ||
     product.title ||
+    product.name ||
     product.commonName ||
     product.id;
 
@@ -195,6 +196,7 @@ function getProductVarietyName(product = {}) {
   return normalizeIdentityPart(
     product.commonName ||
     product.title ||
+    product.name ||
     product.merchant?.title ||
     product.careGuide?.seoProductName ||
     product.schema?.name ||

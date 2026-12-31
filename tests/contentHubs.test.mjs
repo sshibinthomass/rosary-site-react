@@ -144,7 +144,7 @@ test('product related SEO links resolve known plant categories, care guides, and
     { label: 'Indoor Succulent Care for Indian Apartments', path: '/guides/indoor-succulent-care' },
   ]);
   assert.deepEqual(links.products, [
-    { label: 'Second Rosette', path: '/plant/2-second-rosette/' },
+    { label: 'Bergeranthus (Yellow-Flowering Mesemb)', path: '/plant/2-bergeranthus-yellow-flowering-mesemb/' },
   ]);
 });
 

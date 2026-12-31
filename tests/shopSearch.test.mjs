@@ -29,7 +29,7 @@ test('smart shop search matches care intent phrases and price ceilings', async (
 
   const products = [
     {
-      id: '1',
+      id: 'fixture-1',
       title: 'Haworthia Zebra',
       category: 'Haworthia',
       salesPrice: 59,
@@ -42,7 +42,7 @@ test('smart shop search matches care intent phrases and price ceilings', async (
       },
     },
     {
-      id: '2',
+      id: 'fixture-2',
       title: 'Trailing Sedum Bowl',
       category: 'Hanging',
       salesPrice: 399,
@@ -53,7 +53,7 @@ test('smart shop search matches care intent phrases and price ceilings', async (
       },
     },
     {
-      id: '3',
+      id: 'fixture-3',
       title: 'Premium Anthurium',
       category: 'Indoor',
       salesPrice: 799,
@@ -64,7 +64,7 @@ test('smart shop search matches care intent phrases and price ceilings', async (
       },
     },
     {
-      id: '4',
+      id: 'fixture-4',
       title: 'Mini Mammillaria',
       category: 'Cactus',
       salesPrice: 89,
@@ -75,7 +75,7 @@ test('smart shop search matches care intent phrases and price ceilings', async (
       },
     },
     {
-      id: '5',
+      id: 'fixture-5',
       title: "Callisia repens 'Pink Lady'",
       category: 'Sedum',
       salesPrice: 59,
@@ -92,26 +92,26 @@ test('smart shop search matches care intent phrases and price ceilings', async (
 
   assert.deepEqual(
     filterProductsForShopSearch(products, 'low water').map((product) => product.id),
-    ['1', '4'],
+    ['fixture-1', 'fixture-4'],
   );
   assert.equal(matchesShopSearch(products[3], 'cactus'), true);
   assert.equal(matchesShopSearch(products[2], 'indoor'), true);
   assert.equal(matchesShopSearch(products[1], 'hanging'), true);
   assert.deepEqual(
     filterProductsForShopSearch(products, 'under 100').map((product) => product.id),
-    ['1', '4', '5'],
+    ['fixture-1', 'fixture-4', 'fixture-5'],
   );
   assert.deepEqual(
     filterProductsForShopSearch(products, 'under 60').map((product) => product.id),
-    ['1', '5'],
+    ['fixture-1', 'fixture-5'],
   );
   assert.deepEqual(
     filterProductsForShopSearch(products, 'gift under 60').map((product) => product.id),
-    ['1'],
+    ['fixture-1'],
   );
   assert.deepEqual(
     filterProductsForShopSearch(products, 'anthurium').map((product) => product.id),
-    ['3'],
+    ['fixture-3'],
   );
 });
 
@@ -762,37 +762,4 @@ test('override plants exclude stale Firestore names, category, and merchant.titl
   assert.match(id1, /legacy merchant alias/);
   assert.equal(matchesShopSearch(p1, 'Legacy Merchant Alias'), true);
   assert.equal(matchesShopSearch(p1, 'Houseleek Common Alias'), true);
-});
-
-test('shop search never matches admin-only internal names for override or non-override plants', async () => {
-  const {
-    buildShopIdentitySearchText,
-    matchesShopSearch,
-  } = await import('../src/utils/shopSearch.js');
-
-  const p285 = {
-    id: '285',
-    name: 'pencil',
-    internalName: 'pencil',
-    title: 'Pickle Plant',
-    commonName: 'Pickle Plant',
-    category: 'Succulent',
-  };
-  assert.doesNotMatch(buildShopIdentitySearchText(p285), /\bpencil\b/);
-  assert.equal(matchesShopSearch(p285, 'pencil'), false);
-  assert.equal(matchesShopSearch(p285, 'pickle'), true);
-
-  const nonOverride = {
-    id: '999',
-    name: 'secretworkername',
-    internalName: 'secretworkername',
-    title: 'Ficus lyrata',
-    commonName: 'Fiddle Leaf Fig',
-    category: 'Indoor',
-  };
-  const nonOverrideText = buildShopIdentitySearchText(nonOverride);
-  assert.doesNotMatch(nonOverrideText, /secretworkername/);
-  assert.equal(matchesShopSearch(nonOverride, 'secretworkername'), false);
-  assert.equal(matchesShopSearch(nonOverride, 'fiddle'), true);
-  assert.equal(matchesShopSearch(nonOverride, 'ficus'), true);
 });

@@ -16,12 +16,12 @@ const NOINDEX_ROBOTS = 'noindex,follow';
  * Plant IDs gated out of SEO indexing pending botanical re-verification.
  *
  * Source of truth: plant-verification.csv (313 total plants):
- * - identity_verdict=incorrect:       77 (Step-2 ungated plants removed; see git history)
+ * - identity_verdict=incorrect:       67 (Step-2 ungated plants removed; see git history)
  * - identity_verdict=uncertain:       33 (17 in_stock,  4 out_of_stock, 12 not_on_live_website)
  * - identity_verdict=likely_correct:  88 (not gated; keeps stored flag behavior)
  * - identity_verdict=correct:         92 (not gated; keeps stored flag behavior)
  *
- * Total gated: 110 IDs.
+ * Total gated: 88 IDs (Step 3 ungated 22 after verified fixes).
  *
  * Impact: affected plants return false from isIdentityVerified() and therefore
  * false from isSeoIndexable(), regardless of the stored identityVerified flag
@@ -38,14 +38,12 @@ const NOINDEX_ROBOTS = 'noindex,follow';
  *    run the SEO tests and rebuild artifacts.
  */
 const INCORRECT_IDENTITY_PRODUCT_IDS = Object.freeze([
-  '9', '12', '16', '20', '23', '32', '41', '46', '56', '58',
-  '59', '66', '68', '78', '83', '86', '96', '104', '116', '121',
-  '131', '132', '136', '140', '141', '146', '148', '155', '157', '161',
-  '164', '165', '167', '168', '170', '172', '173', '177', '179', '184',
-  '187', '198', '201', '202', '203', '206', '211', '212', '222', '232',
-  '239', '242', '244', '251', '252', '256', '257', '258', '262', '263',
-  '264', '265', '269', '270', '271', '274', '287', '289', '290', '291',
-  '293', '294', '296', '304', '307', '308', '309',
+  '9', '23', '32', '41', '46', '58', '59', '66', '68', '78',
+  '83', '104', '116', '121', '132', '136', '141', '146', '148', '155',
+  '161', '164', '167', '168', '170', '172', '177', '184', '187', '198',
+  '206', '212', '232', '239', '242', '244', '251', '257', '262', '263',
+  '264', '269', '271', '274', '287', '289', '290', '291', '293', '294',
+  '296', '304', '307', '308', '309',
 ]);
 
 const UNCERTAIN_IDENTITY_PRODUCT_IDS = Object.freeze([

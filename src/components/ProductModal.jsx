@@ -37,7 +37,7 @@ export default function ProductModal({ product, isOpen, onClose, onAddToCart, in
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
-  const seoName = product?.title || product?.commonName;
+  const seoName = product?.title || product?.name || product?.commonName;
   const title = getStorefrontProductTitle(product);
   const price = product?.salesPrice || product?.price;
   const originalPrice = product?.originalPrice;

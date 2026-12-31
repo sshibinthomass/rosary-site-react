@@ -1760,6 +1760,7 @@ function productSearchText(product = {}) {
 
   return [
     product.title,
+    product.name,
     product.commonName,
     product.category,
     product.seo?.slug,

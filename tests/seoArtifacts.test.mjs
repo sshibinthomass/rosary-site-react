@@ -104,7 +104,7 @@ test('SEO index enrichment adds public related products without mutating existin
 
   assert.equal(enriched[0].seo.metaTitle, 'Keep this title');
   assert.deepEqual(enriched[0].seo.relatedProducts, [
-    { label: 'Second Rosette', path: '/plant/2-second-rosette/' },
+    { label: 'Bergeranthus (Yellow-Flowering Mesemb)', path: '/plant/2-second-rosette/' },
   ]);
   assert.equal(seoIndexProducts[0].seo.relatedProducts, undefined);
 });
@@ -668,7 +668,7 @@ test('static category pages expose category-specific titles, CTR price hooks, li
   assert.match(html, /<link rel="canonical" href="https:\/\/rosaryplanthouse\.com\/category\/Succulent" \/>/);
   assert.match(html, /<h1>Buy Succulent plants online<\/h1>/);
   assert.match(html, /https:\/\/rosaryplanthouse\.com\/plant\/1-sempervivum-tectorum\//);
-  assert.match(html, /<li><a href="\/plant\/2-compact-rosette\/">Compact Rosette – \(1\.5&quot;-2&quot;\)<\/a> — ₹49<\/li>/);
+  assert.match(html, /<li><a href="\/plant\/2-compact-rosette\/">Bergeranthus \(Yellow-Flowering Mesemb\) – \(1\.5&quot;-2&quot;\)<\/a> — ₹49<\/li>/);
   assert.match(html, /"@type":"ItemList"/);
 });
 
@@ -712,7 +712,7 @@ test('static product pages expose direct related product links', () => {
   });
 
   assert.match(html, /<h3>Related products<\/h3>/);
-  assert.match(html, /<a href="\/plant\/2-second-rosette\/">Second Rosette<\/a>/);
+  assert.match(html, /<a href="\/plant\/2-bergeranthus-yellow-flowering-mesemb\/">Bergeranthus \(Yellow-Flowering Mesemb\)<\/a>/);
 });
 
 test('top static category pages include crawlable guidance, FAQs, valid guide links, and product links', () => {

@@ -167,14 +167,14 @@ test('isIdentityVerified and isSeoIndexable gate incorrect and uncertain plants 
   assert.equal(isSeoIndexable({ id: '2', available: true, seoStatus: 'published', identityVerified: true }), true);
 });
 
-test('gated identity IDs cover 110 catalogue plants matching the verification CSV', () => {
+test('gated identity IDs cover 88 catalogue plants after Step 3 ungating', () => {
   const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
   const gatedCatalogueIds = catalogue
     .filter((product) => !isIdentityVerified(product))
     .map((product) => String(product.id).trim());
 
-  assert.equal(UNVERIFIED_IDENTITY_PRODUCT_IDS.size, 110);
-  assert.equal(gatedCatalogueIds.length, 110);
+  assert.equal(UNVERIFIED_IDENTITY_PRODUCT_IDS.size, 88);
+  assert.equal(gatedCatalogueIds.length, 88);
   assert.deepEqual(new Set(gatedCatalogueIds), UNVERIFIED_IDENTITY_PRODUCT_IDS);
 
   if (fs.existsSync(VERIFICATION_CSV_PATH)) {

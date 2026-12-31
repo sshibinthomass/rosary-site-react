@@ -51,7 +51,7 @@ test('creates a complete 180-day checkout attempt snapshot', () => {
   );
   assert.equal(attempt.totalAmount, 137);
   assert.deepEqual(attempt.items[0], {
-    productId: '49', name: 'Hydrangea', price: 39, quantity: 1,
+    productId: '49', name: 'Pink Hydrangea (Hydrangea macrophylla)', price: 39, quantity: 1,
   });
   assert.equal(attempt.currentStage, 'started');
   assert.equal(attempt.result, 'in_progress');

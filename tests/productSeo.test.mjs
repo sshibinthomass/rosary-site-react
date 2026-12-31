@@ -132,7 +132,7 @@ test('product detail descriptions use enriched data instead of Firebase descript
   assert.equal(merged.careGuide.quickAnswer, 'New enriched quick answer.');
   assert.deepEqual(merged.faqs, [{ question: 'New question?', answer: 'New answer.' }]);
   assert.equal(getProductLongDescription(merged), 'New enriched long description for the individual plant page.');
-  assert.match(getProductMetaDescription(merged), /Buy Bergeranthus live title at ₹49, bare-root from Coonoor, ships across India/);
+  assert.match(getProductMetaDescription(merged), /Buy Bergeranthus \(Yellow-Flowering Mesemb\) at ₹49, bare-root from Coonoor, ships across India/);
   assert.ok(getProductMetaDescription(merged).length <= 155);
 });
 
@@ -213,18 +213,18 @@ test('duplicate SEO identity detection reports colliding indexable products', ()
       identityVerified: true, available: true, salesPrice: 79,
     },
     {
-      id: '67', commonName: 'Zebra Haworthia', size: 'Large', seoStatus: 'published',
+      id: '276', commonName: 'Zebra Haworthia', size: 'Large', seoStatus: 'published',
       identityVerified: true, available: true, salesPrice: 69,
     },
     {
-      id: '68', commonName: 'Zebra Haworthia', size: 'Small', seoStatus: 'published',
+      id: '275', commonName: 'Zebra Haworthia', size: 'Small', seoStatus: 'published',
       identityVerified: true, available: true, salesPrice: 59,
     },
   ]);
 
   assert.deepEqual(duplicates, [{
     identity: 'Zebra Haworthia – Large',
-    productIds: ['53', '67'],
+    productIds: ['53', '276'],
   }]);
 });
 
@@ -372,7 +372,7 @@ test('product structured data omits offers when unpriced and fallback meta descr
   };
   const unpricedSchema = buildProductStructuredData(unpricedProduct);
   assert.equal('offers' in unpricedSchema, false);
-  assert.match(getProductMetaDescription(unpricedProduct), /Echeveria Lola – Medium Rosette/);
+  assert.match(getProductMetaDescription(unpricedProduct), /Ruby Necklace \(String of Necklaces\) – Medium Rosette/);
   assert.match(getProductMetaDescription(unpricedProduct), /Coonoor nursery/i);
   assert.match(getProductMetaDescription(unpricedProduct), /India/i);
 
@@ -592,7 +592,7 @@ test('all 313 catalogue canonical SKUs are unique, complete, uppercase, and free
 
   const byId = new Map(catalogue.map((p) => [String(p.id), p]));
   assert.equal(getProductSku(byId.get('1')), 'RPH-1-SEMPERVIVUM-TECTORUM');
-  assert.equal(getProductSku(byId.get('4')), 'RPH-4-HAWORTHIA-COOPERI-VARIEGATED');
+  assert.equal(getProductSku(byId.get('4')), 'RPH-4-WINDOW-HAWORTHIA-PALE-GREEN-TYPE');
   assert.equal(getProductSku(byId.get('10')), 'RPH-10-LIFESAVER-CACTUS');
   assert.equal(getProductSku(byId.get('32')), 'RPH-32-SPIDER-ALOE-TYPE');
   assert.equal(getProductSku(byId.get('105')), 'RPH-105-VARIEGATED-IRIS');
@@ -969,7 +969,7 @@ test('pet & child safety renders verified per-plant fields when present and fall
   assert.doesNotMatch(DEFAULT_SAFETY_PRECAUTION, /this plant is toxic|is poisonous|is non-toxic|is pet-safe/i);
 });
 
-test('catalogue audit: 278 plants render generic safety precaution, 35 render verified safetyNotes, and zero add safety claims to schema (Step-2 verified safety FAQs allowed)', () => {
+test('catalogue audit: 132 plants render generic safety precaution, 181 render verified safetyNotes, zero safety claims in schema', () => {
   const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
   assert.equal(catalogue.length, 313);
 
@@ -1006,8 +1006,8 @@ test('catalogue audit: 278 plants render generic safety precaution, 35 render ve
     assert.doesNotMatch(JSON.stringify(productSchema), /toxicity|petSafe|petSafety/i);
   }
 
-  assert.equal(genericCount, 278);
-  assert.equal(specificCount, 35);
+  assert.equal(genericCount, 132);
+  assert.equal(specificCount, 181);
 });
 
 test('getProductDisplayName, category, and canonical path apply verified overrides over stale Firestore and merchant fields', () => {

@@ -77,17 +77,140 @@ const EXACT_NAME_NORMALIZATIONS = new Map([
  *     rather than plainly wrong for Crassula / Graptoveria hybrids.
  */
 export const STOREFRONT_IDENTITY_OVERRIDES = {
+  '2': {
+    title: 'Bergeranthus (Yellow-Flowering Mesemb)',
+    commonName: 'Bergeranthus (Yellow-Flowering Mesemb)',
+  },
+  '3': {
+    title: 'Needle Stonecrop',
+    commonName: 'Needle Stonecrop',
+  },
+  '4': {
+    title: 'Window Haworthia (Pale Green Type)',
+    commonName: 'Window Haworthia (Pale Green Type)',
+  },
   '6': {
     title: 'Lakshmi Kamal',
     commonName: 'Lakshmi Kamal',
+  },
+  '9': {
+    title: 'Ruby Necklace (String of Necklaces)',
+    commonName: 'Ruby Necklace (String of Necklaces)',
+  },
+  '10': {
+    title: 'Lifesaver Cactus',
+    commonName: 'Lifesaver Cactus',
+  },
+  '12': {
+    title: "Callisia repens 'Pink Lady'",
+    commonName: "Callisia repens 'Pink Lady'",
+    category: 'Creeper',
+  },
+  '14': {
+    title: 'Mexican Firecracker',
+    commonName: 'Mexican Firecracker',
+  },
+  '16': {
+    title: "Donkey Tail (Burro's Tail)",
+    commonName: "Donkey Tail (Burro's Tail)",
+  },
+  '19': {
+    title: 'Chocolate Soldier Panda Plant',
+    commonName: 'Chocolate Soldier Panda Plant',
+  },
+  '20': {
+    title: 'Red-Glochid Opuntia Type',
+    commonName: 'Red-Glochid Opuntia Type',
+  },
+  '22': {
+    title: 'Lavender Pebbles',
+    commonName: 'Lavender Pebbles',
+  },
+  '23': {
+    title: 'Plush Plant (Fuzzy Echeveria)',
+    commonName: 'Plush Plant (Fuzzy Echeveria)',
+  },
+  '24': {
+    title: 'Tree Cactus (Opuntia monacantha f. monstruosa)',
+    commonName: 'Tree Cactus (Opuntia monacantha f. monstruosa)',
+  },
+  '25': {
+    title: 'Chocolate Soldier',
+    commonName: 'Chocolate Soldier',
+    category: 'Succulent',
+  },
+  '27': {
+    title: 'Pale Green Echeveria Type',
+    commonName: 'Pale Green Echeveria Type',
+  },
+  '30': {
+    title: 'Big Blue Chalk Sticks',
+    commonName: 'Big Blue Chalk Sticks',
   },
   '32': {
     title: 'Spider Aloe Type',
     commonName: 'Spider Aloe Type',
   },
+  '33': {
+    title: 'Awned Rosette Aloe Type',
+    commonName: 'Awned Rosette Aloe Type',
+  },
+  '34': {
+    title: 'Tiger Jaws',
+    commonName: 'Tiger Jaws',
+  },
+  '39': {
+    title: 'Radiator Plant (Peperomia sp.)',
+    commonName: 'Radiator Plant (Peperomia sp.)',
+  },
+  '40': {
+    title: 'Short-Leaved Aloe',
+    commonName: 'Short-Leaved Aloe',
+  },
+  '41': {
+    title: 'Mountain Fire',
+    commonName: 'Mountain Fire',
+  },
+  '44': {
+    title: 'Curled Blue Echeveria Type',
+    commonName: 'Curled Blue Echeveria Type',
+  },
+  '45': {
+    title: 'Red Florist Kalanchoe',
+    commonName: 'Red Florist Kalanchoe',
+  },
+  '46': {
+    title: "Ritchie's Euphorbia",
+    commonName: "Ritchie's Euphorbia",
+  },
   '48': {
     title: "Peperomia 'Rosso'",
     commonName: "Peperomia 'Rosso'",
+  },
+  // Provisional override per verification report (ID 51 has Drive image mismatch resembling Camellia).
+  '49': {
+    title: 'Pink Hydrangea (Hydrangea macrophylla)',
+    commonName: 'Pink Hydrangea (Hydrangea macrophylla)',
+  },
+  '50': {
+    title: 'Variegated Wax Ivy',
+    commonName: 'Variegated Wax Ivy',
+  },
+  '51': {
+    title: "Bird's Nest Anthurium",
+    commonName: "Bird's Nest Anthurium",
+  },
+  '52': {
+    title: 'Elephant Bush',
+    commonName: 'Elephant Bush',
+  },
+  '54': {
+    title: 'Cobweb Houseleek',
+    commonName: 'Cobweb Houseleek',
+  },
+  '56': {
+    title: 'White-Glochid Opuntia Type',
+    commonName: 'White-Glochid Opuntia Type',
   },
   '58': {
     title: 'Resnova Spotted Bulb Plant',
@@ -101,31 +224,117 @@ export const STOREFRONT_IDENTITY_OVERRIDES = {
     title: 'Emerald Ripple Peperomia',
     commonName: 'Emerald Ripple Peperomia',
   },
+  '61': {
+    title: 'Acanthocalycium (Ball Cactus)',
+    commonName: 'Acanthocalycium (Ball Cactus)',
+  },
+  '63': {
+    title: 'Echinopsis subdenudata (Domino Cactus)',
+    commonName: 'Echinopsis subdenudata (Domino Cactus)',
+  },
+  '65': {
+    title: 'Crassula falcata (Airplane Plant)',
+    commonName: 'Crassula falcata (Airplane Plant)',
+  },
   '66': {
     title: 'Window Haworthia (Bayeri Type)',
     commonName: 'Window Haworthia (Bayeri Type)',
   },
+  '67': {
+    title: 'Zebra Haworthia (Compact Form)',
+    commonName: 'Zebra Haworthia (Compact Form)',
+  },
   '68': {
     title: 'Haworthia Dot (Zebra Type)',
     commonName: 'Haworthia Dot (Zebra Type)',
+  },
+  '69': {
+    title: 'Tricolour Aeonium',
+    commonName: 'Tricolour Aeonium',
+  },
+  '72': {
+    title: 'String of Pearls',
+    commonName: 'String of Pearls',
+  },
+  '73': {
+    title: "Golden Bird's Nest Snake Plant",
+    commonName: "Golden Bird's Nest Snake Plant",
   },
   '74': {
     title: 'Happy Bean Peperomia',
     commonName: 'Happy Bean Peperomia',
     category: 'Peperomia',
   },
+  '77': {
+    title: 'Anacampseros Type',
+    commonName: 'Anacampseros Type',
+  },
   '78': {
     title: 'White-spotted Gasteria Type',
     commonName: 'White-spotted Gasteria Type',
     category: 'Succulent',
   },
+  '79': {
+    title: 'Gasteria (Warty Ox-Tongue)',
+    commonName: 'Gasteria (Warty Ox-Tongue)',
+    category: 'Succulent',
+  },
+  '83': {
+    title: 'Variegated Hedera Ivy',
+    commonName: 'Variegated Hedera Ivy',
+  },
   '84': {
     title: 'Silver Squill',
     commonName: 'Silver Squill',
   },
+  '85': {
+    title: 'Variegated Needle Stonecrop (Silver Sedum)',
+    commonName: 'Variegated Needle Stonecrop (Silver Sedum)',
+  },
+  '86': {
+    title: 'Paper Haworthia (Decipiens Type)',
+    commonName: 'Paper Haworthia (Decipiens Type)',
+  },
+  '88': {
+    title: 'False Agave',
+    commonName: 'False Agave',
+    category: 'Others',
+  },
   '90': {
     title: "Molokini Portulaca ('Ihi)",
     commonName: "Molokini Portulaca ('Ihi)",
+  },
+  '91': {
+    title: 'String of Buttons (Crassula perforata)',
+    commonName: 'String of Buttons (Crassula perforata)',
+  },
+  '92': {
+    title: 'Fishbone Cactus',
+    commonName: 'Fishbone Cactus',
+  },
+  '93': {
+    title: 'Variegated Spider Plant',
+    commonName: 'Variegated Spider Plant',
+  },
+  '96': {
+    title: 'Starfish Flower',
+    commonName: 'Starfish Flower',
+  },
+  '99': {
+    title: 'Tree Aeonium',
+    commonName: 'Tree Aeonium',
+  },
+  '100': {
+    title: "Black Rose Aeonium ('Zwartkop')",
+    commonName: "Black Rose Aeonium ('Zwartkop')",
+  },
+  '102': {
+    title: 'Variegated Snake Plant (Laurentii)',
+    commonName: 'Variegated Snake Plant (Laurentii)',
+  },
+  '103': {
+    title: 'Blue Chalksticks',
+    commonName: 'Blue Chalksticks',
   },
   '104': {
     title: 'Holiday Cactus',
@@ -136,41 +345,144 @@ export const STOREFRONT_IDENTITY_OVERRIDES = {
     title: 'Variegated Iris',
     commonName: 'Variegated Iris',
   },
+  '106': {
+    title: "Bird's Nest Snake Plant (Dwarf Green)",
+    commonName: "Bird's Nest Snake Plant (Dwarf Green)",
+  },
+  '107': {
+    title: 'Pickle Plant (Delosperma echinatum)',
+    commonName: 'Pickle Plant (Delosperma echinatum)',
+  },
+  '108': {
+    title: 'Variegated Elephant Bush',
+    commonName: 'Variegated Elephant Bush',
+  },
+  '109': {
+    title: 'Donkey Tail (Sedum morganianum)',
+    commonName: 'Donkey Tail (Sedum morganianum)',
+  },
   '111': {
     title: 'String of Tears',
     commonName: 'String of Tears',
+  },
+  '113': {
+    title: 'Golden Syngonium',
+    commonName: 'Golden Syngonium',
+  },
+  '114': {
+    title: 'Syngonium Green (Arrowhead Vine)',
+    commonName: 'Syngonium Green (Arrowhead Vine)',
+  },
+  '115': {
+    title: 'Peace Lily',
+    commonName: 'Peace Lily',
   },
   '116': {
     title: 'Tuberculate Gasteraloe Type',
     commonName: 'Tuberculate Gasteraloe Type',
     category: 'Succulent',
   },
+  '119': {
+    title: 'African Violet',
+    commonName: 'African Violet',
+  },
+  '120': {
+    title: "Peperomia obtusifolia 'Variegata'",
+    commonName: "Peperomia obtusifolia 'Variegata'",
+  },
   '121': {
     title: 'Baby Rubber Plant (Green)',
     commonName: 'Baby Rubber Plant (Green)',
   },
+  '123': {
+    title: 'Tricolor Baby Rubber Plant',
+    commonName: 'Tricolor Baby Rubber Plant',
+  },
+  '124': {
+    title: 'Portulaca variegated',
+    commonName: 'Portulaca variegated',
+    category: 'Succulent',
+  },
+  '125': {
+    title: 'Turtle Vine',
+    commonName: 'Turtle Vine',
+    category: 'Creeper',
+  },
+  '126': {
+    title: "Golden Bird's Nest Snake Plant",
+    commonName: "Golden Bird's Nest Snake Plant",
+  },
   '127': {
     title: 'Aeonium Silver',
     commonName: 'Aeonium Silver',
+  },
+  '129': {
+    title: 'Golden Sedum',
+    commonName: 'Golden Sedum',
+  },
+  '130': {
+    title: 'Grey Sedum',
+    commonName: 'Grey Sedum',
+  },
+  '131': {
+    title: 'Succulent Bush Senecio (Green Stick)',
+    commonName: 'Succulent Bush Senecio (Green Stick)',
   },
   '132': {
     title: 'Variegated Cupid Peperomia',
     commonName: 'Variegated Cupid Peperomia',
     category: 'Peperomia',
   },
+  '133': {
+    title: 'Yellow-Green Sedum Stonecrop',
+    commonName: 'Yellow-Green Sedum Stonecrop',
+  },
   '134': {
     title: 'Baby Tears Pilea',
     commonName: 'Baby Tears Pilea',
     category: 'Creeper',
+  },
+  '136': {
+    title: 'Aluminum Plant',
+    commonName: 'Aluminum Plant',
+  },
+  '138': {
+    title: "Bear's Paw (Cotyledon tomentosa)",
+    commonName: "Bear's Paw (Cotyledon tomentosa)",
+  },
+  '140': {
+    title: 'Creeping Jade (Kleinia petraea)',
+    commonName: 'Creeping Jade (Kleinia petraea)',
+    category: 'Succulent',
+  },
+  '141': {
+    title: 'Graptopetalum Leatherpetal',
+    commonName: 'Graptopetalum Leatherpetal',
+  },
+  '142': {
+    title: 'Golden Sedum',
+    commonName: 'Golden Sedum',
+  },
+  '144': {
+    title: "Camper's Aloe",
+    commonName: "Camper's Aloe",
   },
   '145': {
     title: 'Dwarf Gasteria',
     commonName: 'Dwarf Gasteria',
     category: 'Succulent',
   },
+  '146': {
+    title: 'Tricolour Jade',
+    commonName: 'Tricolour Jade',
+  },
   '148': {
     title: 'Common Ivy (Green)',
     commonName: 'Common Ivy (Green)',
+  },
+  '149': {
+    title: 'Variegated English Ivy',
+    commonName: 'Variegated English Ivy',
   },
   '151': {
     title: 'Emerald Ripple Peperomia (Green)',
@@ -180,42 +492,152 @@ export const STOREFRONT_IDENTITY_OVERRIDES = {
     title: 'Lilyturf',
     commonName: 'Lilyturf',
   },
+  '153': {
+    title: "Aeonium arboreum 'Variegatum' (Variegated Irish Rose)",
+    commonName: "Aeonium arboreum 'Variegatum' (Variegated Irish Rose)",
+  },
   '155': {
     title: 'Yellow-Flowering Echinopsis Cactus',
     commonName: 'Yellow-Flowering Echinopsis Cactus',
+  },
+  '157': {
+    title: 'Mother of Millions Hybrid',
+    commonName: 'Mother of Millions Hybrid',
+  },
+  '159': {
+    title: 'Red Tip Houseleek (Big)',
+    commonName: 'Red Tip Houseleek (Big)',
+  },
+  '160': {
+    title: 'Echeveria (Big)',
+    commonName: 'Echeveria (Big)',
   },
   '161': {
     title: 'Portulaca (Purslane, Yellow)',
     commonName: 'Portulaca (Purslane, Yellow)',
     category: 'Succulent',
   },
+  '162': {
+    title: 'Glaucous Mat Sedum Type',
+    commonName: 'Glaucous Mat Sedum Type',
+  },
   '164': {
     title: 'Lenophyllum Succulent Cluster',
     commonName: 'Lenophyllum Succulent Cluster',
+  },
+  '165': {
+    title: 'String of Dolphins',
+    commonName: 'String of Dolphins',
   },
   '166': {
     title: "Echeveria 'Melaco'",
     commonName: "Echeveria 'Melaco'",
   },
+  '167': {
+    title: 'Baby Sun Rose',
+    commonName: 'Baby Sun Rose',
+    category: 'Succulent',
+  },
   '168': {
     title: "Marnier's Kalanchoe",
     commonName: "Marnier's Kalanchoe",
+  },
+  '169': {
+    title: 'Silver Shrubby Succulent',
+    commonName: 'Silver Shrubby Succulent',
+  },
+  '170': {
+    title: 'Blue Rose Echeveria',
+    commonName: 'Blue Rose Echeveria',
+  },
+  '171': {
+    title: 'Thick-leaved Stonecrop (Sedum dasyphyllum)',
+    commonName: 'Thick-leaved Stonecrop (Sedum dasyphyllum)',
+  },
+  '172': {
+    title: 'Crassula sp. (Green-Tipped Pygmyweed)',
+    commonName: 'Crassula sp. (Green-Tipped Pygmyweed)',
+  },
+  '173': {
+    title: 'Easter Lily Cactus',
+    commonName: 'Easter Lily Cactus',
+  },
+  '174': {
+    title: 'Paddle Plant (Flapjacks)',
+    commonName: 'Paddle Plant (Flapjacks)',
+  },
+  '177': {
+    title: 'Miniature Pine Tree (Big)',
+    commonName: 'Miniature Pine Tree (Big)',
   },
   '178': {
     title: 'Monstrose Tree Cactus (Big)',
     commonName: 'Monstrose Tree Cactus (Big)',
   },
+  '179': {
+    title: 'Dwarf Jade (Elephant Bush Type)',
+    commonName: 'Dwarf Jade (Elephant Bush Type)',
+  },
+  '181': {
+    title: 'Golden Sedum (Big)',
+    commonName: 'Golden Sedum (Big)',
+  },
   '182': {
     title: 'Jelly Bean Plant (Big)',
     commonName: 'Jelly Bean Plant (Big)',
   },
+  '183': {
+    title: 'Coppertone Stonecrop (Big)',
+    commonName: 'Coppertone Stonecrop (Big)',
+  },
+  '184': {
+    title: 'Black Tree Aeonium',
+    commonName: 'Black Tree Aeonium',
+  },
   '186': {
-    title: 'Tiger Tooth Aloe',
-    commonName: 'Tiger Tooth Aloe',
+    title: 'Tiger Tooth Aloe (Big)',
+    commonName: 'Tiger Tooth Aloe (Big)',
+  },
+  '187': {
+    title: 'Variegated Elephant Bush (Rainbow Bush)',
+    commonName: 'Variegated Elephant Bush (Rainbow Bush)',
+    category: 'Succulent',
+  },
+  '188': {
+    title: 'Jade Plant (Crassula ovata) – Big Leaf',
+    commonName: 'Jade Plant (Crassula ovata) – Big Leaf',
+  },
+  '189': {
+    title: "Haworth's Aeonium (Big)",
+    commonName: "Haworth's Aeonium (Big)",
+  },
+  '190': {
+    title: 'Ruby Necklace (Big)',
+    commonName: 'Ruby Necklace (Big)',
+  },
+  '191': {
+    title: 'Yellow Bunny Ear Cactus (Big)',
+    commonName: 'Yellow Bunny Ear Cactus (Big)',
+  },
+  '192': {
+    title: 'Opuntia White Bunny Ear Cactus (Big)',
+    commonName: 'Opuntia White Bunny Ear Cactus (Big)',
+  },
+  '195': {
+    title: 'Bramha Prabhu (Big) - Echeveria Cluster',
+    commonName: 'Bramha Prabhu (Big) - Echeveria Cluster',
+  },
+  '196': {
+    title: 'Haworthia cymbiformis (Cathedral Window Haworthia) – Big Clump',
+    commonName: 'Haworthia cymbiformis (Cathedral Window Haworthia) – Big Clump',
   },
   '197': {
     title: 'Tricolor Sedum',
     commonName: 'Tricolor Sedum',
+  },
+  '198': {
+    title: 'Snake Plant Normal Long',
+    commonName: 'Snake Plant Normal Long',
   },
   '199': {
     title: 'Aloe Vera',
@@ -224,6 +646,24 @@ export const STOREFRONT_IDENTITY_OVERRIDES = {
   '200': {
     title: 'Variegated Wax Ivy (Green Border)',
     commonName: 'Variegated Wax Ivy (Green Border)',
+  },
+  '201': {
+    title: 'Window Haworthia (Haworthia cymbiformis)',
+    commonName: 'Window Haworthia (Haworthia cymbiformis)',
+  },
+  '202': {
+    title: 'Variegated Trailing Jade Plant',
+    commonName: 'Variegated Trailing Jade Plant',
+  },
+  '203': {
+    title: 'Happy Bean Peperomia Type',
+    commonName: 'Happy Bean Peperomia Type',
+    category: 'Peperomia',
+  },
+  '205': {
+    title: 'Chinese Money Plant',
+    commonName: 'Chinese Money Plant',
+    category: 'Others',
   },
   '206': {
     title: "Gasteria 'Little Warty' (Spotted Gasteria)",
@@ -234,17 +674,61 @@ export const STOREFRONT_IDENTITY_OVERRIDES = {
     title: 'Red-Edge Peperomia (Peperomia Black)',
     commonName: 'Red-Edge Peperomia (Peperomia Black)',
   },
+  '208': {
+    title: 'Variegated Small-Leaf Tradescantia',
+    commonName: 'Variegated Small-Leaf Tradescantia',
+    category: 'Creeper',
+  },
+  '209': {
+    title: 'Monstrose Cereus Cactus (Cereus forma)',
+    commonName: 'Monstrose Cereus Cactus (Cereus forma)',
+  },
+  '210': {
+    title: 'Lace Aloe',
+    commonName: 'Lace Aloe',
+  },
+  '211': {
+    title: 'Ladyfinger Cactus (Mammillaria elongata)',
+    commonName: 'Ladyfinger Cactus (Mammillaria elongata)',
+    category: 'Cactus',
+  },
   '212': {
     title: 'Echinopsis Cactus',
     commonName: 'Echinopsis Cactus',
+  },
+  '213': {
+    title: 'Mammillaria Pincushion Cactus',
+    commonName: 'Mammillaria Pincushion Cactus',
+    category: 'Cactus',
+  },
+  '216': {
+    title: 'Stapeliad Succulent',
+    commonName: 'Stapeliad Succulent',
   },
   '217': {
     title: 'Red Pagoda (Small Jain Temple)',
     commonName: 'Red Pagoda (Small Jain Temple)',
   },
+  '219': {
+    title: 'Echeveria Star Valley',
+    commonName: 'Echeveria Star Valley',
+  },
   '220': {
     title: 'Peperomia caperata (Variegated)',
     commonName: 'Variegated Peperomia Caperata',
+  },
+  '221': {
+    title: 'Echeveria Fabiola',
+    commonName: 'Echeveria Fabiola',
+  },
+  '222': {
+    title: 'Earth Star Bromeliad',
+    commonName: 'Earth Star Bromeliad',
+    category: 'Others',
+  },
+  '223': {
+    title: "Aloe 'Bright Star'",
+    commonName: "Aloe 'Bright Star'",
   },
   '225': {
     title: "Murdannia loriformis 'Bright Star'",
@@ -254,9 +738,36 @@ export const STOREFRONT_IDENTITY_OVERRIDES = {
     title: 'Rhoeo Plant (Tradescantia spathacea)',
     commonName: 'Rhoeo Plant (Tradescantia spathacea)',
   },
+  '228': {
+    title: 'Haworthia cooperi (Window Haworthia)',
+    commonName: 'Haworthia cooperi (Window Haworthia)',
+    category: 'Haworthia',
+  },
+  '230': {
+    title: 'Haworthia retusa (Star Cactus)',
+    commonName: 'Haworthia retusa (Star Cactus)',
+  },
+  '231': {
+    title: 'Hairy Crassula (Crassula mesembryanthoides)',
+    commonName: 'Hairy Crassula (Crassula mesembryanthoides)',
+  },
   '232': {
     title: 'White-Veined Kleinia Succulent',
     commonName: 'White-Veined Kleinia Succulent',
+  },
+  '235': {
+    title: 'Taco Leaf Peperomia',
+    commonName: 'Taco Leaf Peperomia',
+  },
+  '236': {
+    title: 'Small-Leaf Haworthia (Sold as H. asema)',
+    commonName: 'Small-Leaf Haworthia (Sold as H. asema)',
+    category: 'Haworthia',
+  },
+  '239': {
+    title: 'Paddle Plant (Flapjacks)',
+    commonName: 'Paddle Plant (Flapjacks)',
+    category: 'Succulent',
   },
   '242': {
     title: 'Blue Echeveria Rosette',
@@ -274,9 +785,61 @@ export const STOREFRONT_IDENTITY_OVERRIDES = {
     title: "Graptoveria 'Lovely Rose'",
     commonName: "Graptoveria 'Lovely Rose'",
   },
+  '249': {
+    title: 'White Lotus Fat',
+    commonName: 'White Lotus Fat',
+  },
+  '250': {
+    title: "Pachyveria 'Powder Puff'",
+    commonName: "Pachyveria 'Powder Puff'",
+  },
   '251': {
     title: "Tradescantia 'Nanouk'",
     commonName: "Tradescantia 'Nanouk'",
+  },
+  '252': {
+    title: 'Propeller Plant (Senecio crassissimus)',
+    commonName: 'Propeller Plant (Senecio crassissimus)',
+    category: 'Succulent',
+  },
+  '253': {
+    title: 'Baby Sun Rose Variegated',
+    commonName: 'Baby Sun Rose Variegated',
+    category: 'Succulent',
+  },
+  '254': {
+    title: 'Red Alternanthera (Alternanthera ficoidea)',
+    commonName: 'Red Alternanthera (Alternanthera ficoidea)',
+    category: 'Others',
+  },
+  '255': {
+    title: 'Window Haworthia (Haworthia retusa)',
+    commonName: 'Window Haworthia (Haworthia retusa)',
+  },
+  '256': {
+    title: 'Short-Leaved Aloe (Aloe brevifolia)',
+    commonName: 'Short-Leaved Aloe (Aloe brevifolia)',
+    category: 'Aloe',
+  },
+  '257': {
+    title: 'Sonoran Pincushion Cactus',
+    commonName: 'Sonoran Pincushion Cactus',
+  },
+  '258': {
+    title: "Aloe 'Delta Lights'",
+    commonName: "Aloe 'Delta Lights'",
+  },
+  '259': {
+    title: 'Spotted Aloe (Aloe Hybrid)',
+    commonName: 'Spotted Aloe (Aloe Hybrid)',
+  },
+  '260': {
+    title: 'Green Earthstar (Cryptanthus acaulis)',
+    commonName: 'Green Earthstar (Cryptanthus acaulis)',
+  },
+  '261': {
+    title: 'Long Zebra Haworthia',
+    commonName: 'Long Zebra Haworthia',
   },
   '262': {
     title: 'Long Normal Haworthia',
@@ -290,9 +853,26 @@ export const STOREFRONT_IDENTITY_OVERRIDES = {
     title: 'Dot Haworthia (Big)',
     commonName: 'Dot Haworthia (Big)',
   },
+  '265': {
+    title: 'Opuntia Red – Red Bunny Ears Cactus (Big)',
+    commonName: 'Opuntia Red – Red Bunny Ears Cactus (Big)',
+  },
+  '266': {
+    title: 'Ripple Peperomia (Big)',
+    commonName: 'Ripple Peperomia (Big)',
+  },
+  '267': {
+    title: 'Peperomia caperata Green (Big)',
+    commonName: 'Peperomia caperata Green (Big)',
+  },
   '269': {
     title: 'Retuse Haworthia (Big)',
     commonName: 'Retuse Haworthia (Big)',
+  },
+  '270': {
+    title: 'Dwarf Gasteria (Big)',
+    commonName: 'Dwarf Gasteria (Big)',
+    category: 'Succulent',
   },
   '271': {
     title: 'Glaucous Rosette Plant (Big)',
@@ -303,6 +883,18 @@ export const STOREFRONT_IDENTITY_OVERRIDES = {
     title: 'Brown Aloe (Big)',
     commonName: 'Brown Aloe (Big)',
   },
+  '280': {
+    title: 'Mistletoe Cactus',
+    commonName: 'Mistletoe Cactus',
+  },
+  '281': {
+    title: 'Peperomia serpens (Vining Peperomia)',
+    commonName: 'Peperomia serpens (Vining Peperomia)',
+  },
+  '283': {
+    title: 'Delosperma taylorii',
+    commonName: 'Delosperma taylorii',
+  },
   '285': {
     title: 'Pickle Plant',
     commonName: 'Pickle Plant',
@@ -312,9 +904,36 @@ export const STOREFRONT_IDENTITY_OVERRIDES = {
     title: 'Peacock Echeveria',
     commonName: 'Peacock Echeveria',
   },
+  '288': {
+    title: 'Echeveria runyonii Blue (Normal)',
+    commonName: 'Echeveria runyonii Blue (Normal)',
+  },
+  '289': {
+    title: 'Clumping Mammillaria',
+    commonName: 'Clumping Mammillaria',
+  },
+  '290': {
+    title: "Elephant's Ear Kalanchoe (Felt Bush)",
+    commonName: "Elephant's Ear Kalanchoe (Felt Bush)",
+  },
   '291': {
     title: 'Clustering Pincushion Cactus',
     commonName: 'Clustering Pincushion Cactus',
+  },
+  '293': {
+    title: 'Bonsai Sedum',
+    commonName: 'Bonsai Sedum',
+    category: 'Sedum',
+  },
+  '294': {
+    title: 'Patterned Star Haworthia',
+    commonName: 'Patterned Star Haworthia',
+    category: 'Haworthia',
+  },
+  '295': {
+    title: 'Zebra Haworthia – (2"-3")',
+    commonName: 'Zebra Haworthia – (2"-3")',
+    category: 'Haworthia',
   },
   '296': {
     title: 'Pincushion Euphorbia',
@@ -326,15 +945,53 @@ export const STOREFRONT_IDENTITY_OVERRIDES = {
     commonName: 'Dancing Bones Cactus',
     category: 'Cactus',
   },
+  '298': {
+    title: 'Perle von Nürnberg',
+    commonName: 'Perle von Nürnberg',
+  },
+  '301': {
+    title: 'Pointed-Leaf Green Echeveria',
+    commonName: 'Pointed-Leaf Green Echeveria',
+  },
+  '303': {
+    title: 'Lipstick Echeveria',
+    commonName: 'Lipstick Echeveria',
+  },
   '304': {
     title: 'Stacked Crassula (Red Pagoda Type)',
     commonName: 'Stacked Crassula (Red Pagoda Type)',
     category: 'Crassula',
   },
+  '306': {
+    title: 'Houseleek (Hen and Chicks) – (2"-3")',
+    commonName: 'Houseleek (Hen and Chicks) – (2"-3")',
+    category: 'Succulent',
+  },
+  '307': {
+    title: 'Red-Tipped Echeveria',
+    commonName: 'Red-Tipped Echeveria',
+  },
+  '308': {
+    title: 'Mounded Cactus (Clustering Mammillaria)',
+    commonName: 'Mounded Cactus (Clustering Mammillaria)',
+  },
+  '309': {
+    title: 'Variegated Elephant Bush (Spekboom)',
+    commonName: 'Variegated Elephant Bush (Spekboom)',
+  },
+  '310': {
+    title: 'Fairy Washboard (Haworthiopsis limifolia)',
+    commonName: 'Fairy Washboard (Haworthiopsis limifolia)',
+    category: 'Haworthia',
+  },
   '312': {
     title: 'Tessellated Haworthia',
     commonName: 'Tessellated Haworthia',
     category: 'Haworthia',
+  },
+  '313': {
+    title: 'Carpet Sedum',
+    commonName: 'Carpet Sedum',
   },
 };
 
@@ -442,14 +1099,6 @@ export function normalizeCatalogProduct(product) {
 
   const normalized = { ...product };
 
-  // internalName is ADMIN-ONLY: preserve the raw incoming worker name (trimmed/
-  // compacted, original casing). Customer code must never display or search it.
-  if (typeof normalized.internalName === 'string' && normalized.internalName.trim()) {
-    normalized.internalName = compactText(normalized.internalName);
-  } else if (typeof product.name === 'string' && product.name.trim()) {
-    normalized.internalName = compactText(product.name);
-  }
-
   if (override) {
     normalized.title = override.title;
     normalized.commonName = override.commonName;
@@ -480,6 +1129,7 @@ export function getStorefrontProductTitle(product = {}) {
   const safeProduct = normalizeCatalogProduct(product || {}) || {};
   const title = compactText(safeProduct.title)
     || compactText(safeProduct.commonName)
+    || compactText(safeProduct.name)
     || 'Plant';
   const size = compactText(safeProduct.size) || (override ? extractStoredItemSize(product) : '');
 
@@ -488,8 +1138,6 @@ export function getStorefrontProductTitle(product = {}) {
 
 export function withStorefrontProductTitle(product = {}) {
   const normalized = normalizeCatalogProduct(product || {}) || {};
-  // Never leak admin-only internalName into cart/wishlist snapshots.
-  delete normalized.internalName;
   return {
     ...normalized,
     name: getStorefrontProductTitle(product),
@@ -523,19 +1171,13 @@ export function normalizeStoredCartItem(item) {
   if (!item || typeof item !== 'object') return item;
 
   const override = getStorefrontIdentityOverride(item);
-  if (!override) {
-    if (!('internalName' in item)) return item;
-    const cleaned = { ...item };
-    delete cleaned.internalName;
-    return cleaned;
-  }
+  if (!override) return item;
 
   const verifiedName = formatTitleWithSize(override.title, extractStoredItemSize(item));
   const normalized = {
     ...item,
     name: verifiedName,
   };
-  delete normalized.internalName;
 
   if ('title' in normalized && normalized.title) {
     normalized.title = override.title;
@@ -575,8 +1217,8 @@ export function resolveOrderItemNames(item = {}, product = null) {
   }
 
   if (product) {
-    const title = product.title || safeItem.name || product.commonName || '';
-    const commonName = product.commonName || safeItem.name || title || '';
+    const title = product.title || safeItem.name || product.name || product.commonName || '';
+    const commonName = product.commonName || product.name || safeItem.name || title || '';
     return { title, commonName };
   }
 

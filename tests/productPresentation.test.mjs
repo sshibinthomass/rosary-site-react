@@ -34,9 +34,10 @@ test('storefront product title does not append a size already in the title', () 
   }), 'Haworthia cooperi Large Cluster');
 });
 
-test('storefront product title uses approved legacy fallbacks', () => {
+test('storefront product title uses approved public fallbacks and never leaks internal name', () => {
   assert.equal(getStorefrontProductTitle({ commonName: 'Red tip' }), 'Red tip');
-  assert.equal(getStorefrontProductTitle({ name: 'Legacy plant' }), 'Legacy plant');
+  assert.equal(getStorefrontProductTitle({ name: 'Legacy plant' }), 'Plant');
+  assert.equal(getStorefrontProductTitle({ internalName: 'secretworkername', title: '   ', commonName: '' }), 'Plant');
   assert.equal(getStorefrontProductTitle({}), 'Plant');
   assert.equal(getStorefrontProductTitle(null), 'Plant');
 });
@@ -407,4 +408,72 @@ test('customer cart, wishlist, order, and account surfaces wire verified stored-
 
   const userOrdersPageSrc = readSrc('pages', 'UserOrdersPage.jsx');
   assert.match(userOrdersPageSrc, /name:\s*getVerifiedStoredItemName\(item\)/);
+});
+
+test('normalizeCatalogProduct preserves raw internalName while customer snapshots and cart normalization strip it', () => {
+  const raw285 = {
+    id: '285',
+    name: '  pencil  ',
+    title: 'Delosperma echinatum',
+    commonName: 'pencil',
+    category: 'Cactus',
+  };
+  const normalized285 = normalizeCatalogProduct(raw285);
+  assert.equal(normalized285.internalName, 'pencil');
+  assert.equal(normalized285.title, 'Pickle Plant');
+  assert.equal(normalized285.commonName, 'Pickle Plant');
+  assert.equal(normalized285.name, 'Pickle Plant');
+  assert.equal(normalized285.category, 'Succulent');
+  assert.equal(raw285.internalName, undefined);
+
+  // Preserves already-present internalName on re-normalization
+  assert.equal(normalizeCatalogProduct(normalized285).internalName, 'pencil');
+
+  const rawNonOverride = {
+    id: '999',
+    name: '  secretWorkerName  ',
+    title: 'Ficus lyrata',
+    commonName: 'Fiddle Leaf Fig',
+    category: 'Indoor',
+  };
+  const normalizedNonOverride = normalizeCatalogProduct(rawNonOverride);
+  assert.equal(normalizedNonOverride.internalName, 'secretWorkerName');
+  assert.equal(normalizedNonOverride.title, 'Ficus lyrata');
+  assert.equal(normalizedNonOverride.commonName, 'Fiddle Leaf Fig');
+  assert.equal(normalizedNonOverride.name, 'Secretworkername');
+
+  // withStorefrontProductTitle never carries internalName
+  const snap285 = withStorefrontProductTitle(normalized285);
+  assert.equal('internalName' in snap285, false);
+  assert.equal(snap285.name, 'Pickle Plant');
+  const snapNonOverride = withStorefrontProductTitle(normalizedNonOverride);
+  assert.equal('internalName' in snapNonOverride, false);
+  assert.equal(snapNonOverride.name, 'Ficus lyrata');
+
+  // normalizeStoredCartItem strips internalName from both override and non-override items without mutating source
+  const storedOverride = { productId: '285', name: 'Pickle Plant', internalName: 'pencil', price: 99, quantity: 1 };
+  const cleanedOverride = normalizeStoredCartItem(storedOverride);
+  assert.equal('internalName' in cleanedOverride, false);
+  assert.equal(storedOverride.internalName, 'pencil');
+
+  const storedNonOverride = { productId: '999', name: 'Fiddle Leaf Fig', internalName: 'secretWorkerName', price: 199, quantity: 1 };
+  const cleanedNonOverride = normalizeStoredCartItem(storedNonOverride);
+  assert.equal('internalName' in cleanedNonOverride, false);
+  assert.equal(storedNonOverride.internalName, 'secretWorkerName');
+
+  // resolveOrderItemNames drops internal product.name while keeping stored item.name
+  assert.deepEqual(
+    resolveOrderItemNames(
+      { productId: '999', name: 'Fiddle Leaf Fig' },
+      { id: '999', name: 'secretWorkerName', title: '', commonName: '' }
+    ),
+    { title: 'Fiddle Leaf Fig', commonName: 'Fiddle Leaf Fig' }
+  );
+  assert.deepEqual(
+    resolveOrderItemNames(
+      { productId: '999' },
+      { id: '999', name: 'secretWorkerName', title: '', commonName: '' }
+    ),
+    { title: '', commonName: '' }
+  );
 });

@@ -1099,6 +1099,14 @@ export function normalizeCatalogProduct(product) {
 
   const normalized = { ...product };
 
+  // internalName is ADMIN-ONLY: preserve the raw incoming worker name (trimmed/
+  // compacted, original casing). Customer code must never display or search it.
+  if (typeof normalized.internalName === 'string' && normalized.internalName.trim()) {
+    normalized.internalName = compactText(normalized.internalName);
+  } else if (typeof product.name === 'string' && product.name.trim()) {
+    normalized.internalName = compactText(product.name);
+  }
+
   if (override) {
     normalized.title = override.title;
     normalized.commonName = override.commonName;
@@ -1129,7 +1137,6 @@ export function getStorefrontProductTitle(product = {}) {
   const safeProduct = normalizeCatalogProduct(product || {}) || {};
   const title = compactText(safeProduct.title)
     || compactText(safeProduct.commonName)
-    || compactText(safeProduct.name)
     || 'Plant';
   const size = compactText(safeProduct.size) || (override ? extractStoredItemSize(product) : '');
 
@@ -1138,6 +1145,8 @@ export function getStorefrontProductTitle(product = {}) {
 
 export function withStorefrontProductTitle(product = {}) {
   const normalized = normalizeCatalogProduct(product || {}) || {};
+  // Never leak admin-only internalName into cart/wishlist snapshots.
+  delete normalized.internalName;
   return {
     ...normalized,
     name: getStorefrontProductTitle(product),
@@ -1171,13 +1180,19 @@ export function normalizeStoredCartItem(item) {
   if (!item || typeof item !== 'object') return item;
 
   const override = getStorefrontIdentityOverride(item);
-  if (!override) return item;
+  if (!override) {
+    if (!('internalName' in item)) return item;
+    const cleaned = { ...item };
+    delete cleaned.internalName;
+    return cleaned;
+  }
 
   const verifiedName = formatTitleWithSize(override.title, extractStoredItemSize(item));
   const normalized = {
     ...item,
     name: verifiedName,
   };
+  delete normalized.internalName;
 
   if ('title' in normalized && normalized.title) {
     normalized.title = override.title;
@@ -1217,8 +1232,8 @@ export function resolveOrderItemNames(item = {}, product = null) {
   }
 
   if (product) {
-    const title = product.title || safeItem.name || product.name || product.commonName || '';
-    const commonName = product.commonName || product.name || safeItem.name || title || '';
+    const title = product.title || safeItem.name || product.commonName || '';
+    const commonName = product.commonName || safeItem.name || title || '';
     return { title, commonName };
   }
 

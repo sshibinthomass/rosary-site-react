@@ -250,6 +250,7 @@ export function buildShopIdentitySearchText(product = {}) {
 
   return normalizeSearchText([
     product.id,
+    product.title,
     getProductDisplayName(product),
     getProductPublicCategory(product),
     product.category,
@@ -557,7 +558,6 @@ function buildBeginnerSafeSearchText(product = {}) {
   return normalizeSearchText([
     getProductDisplayName(product),
     product.title,
-    product.name,
     product.commonName,
     careGuide.plantName,
     careGuide.seoProductName,

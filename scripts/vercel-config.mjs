@@ -1,5 +1,6 @@
 import { CATEGORIES } from '../src/config/constants.js';
 import { getProductPath, isSeoIndexable } from '../src/utils/productSeo.js';
+import legacySlugRedirects from '../src/data/legacySlugRedirects.json' with { type: 'json' };
 
 const PRIVATE_ROUTES = [
   '/cart',
@@ -11,24 +12,44 @@ const PRIVATE_ROUTES = [
   '/admin/(.*)',
 ];
 
-const CONTENT_SECURITY_POLICY_REPORT_ONLY = [
+const CONTENT_SECURITY_POLICY_BASE_DIRECTIVES = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https:",
   "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.gstatic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://va.vercel-scripts.com https://vitals.vercel-insights.com",
-  "frame-ancestors 'none'",
+  "frame-src 'self' https://accounts.google.com https://rosary-plant-house.firebaseapp.com",
   "base-uri 'self'",
+];
+
+const CONTENT_SECURITY_POLICY_REPORT_ONLY = [
+  ...CONTENT_SECURITY_POLICY_BASE_DIRECTIVES,
+  "frame-ancestors 'none'",
 ].join('; ');
 
-const SECURITY_HEADERS = [
-  { key: 'X-Frame-Options', value: 'DENY' },
+const FIREBASE_AUTH_CSP_REPORT_ONLY = [
+  ...CONTENT_SECURITY_POLICY_BASE_DIRECTIVES,
+  "frame-ancestors 'self'",
+].join('; ');
+
+const BASE_SECURITY_HEADERS = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+];
+
+const SECURITY_HEADERS = [
+  { key: 'X-Frame-Options', value: 'DENY' },
+  ...BASE_SECURITY_HEADERS,
   { key: 'Content-Security-Policy-Report-Only', value: CONTENT_SECURITY_POLICY_REPORT_ONLY },
+];
+
+const FIREBASE_AUTH_SECURITY_HEADERS = [
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  ...BASE_SECURITY_HEADERS,
+  { key: 'Content-Security-Policy-Report-Only', value: FIREBASE_AUTH_CSP_REPORT_ONLY },
 ];
 
 const TRAILING_SLASH_REDIRECTS = [
@@ -132,8 +153,16 @@ export function buildVercelConfig(products) {
     regions: ['bom1'],
     headers: [
       {
-        source: '/(.*)',
+        source: '/((?!__/auth/|__/firebase/|__/auth$|__/firebase$).*)',
         headers: SECURITY_HEADERS,
+      },
+      {
+        source: '/__/auth/(.*)',
+        headers: FIREBASE_AUTH_SECURITY_HEADERS,
+      },
+      {
+        source: '/__/firebase/(.*)',
+        headers: FIREBASE_AUTH_SECURITY_HEADERS,
       },
       {
         source: '/assets/(.*)\\.(js|css|webp|jpg|jpeg|png|svg|woff2)',
@@ -159,6 +188,10 @@ export function buildVercelConfig(products) {
       ...CATEGORY_CASE_REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: true })),
       ...HTML_REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: true })),
       ...buildLegacyProductRedirects(products),
+      ...legacySlugRedirects.flatMap(({ from, to }) => [
+        { source: from, destination: to, permanent: true },
+        { source: from.replace(/\/$/, ''), destination: to, permanent: true },
+      ]),
       {
         source: '/plant/:slug([^/]+-[^/]+)',
         destination: '/plant/:slug/',
@@ -166,6 +199,14 @@ export function buildVercelConfig(products) {
       },
     ],
     rewrites: [
+      {
+        source: '/__/auth/:path*',
+        destination: 'https://rosary-plant-house.firebaseapp.com/__/auth/:path*',
+      },
+      {
+        source: '/__/firebase/:path*',
+        destination: 'https://rosary-plant-house.firebaseapp.com/__/firebase/:path*',
+      },
       ...PRIVATE_ROUTES.map((source) => ({ source, destination: '/index.html' })),
     ],
   };

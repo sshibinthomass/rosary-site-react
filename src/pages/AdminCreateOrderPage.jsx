@@ -21,6 +21,7 @@ export default function AdminCreateOrderPage() {
   const [showUserSearch, setShowUserSearch] = useState(false);
   const [quickInput, setQuickInput] = useState('');
   const [quickLoading, setQuickLoading] = useState(false);
+  const [productMapById, setProductMapById] = useState({});
   const [customer, setCustomer] = useState({
     name: '',
     phone: '',
@@ -117,14 +118,20 @@ export default function AdminCreateOrderPage() {
       ]);
 
       const productMap = new Map();
+      const mapObj = {};
       (allProducts || []).forEach((p) => {
         const key = String(p.id).toLowerCase();
         productMap.set(key, p);
+        mapObj[p.id] = p;
+        mapObj[key] = p;
       });
       (limited || []).forEach((p) => {
         const key = String(p.id).toLowerCase();
         productMap.set(key, p);
+        mapObj[p.id] = p;
+        mapObj[key] = p;
       });
+      setProductMapById(mapObj);
 
       const missing = [];
       let nextItems = [...items];
@@ -140,7 +147,8 @@ export default function AdminCreateOrderPage() {
         }
 
         const productId = product.id;
-        const name = product.commonName || product.name || product.title;
+        // Stored order item name must always be PUBLIC (never internalName).
+        const name = product.title || product.commonName || '';
         const price = product.salesPrice || product.price || 0;
         const imageUrl = product.imageUrl || null;
 
@@ -437,6 +445,7 @@ export default function AdminCreateOrderPage() {
               onSave={setItems}
               onChange={setItems}
               saving={saving}
+              productMap={productMapById}
             />
           </div>
 

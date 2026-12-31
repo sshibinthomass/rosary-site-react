@@ -6,14 +6,20 @@ import { getLimitedPlants } from '../services/limitedService';
 import { CURRENCY } from '../config/constants';
 import { resolveImageUrl } from '../utils/imageCompressor';
 import { generateInvoicePDF } from '../utils/pdfGenerator';
+import { useAdminNameDisplay } from '../hooks/useAdminNameDisplay';
+import {
+  ADMIN_NAME_DISPLAY_OPTIONS,
+  getAdminDisplayName,
+  matchesAdminPlantSearch,
+} from '../utils/adminNameDisplay';
 
 export default function AdminPlantTesterPage() {
   const { success, error } = useToast();
+  const { nameDisplay, setNameDisplay } = useAdminNameDisplay();
 
   const [items, setItems] = useState([]);
   const [quickInput, setQuickInput] = useState('');
   const [quickLoading, setQuickLoading] = useState(false);
-  const [showNameAs, setShowNameAs] = useState('title'); // 'common' | 'title'
   const [isExporting, setIsExporting] = useState(false);
 
   // Product search
@@ -95,8 +101,10 @@ export default function AdminPlantTesterPage() {
           ];
         } else {
           nextItems.push({
+            id: productId,
             productId,
-            commonName: product.commonName || product.name || '',
+            internalName: product.internalName || '',
+            commonName: product.commonName || '',
             title: product.title || '',
             price: product.salesPrice || product.price || 0,
             quantity,
@@ -138,8 +146,10 @@ export default function AdminPlantTesterPage() {
       setItems([
         ...items,
         {
+          id: product.id,
           productId: product.id,
-          commonName: product.commonName || product.name || '',
+          internalName: product.internalName || '',
+          commonName: product.commonName || '',
           title: product.title || '',
           price: product.salesPrice || product.price || 0,
           quantity: 1,
@@ -217,28 +227,21 @@ export default function AdminPlantTesterPage() {
   };
 
   const filteredProducts = products.filter((p) => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return true;
     const alreadyAdded = items.some((i) => i.productId === p.id);
     if (alreadyAdded) return false;
-    const id = (p.id || '').toString().toLowerCase();
-    const idNumeric = id.replace(/^l/, '');
-    const commonName = (p.commonName || '').toLowerCase();
-    const title = (p.title || '').toLowerCase();
-    const name = (p.name || '').toLowerCase();
-    return (
-      commonName.includes(q) || title.includes(q) || name.includes(q) ||
-      id.includes(q) || idNumeric.includes(q)
-    );
+    return matchesAdminPlantSearch(p, searchQuery);
   });
 
   const totalQuantity = items.reduce((sum, i) => sum + i.quantity, 0);
   const totalPrice = items.reduce((sum, i) => sum + (i.price * i.quantity), 0);
 
-  const getDisplayName = (item) => {
-    if (showNameAs === 'title') return item.title || item.commonName || '—';
-    return item.commonName || item.title || '—';
-  };
+  const getDisplayName = (item) => getAdminDisplayName(item, nameDisplay) || '—';
+
+  // Customer-facing exports (PDF / WhatsApp) must never expose internalName.
+  const getPublicDisplayName = (item) => item.title || item.commonName || '—';
+
+  const currentNameDisplayLabel =
+    ADMIN_NAME_DISPLAY_OPTIONS.find((opt) => opt.value === nameDisplay)?.label || 'Internal name';
 
   const currentDate = new Date().toLocaleDateString('en-IN', {
     year: 'numeric',
@@ -261,7 +264,7 @@ export default function AdminPlantTesterPage() {
         customer: null, // No specific customer for tester
       };
 
-      const doc = await generateInvoicePDF(orderData, items, getDisplayName);
+      const doc = await generateInvoicePDF(orderData, items, getPublicDisplayName);
       
       const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).replace(/:/g, '-').replace(/ /g, '_');
       const fileName = `Rosary_Bill_${currentDate.replace(/ /g, '_')}_${timeStr}.pdf`;
@@ -287,7 +290,7 @@ export default function AdminPlantTesterPage() {
       let message = `*🌿 Plant Tester Bill* - ${currentDate}\n\n`;
       
       items.forEach((item, index) => {
-        message += `${index + 1}. *${getDisplayName(item)}* (ID: ${item.productId})\n`;
+        message += `${index + 1}. *${getPublicDisplayName(item)}* (ID: ${item.productId})\n`;
         message += `   Qty: ${item.quantity} x ${CURRENCY}${item.price} = *${CURRENCY}${(item.price * item.quantity).toLocaleString('en-IN')}*\n`;
       });
       
@@ -310,7 +313,7 @@ export default function AdminPlantTesterPage() {
             customer: null,
           };
 
-          const doc = await generateInvoicePDF(orderData, items, getDisplayName);
+          const doc = await generateInvoicePDF(orderData, items, getPublicDisplayName);
           const arrayBuffer = doc.output('arraybuffer');
           
           const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).replace(/:/g, '-').replace(/ /g, '_');
@@ -419,7 +422,7 @@ export default function AdminPlantTesterPage() {
                         )}
                         <div className="flex-1 min-w-0">
                           <p className="truncate text-[var(--text-primary)]">
-                            {product.id}. {product.commonName || product.name || product.title}
+                            {product.id}. {getAdminDisplayName(product, nameDisplay)}
                           </p>
                           <p className="text-xs text-[var(--text-secondary)]">
                             {product._source === 'limited' ? 'Limited' : (product.category || '')}
@@ -505,29 +508,21 @@ export default function AdminPlantTesterPage() {
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h2 className="text-base font-medium text-[var(--text-primary)]">Plant List</h2>
               {/* Toggle */}
-              <div className="flex items-center gap-1 bg-[var(--bg-secondary)] rounded-lg p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setShowNameAs('common')}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    showNameAs === 'common'
-                      ? 'bg-[var(--color-forest)] text-white shadow-sm'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  Common Name
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowNameAs('title')}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                    showNameAs === 'title'
-                      ? 'bg-[var(--color-forest)] text-white shadow-sm'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  Title
-                </button>
+              <div className="flex items-center gap-1 bg-[var(--bg-secondary)] rounded-lg p-0.5 flex-wrap">
+                {ADMIN_NAME_DISPLAY_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => setNameDisplay(option.value)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                      nameDisplay === option.value
+                        ? 'bg-[var(--color-forest)] text-white shadow-sm'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -545,7 +540,7 @@ export default function AdminPlantTesterPage() {
                       <th className="text-left py-2 px-2 text-xs font-medium text-[var(--text-secondary)]">#</th>
                       <th className="text-left py-2 px-2 text-xs font-medium text-[var(--text-secondary)]">ID</th>
                       <th className="text-left py-2 px-2 text-xs font-medium text-[var(--text-secondary)]">
-                        {showNameAs === 'common' ? 'Common Name' : 'Title'}
+                        {currentNameDisplayLabel}
                       </th>
                       <th className="text-center py-2 px-2 text-xs font-medium text-[var(--text-secondary)]">Qty</th>
                       <th className="text-right py-2 px-2 text-xs font-medium text-[var(--text-secondary)]">Price</th>
@@ -566,7 +561,7 @@ export default function AdminPlantTesterPage() {
                             {item.imageUrl && (
                               <img
                                 src={resolveImageUrl(item.imageUrl)}
-                                alt=""
+                                alt={getDisplayName(item)}
                                 className="w-7 h-7 rounded object-cover flex-shrink-0"
                               />
                             )}

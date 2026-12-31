@@ -1,3 +1,4 @@
+import { getStorefrontIdentityOverride } from './productPresentation.js';
 import {
   getProductDisplayName,
   getProductPrice,
@@ -201,10 +202,11 @@ function getBooleanFlag(product, key) {
 }
 
 function getCategoryCandidates(product = {}) {
+  const override = getStorefrontIdentityOverride(product);
   const careGuide = product.careGuide || {};
   return [
     getProductPublicCategory(product),
-    product.category,
+    override ? '' : product.category,
     careGuide.siteCategory,
     careGuide.plantType,
     careGuide.subcategory,
@@ -219,12 +221,36 @@ function matchesCategory(product, categoryNames) {
 }
 
 export function buildShopIdentitySearchText(product = {}) {
+  const override = getStorefrontIdentityOverride(product);
   const careGuide = product.careGuide || {};
   const schema = product.schema || {};
   const merchant = product.merchant || {};
 
+  // Old-name search policy for override plants: exclude raw Firestore
+  // title/name/commonName/category and stale merchant.title so searching an old
+  // false name (e.g. "Aloe vera black", "Gollum Jade", "Snake Plant Type")
+  // does not match or present the plant under the false name. Identity text is
+  // built strictly from the verified override name/category and repo
+  // careGuide/schema fields. Non-override plants keep existing behavior.
+  if (override) {
+    return normalizeSearchText([
+      product.id,
+      getProductDisplayName(product),
+      getProductPublicCategory(product),
+      careGuide.plantName,
+      careGuide.seoProductName,
+      careGuide.scientificName,
+      ...valuesOf(careGuide.commonNames),
+      careGuide.plantType,
+      careGuide.subcategory,
+      careGuide.siteCategory,
+      schema.name,
+    ].join(' '));
+  }
+
   return normalizeSearchText([
     product.id,
+    product.title,
     getProductDisplayName(product),
     getProductPublicCategory(product),
     product.category,
@@ -492,6 +518,7 @@ function matchesDirectSun(product) {
 }
 
 function buildBeginnerRiskSearchText(product = {}) {
+  const override = getStorefrontIdentityOverride(product);
   const careGuide = product.careGuide || {};
   const schema = product.schema || {};
   const merchant = product.merchant || {};
@@ -506,19 +533,31 @@ function buildBeginnerRiskSearchText(product = {}) {
     careGuide.subcategory,
     careGuide.growthHabit,
     schema.name,
-    merchant.title,
+    override ? '' : merchant.title,
   ].join(' '));
 }
 
 function buildBeginnerSafeSearchText(product = {}) {
+  const override = getStorefrontIdentityOverride(product);
   const careGuide = product.careGuide || {};
   const schema = product.schema || {};
   const merchant = product.merchant || {};
 
+  // Exclude raw Firestore title/name/commonName and stale merchant.title for
+  // override plants so old false names cannot qualify them as beginner-safe.
+  if (override) {
+    return normalizeSearchText([
+      getProductDisplayName(product),
+      careGuide.plantName,
+      careGuide.seoProductName,
+      careGuide.scientificName,
+      schema.name,
+    ].join(' '));
+  }
+
   return normalizeSearchText([
     getProductDisplayName(product),
     product.title,
-    product.name,
     product.commonName,
     careGuide.plantName,
     careGuide.seoProductName,

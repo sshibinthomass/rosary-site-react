@@ -10,17 +10,23 @@ import OrderItemEditor from '../components/OrderItemEditor';
 import { generateInvoicePDF } from '../utils/pdfGenerator';
 import { escapeHtml } from '../utils/htmlEscape';
 import { generateQrCodeDataUri } from '../utils/qrCodeSvg';
+import { useAdminNameDisplay } from '../hooks/useAdminNameDisplay';
+import {
+  ADMIN_NAME_DISPLAY_OPTIONS,
+  getAdminOrderItemDisplayName,
+} from '../utils/adminNameDisplay';
+import { resolveOrderItemNames } from '../utils/productPresentation';
 import logoImg from '../assets/logo.png';
 
 const ORDER_STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
 
 export default function AdminOrdersPage() {
   const { error, success } = useToast();
+  const { nameDisplay, setNameDisplay } = useAdminNameDisplay();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [expandedOrder, setExpandedOrder] = useState(null);
   const [filterStatus, setFilterStatus] = useState('all');
-  const [showTitle, setShowTitle] = useState(false);
   const [productNames, setProductNames] = useState({});
   const [editingDelivery, setEditingDelivery] = useState(null); // orderId being edited
   const [deliveryInput, setDeliveryInput] = useState('');
@@ -68,10 +74,14 @@ export default function AdminOrdersPage() {
               : await getProductById(pid);
 
             if (product) {
-              const title = product.title || product.name || product.commonName;
-              const commonName = product.commonName || product.name || product.title || title;
               const plantId = product.id || pid;
-              names[pid] = { title, commonName, plantId };
+              names[pid] = {
+                id: plantId,
+                plantId,
+                internalName: product.internalName || '',
+                title: product.title || '',
+                commonName: product.commonName || '',
+              };
             }
           } catch (e) {
             // ignore individual failures
@@ -840,9 +850,25 @@ export default function AdminOrdersPage() {
   };
 
   const getItemName = (item) => {
-    const names = productNames[item.productId];
-    if (!names) return item.name;
-    return showTitle ? names.title : names.commonName;
+    const product = productNames[item.productId] || null;
+    return getAdminOrderItemDisplayName(item, product, nameDisplay);
+  };
+
+  // Customer-facing invoice PDF must never expose admin-only internal names.
+  const getPublicItemName = (item) => {
+    const product = productNames[item.productId] || null;
+    const resolved = resolveOrderItemNames(item, product);
+    return resolved.title || resolved.commonName || item.name || '';
+  };
+
+  const currentNameDisplayIndex = ADMIN_NAME_DISPLAY_OPTIONS.findIndex(
+    (opt) => opt.value === nameDisplay
+  );
+  const currentNameDisplayOption =
+    ADMIN_NAME_DISPLAY_OPTIONS[currentNameDisplayIndex >= 0 ? currentNameDisplayIndex : 0];
+  const handleCycleNameDisplay = () => {
+    const nextIndex = (currentNameDisplayIndex + 1) % ADMIN_NAME_DISPLAY_OPTIONS.length;
+    setNameDisplay(ADMIN_NAME_DISPLAY_OPTIONS[nextIndex].value);
   };
 
   const getItemPlantId = (item) => {
@@ -943,7 +969,7 @@ export default function AdminOrdersPage() {
         manualDiscount: order.manualDiscount || 0
       };
 
-      const doc = await generateInvoicePDF(orderData, order.items || [], getItemName);
+      const doc = await generateInvoicePDF(orderData, order.items || [], getPublicItemName);
       
       const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).replace(/:/g, '-').replace(/ /g, '_');
       const safeDate = formatDate(order.createdAt).replace(/[:,\s]+/g, '_');
@@ -992,16 +1018,17 @@ export default function AdminOrdersPage() {
             + New Order
           </NavLink>
           <button
-            onClick={() => setShowTitle(prev => !prev)}
+            onClick={handleCycleNameDisplay}
+            title="Click to cycle plant name display (saved for you)"
             className={`
               text-xs px-3 py-1.5 rounded-lg font-medium transition-all
-              ${showTitle
+              ${nameDisplay === 'name'
                 ? 'bg-[var(--color-forest)] text-white'
                 : 'bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }
             `}
           >
-            {showTitle ? '📖 Title' : '🏷️ Common Name'}
+            {currentNameDisplayOption.label}
           </button>
           <NavLink to="/admin" className="btn btn-secondary text-sm">
             ← Back
@@ -1596,7 +1623,12 @@ export default function AdminOrdersPage() {
                     })()}
 
                     {editingItemsFor === order.id ? (
-                      <OrderItemEditor items={order.items} onSave={(items) => handleSaveOrderItems(order.id, items)} saving={savingItems} />
+                      <OrderItemEditor
+                        items={order.items}
+                        onSave={(items) => handleSaveOrderItems(order.id, items)}
+                        saving={savingItems}
+                        productMap={productNames}
+                      />
                     ) : (
                     <div className="space-y-2">
                       {order.items?.map((item, index) => (
@@ -1604,7 +1636,7 @@ export default function AdminOrdersPage() {
                           {item.imageUrl && (
                             <img 
                               src={resolveImageUrl(item.imageUrl)} 
-                              alt={item.name} 
+                              alt={getItemName(item)} 
                               className="w-20 h-20 sm:w-14 sm:h-14 rounded object-cover flex-shrink-0"
                             />
                           )}

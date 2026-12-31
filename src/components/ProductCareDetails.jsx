@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import Icon from './Icon';
 import {
   buildProductCareSections,
+  buildProductFaqs,
   getProductLongDescription,
 } from '../utils/productSeo';
 import { getCareSectionBlurb } from '../utils/careInference';
@@ -49,12 +50,6 @@ function firstSentence(value) {
   return sentence ? `${sentence.trim()}.` : '';
 }
 
-function getFaqs(product) {
-  return Array.isArray(product?.faqs)
-    ? product.faqs.filter((faq) => faq?.question && faq?.answer)
-    : [];
-}
-
 /**
  * One row per care section, plus the FAQ row. The long description rides along
  * with "About this plant" so nothing the catalogue carries is dropped.
@@ -80,7 +75,7 @@ function buildReadMoreRows(product) {
     });
   }
 
-  const faqs = getFaqs(product);
+  const faqs = buildProductFaqs(product);
   if (faqs.length > 0) {
     rows.push({
       id: 'questions',

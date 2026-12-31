@@ -29,7 +29,7 @@ test('smart shop search matches care intent phrases and price ceilings', async (
 
   const products = [
     {
-      id: '1',
+      id: 'fixture-1',
       title: 'Haworthia Zebra',
       category: 'Haworthia',
       salesPrice: 59,
@@ -42,7 +42,7 @@ test('smart shop search matches care intent phrases and price ceilings', async (
       },
     },
     {
-      id: '2',
+      id: 'fixture-2',
       title: 'Trailing Sedum Bowl',
       category: 'Hanging',
       salesPrice: 399,
@@ -53,7 +53,7 @@ test('smart shop search matches care intent phrases and price ceilings', async (
       },
     },
     {
-      id: '3',
+      id: 'fixture-3',
       title: 'Premium Anthurium',
       category: 'Indoor',
       salesPrice: 799,
@@ -64,7 +64,7 @@ test('smart shop search matches care intent phrases and price ceilings', async (
       },
     },
     {
-      id: '4',
+      id: 'fixture-4',
       title: 'Mini Mammillaria',
       category: 'Cactus',
       salesPrice: 89,
@@ -75,7 +75,7 @@ test('smart shop search matches care intent phrases and price ceilings', async (
       },
     },
     {
-      id: '5',
+      id: 'fixture-5',
       title: "Callisia repens 'Pink Lady'",
       category: 'Sedum',
       salesPrice: 59,
@@ -92,26 +92,26 @@ test('smart shop search matches care intent phrases and price ceilings', async (
 
   assert.deepEqual(
     filterProductsForShopSearch(products, 'low water').map((product) => product.id),
-    ['1', '4'],
+    ['fixture-1', 'fixture-4'],
   );
   assert.equal(matchesShopSearch(products[3], 'cactus'), true);
   assert.equal(matchesShopSearch(products[2], 'indoor'), true);
   assert.equal(matchesShopSearch(products[1], 'hanging'), true);
   assert.deepEqual(
     filterProductsForShopSearch(products, 'under 100').map((product) => product.id),
-    ['1', '4', '5'],
+    ['fixture-1', 'fixture-4', 'fixture-5'],
   );
   assert.deepEqual(
     filterProductsForShopSearch(products, 'under 60').map((product) => product.id),
-    ['1', '5'],
+    ['fixture-1', 'fixture-5'],
   );
   assert.deepEqual(
     filterProductsForShopSearch(products, 'gift under 60').map((product) => product.id),
-    ['1'],
+    ['fixture-1'],
   );
   assert.deepEqual(
     filterProductsForShopSearch(products, 'anthurium').map((product) => product.id),
-    ['3'],
+    ['fixture-3'],
   );
 });
 
@@ -479,7 +479,7 @@ test('smart shop search does not cross-match risky water and light care terms', 
 
 test('smart shop search keeps real catalog care-risk queries evidence based', async () => {
   const { filterProductsForShopSearch } = await import('../src/utils/shopSearch.js');
-  const { getProductPublicCategory } = await import('../src/utils/productSeo.js');
+  const { getProductDisplayName, getProductPublicCategory } = await import('../src/utils/productSeo.js');
   const products = JSON.parse(fs.readFileSync(new URL('../public/product-seo-index.json', import.meta.url), 'utf8'));
   const lowLightSafeNames = [
     'arrowhead',
@@ -635,7 +635,7 @@ test('smart shop search keeps real catalog care-risk queries evidence based', as
   const beginnerIds = new Set(beginnerMatches.map((product) => String(product.id)));
   assert.ok(beginnerMatches.length >= 30, 'beginner should include a wider low-risk starter set');
   assert.equal(beginnerIds.has('12'), false, 'beginner should not include Callisia repens Pink Lady');
-  for (const id of ['4', '8', '17', '73', '102', '204', '263', '281']) {
+  for (const id of ['4', '8', '17', '73', '102', '204', '263']) {
     assert.ok(beginnerIds.has(id), `beginner should include low-risk starter plant #${id}`);
   }
 
@@ -643,6 +643,7 @@ test('smart shop search keeps real catalog care-risk queries evidence based', as
     const careGuide = product.careGuide || {};
     const difficulty = normalizeTestText(careGuide.difficulty);
     const primaryNameText = normalizeTestText([
+      getProductDisplayName(product),
       product.title,
       product.name,
       product.commonName,
@@ -670,4 +671,128 @@ test('smart shop search keeps real catalog care-risk queries evidence based', as
     assert.ok(hasTestPhrase(primaryNameText, beginnerSafeNames), `beginner matched #${product.id} without low-risk identity`);
     assert.equal(hasTestPhrase(riskNameText, beginnerRiskyNames), false, `beginner matched risky plant #${product.id}`);
   }
+});
+
+test('override plants exclude stale Firestore names, category, and merchant.title from search', async () => {
+  const {
+    buildShopIdentitySearchText,
+    filterProductsForShopSearch,
+    matchesShopSearch,
+  } = await import('../src/utils/shopSearch.js');
+  const repoProducts = JSON.parse(fs.readFileSync(new URL('../src/data/products.json', import.meta.url), 'utf8'));
+  const byId = new Map(repoProducts.map((product) => [String(product.id), product]));
+
+  const p78 = {
+    ...byId.get('78'),
+    title: 'Aloe vera',
+    name: 'Aloe vera black',
+    commonName: 'Aloe vera black',
+    category: 'Aloe',
+    size: '(2"-3")',
+    merchant: { ...(byId.get('78').merchant || {}), title: 'Snake Plant Type' },
+  };
+  const p297 = {
+    ...byId.get('297'),
+    title: "Crassula ovata 'Gollum' group",
+    name: 'Gollum Jade',
+    commonName: 'Gollum Jade',
+    category: 'Echeveria',
+    size: '(2"-3")',
+    watering: 'Moderate',
+    sunlight: 'Moderate',
+    merchant: { ...(byId.get('297').merchant || {}), title: 'Gollum Jade Plant' },
+    careGuide: { ...byId.get('297').careGuide, difficulty: 'Easy' },
+  };
+  const p48 = {
+    ...byId.get('48'),
+    title: 'Peperomia caperata',
+    name: 'Pepromia Long leaf',
+    commonName: 'Pepromia Long leaf',
+    category: 'Peperomia',
+    size: '(2"-3")',
+    merchant: { ...(byId.get('48').merchant || {}), title: 'Ripple Peperomia' },
+  };
+  const p1 = {
+    ...byId.get('1'),
+    title: 'Sempervivum tectorum',
+    name: 'Sempervivum Alias',
+    commonName: 'Houseleek Common Alias',
+    category: 'Succulent',
+    merchant: { ...(byId.get('1').merchant || {}), title: 'Legacy Merchant Alias' },
+  };
+
+  const catalog = [p78, p297, p48, p1];
+
+  const id78 = buildShopIdentitySearchText(p78);
+  assert.match(id78, /white spotted gasteria/);
+  assert.match(id78, /\bsucculent\b/);
+  assert.doesNotMatch(id78, /aloe vera black/);
+  assert.doesNotMatch(id78, /snake plant type/);
+  assert.doesNotMatch(id78, /\baloe\b/);
+  assert.equal(matchesShopSearch(p78, 'White-Spotted Gasteria'), true);
+  assert.equal(matchesShopSearch(p78, 'Aloe vera black'), false);
+  assert.equal(matchesShopSearch(p78, 'Snake Plant Type'), false);
+  assert.equal(filterProductsForShopSearch(catalog, 'Aloe vera black').some((p) => p.id === '78'), false);
+  assert.equal(filterProductsForShopSearch(catalog, 'Snake Plant Type').some((p) => p.id === '78'), false);
+
+  const id297 = buildShopIdentitySearchText(p297);
+  assert.match(id297, /dancing bones cactus/);
+  assert.match(id297, /\bcactus\b/);
+  assert.doesNotMatch(id297, /gollum jade/);
+  assert.doesNotMatch(id297, /crassula ovata/);
+  assert.doesNotMatch(id297, /\becheveria\b/);
+  assert.equal(matchesShopSearch(p297, 'Dancing Bones Cactus'), true);
+  assert.equal(matchesShopSearch(p297, 'Gollum Jade'), false);
+  assert.equal(matchesShopSearch(p297, "Crassula ovata 'Gollum'"), false);
+  assert.equal(matchesShopSearch(p297, 'beginner'), false);
+
+  const id48 = buildShopIdentitySearchText(p48);
+  assert.match(id48, /peperomia rosso/);
+  assert.match(id48, /\bpeperomia\b/);
+  assert.doesNotMatch(id48, /pepromia long leaf/);
+  assert.doesNotMatch(id48, /ripple peperomia/);
+  assert.doesNotMatch(id48, /peperomia caperata/);
+  assert.equal(matchesShopSearch(p48, "Peperomia 'Rosso'"), true);
+  assert.equal(matchesShopSearch(p48, 'Pepromia Long leaf'), false);
+  assert.equal(matchesShopSearch(p48, 'Ripple Peperomia'), false);
+
+  // Non-override plant 1 preserves existing behavior (includes merchant.title and commonName)
+  const id1 = buildShopIdentitySearchText(p1);
+  assert.match(id1, /houseleek common alias/);
+  assert.match(id1, /legacy merchant alias/);
+  assert.equal(matchesShopSearch(p1, 'Legacy Merchant Alias'), true);
+  assert.equal(matchesShopSearch(p1, 'Houseleek Common Alias'), true);
+});
+
+test('shop search never matches admin-only internal names for override or non-override plants', async () => {
+  const {
+    buildShopIdentitySearchText,
+    matchesShopSearch,
+  } = await import('../src/utils/shopSearch.js');
+
+  const p285 = {
+    id: '285',
+    name: 'pencil',
+    internalName: 'pencil',
+    title: 'Pickle Plant',
+    commonName: 'Pickle Plant',
+    category: 'Succulent',
+  };
+  assert.doesNotMatch(buildShopIdentitySearchText(p285), /\bpencil\b/);
+  assert.equal(matchesShopSearch(p285, 'pencil'), false);
+  assert.equal(matchesShopSearch(p285, 'pickle'), true);
+
+  const nonOverride = {
+    id: '999',
+    name: 'secretworkername',
+    internalName: 'secretworkername',
+    title: 'Ficus lyrata',
+    commonName: 'Fiddle Leaf Fig',
+    category: 'Indoor',
+  };
+  const nonOverrideText = buildShopIdentitySearchText(nonOverride);
+  assert.doesNotMatch(nonOverrideText, /secretworkername/);
+  assert.equal(matchesShopSearch(nonOverride, 'secretworkername'), false);
+  assert.equal(matchesShopSearch(nonOverride, 'fiddle'), true);
+  assert.equal(matchesShopSearch(nonOverride, 'ficus'), true);
 });

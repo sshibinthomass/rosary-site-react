@@ -2,8 +2,10 @@ import {
   buildBreadcrumbStructuredData,
   buildFaqStructuredData,
   buildProductCareSections,
+  buildProductFaqs,
   buildProductStructuredData,
   DEFAULT_SEO_IMAGE_PATH,
+  formatProductTaxonomyLine,
   getAbsoluteImageUrl,
   getPrimaryProductImage,
   getProductCanonicalUrl,
@@ -14,6 +16,8 @@ import {
   getProductPrice,
   getProductPublicCategory,
   getProductRobots,
+  getProductSku,
+  getProductTaxonomy,
   getProductVariantSummary,
   isProductInStock,
   isSeoIndexable,
@@ -21,6 +25,7 @@ import {
 } from '../../src/utils/productSeo.js';
 import {
   SITE_POLICY,
+  buildAggregateRatingSummary,
   buildCustomerFaqSections,
   buildOrganizationSchema,
   buildPolicyFaqSchema,
@@ -40,6 +45,7 @@ import {
   getGuidesIndexCanonicalUrl,
   getRelatedContentHubs,
 } from '../../src/utils/contentHubs.js';
+import { getStorefrontIdentityOverride } from '../../src/utils/productPresentation.js';
 import { CATEGORIES } from '../../src/config/constants.js';
 
 const DEFAULT_BASE_URL = PRODUCT_SEO_SITE.url;
@@ -195,6 +201,7 @@ export function parseMerchantFeedTsv(feedTsv = '') {
 }
 
 function mergeMerchantFeedProduct(product = {}, feedProduct = {}) {
+  const override = getStorefrontIdentityOverride(product);
   const merged = { ...product };
 
   if (getProductPrice(merged) === null && feedProduct.salesPrice !== null) {
@@ -206,8 +213,27 @@ function mergeMerchantFeedProduct(product = {}, feedProduct = {}) {
   if (!merged.imageUrl && feedProduct.imageUrl) {
     merged.imageUrl = feedProduct.imageUrl;
   }
-  if (!merged.category && feedProduct.category) {
-    merged.category = feedProduct.category;
+  if (override?.category) {
+    merged.category = override.category;
+  } else if (!merged.category && feedProduct.category) {
+    if (!override || getProductPublicCategory(product) === 'Plants') {
+      merged.category = feedProduct.category;
+    }
+  }
+
+  if (override) {
+    if (product.schema || feedProduct.schema?.brand) {
+      merged.schema = {
+        ...(product.schema || {}),
+      };
+      if (!merged.schema.brand && feedProduct.schema?.brand) {
+        merged.schema.brand = feedProduct.schema.brand;
+      }
+    }
+    if (product.merchant) {
+      merged.merchant = { ...product.merchant };
+    }
+    return merged;
   }
 
   merged.schema = {
@@ -243,6 +269,7 @@ export function mergeMerchantFeedStorefrontData(products = [], feedProducts = []
 }
 
 function mergeNestedProductData(localProduct = {}, firebaseProduct = {}) {
+  const override = getStorefrontIdentityOverride(localProduct) || getStorefrontIdentityOverride(firebaseProduct);
   const merged = {
     ...localProduct,
     ...firebaseProduct,
@@ -257,9 +284,32 @@ function mergeNestedProductData(localProduct = {}, firebaseProduct = {}) {
     }
   }
 
+  if (override) {
+    merged.title = override.title;
+    merged.commonName = override.commonName || override.title;
+    if ('name' in merged && merged.name) {
+      merged.name = override.title;
+    }
+
+    const localCategory = localProduct.category || getProductPublicCategory(localProduct);
+    if (override.category) {
+      merged.category = override.category;
+    } else if (localCategory && localCategory !== 'Plants') {
+      merged.category = localCategory;
+    }
+
+    for (const key of ['seo', 'schema', 'merchant']) {
+      if (localProduct[key]) {
+        merged[key] = { ...localProduct[key] };
+      } else {
+        delete merged[key];
+      }
+    }
+  }
+
   if (Array.isArray(localProduct.faqs)) {
     merged.faqs = localProduct.faqs;
-  } else if (Array.isArray(firebaseProduct.faqs)) {
+  } else if (!override && Array.isArray(firebaseProduct.faqs)) {
     merged.faqs = firebaseProduct.faqs;
   }
 
@@ -453,7 +503,7 @@ export function buildMerchantFeedTsv(products, { baseUrl = DEFAULT_BASE_URL } = 
     .filter(({ price }) => price !== null)
     .map(({ product, price }) => {
       return [
-        product.schema?.sku || `RPH-${product.id}`,
+        getProductSku(product),
         normalizeMerchantTitle(getProductDisplayName(product)),
         sanitizeMerchantFeedDescription(product.merchant?.description || getProductMetaDescription(product)),
         getProductCanonicalUrl(product, baseUrl),
@@ -527,7 +577,7 @@ export function buildLlmsFullTxt(products = [], { baseUrl = DEFAULT_BASE_URL } =
 
   const productLines = publicProducts.map((product) => {
     const name = normalizeMerchantTitle(getProductDisplayName(product));
-    const scientificName = String(product.careGuide?.scientificName || '').trim();
+    const { scientificName } = getProductTaxonomy(product);
     const category = getProductPublicCategory(product);
     const price = getProductPrice(product);
     const stockText = price !== null ? (isProductInStock(product) ? 'in stock' : 'out of stock') : '';
@@ -628,7 +678,7 @@ function renderParagraphs(text) {
 }
 
 function renderFaqs(product) {
-  const faqs = Array.isArray(product.faqs) ? product.faqs.filter((faq) => faq.question && faq.answer) : [];
+  const faqs = buildProductFaqs(product);
   if (faqs.length === 0) return '';
 
   return `<section class="seo-product-faq">
@@ -699,6 +749,10 @@ function renderRelatedSeoLinks(product) {
 
 function renderStaticBody(product, baseUrl) {
   const title = getProductDisplayName(product);
+  const taxonomyLine = formatProductTaxonomyLine(product);
+  const taxonomyMarkup = taxonomyLine
+    ? `\n    <p class="seo-product-taxonomy">${escapeHtml(taxonomyLine)}</p>`
+    : '';
   const variantSummary = getProductVariantSummary(product);
   const image = absoluteUrl(getPrimaryProductImage(product), baseUrl);
   const longDescription = getProductLongDescription(product);
@@ -714,7 +768,7 @@ function renderStaticBody(product, baseUrl) {
     <a href="/">Home</a> / <a href="/category/${encodeURIComponent(category)}">${escapeHtml(category)}</a> / <span>${escapeHtml(getProductDisplayName(product))}</span>
   </nav>
   <article>
-    <h1>${escapeHtml(title)}</h1>
+    <h1>${escapeHtml(title)}</h1>${taxonomyMarkup}
     <p class="seo-product-variant-summary">${escapeHtml(variantSummary)}</p>
     <img src="${escapeHtml(image)}" alt="${escapeHtml(`${getProductDisplayName(product)} from ${SITE_NAME}`)}" />
     ${priceMarkup}
@@ -886,10 +940,7 @@ function buildGuidesIndexSchemaItems(baseUrl) {
 function buildReviewSchema(reviews = [], baseUrl = DEFAULT_BASE_URL) {
   if (!Array.isArray(reviews) || reviews.length === 0) return null;
   const publicBase = baseUrl.replace(/\/$/, '');
-  const ratedReviews = reviews.filter((review) => Number.isFinite(Number(review.rating)));
-  const averageRating = ratedReviews.length
-    ? ratedReviews.reduce((total, review) => total + Number(review.rating), 0) / ratedReviews.length
-    : 5;
+  const aggregateRating = buildAggregateRatingSummary(reviews);
 
   return {
     '@context': 'https://schema.org',
@@ -908,13 +959,7 @@ function buildReviewSchema(reviews = [], baseUrl = DEFAULT_BASE_URL) {
       postalCode: '643102',
       addressCountry: 'IN',
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: averageRating.toFixed(1),
-      reviewCount: reviews.length,
-      bestRating: '5',
-      worstRating: '1',
-    },
+    ...(aggregateRating ? { aggregateRating } : {}),
     review: reviews.slice(0, 20).map((review) => ({
       '@type': 'Review',
       author: {
@@ -989,7 +1034,7 @@ function getPublicPageConfig(page, { baseUrl, products = [], reviews = [] }) {
     <p>${escapeHtml(SITE_POLICY.shipping.serviceArea)}. ${escapeHtml(SITE_POLICY.support.whatsAppHours)}.</p>
   </section>
 </main>`,
-      schemaItems: [buildOrganizationSchema({ reviews }), buildWebsiteSchema()],
+      schemaItems: commonSchema,
       image: getAbsoluteImageUrl('/home/hero-natural-nursery.jpg', baseUrl),
     },
     shop: {

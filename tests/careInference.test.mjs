@@ -241,6 +241,7 @@ test('care section blurbs cover the sections the read-more rows render', () => {
     getCareSectionBlurb({ id: 'unknown', items: [{ value: 'First sentence here. Second one.' }] }),
     'First sentence here.'
   );
+
 });
 
 test('the home page spot entries carry the shop query that produces their list', () => {

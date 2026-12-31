@@ -116,7 +116,7 @@ function shortReview(value, limit = 150) {
 const homeSchema = {
   '@context': 'https://schema.org',
   '@graph': [
-    buildOrganizationSchema({ reviews: reviewsData }),
+    buildOrganizationSchema(),
     {
       '@type': 'WebPage',
       name: 'Best Online Plant Store in South India | Succulents, Cacti & Indoor Plants',

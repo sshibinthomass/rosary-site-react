@@ -4,6 +4,7 @@ import {
   SITE_URL,
 } from './sitePolicy.js';
 import { isAvailableForPublicSale, isSeoIndexable } from './seoPolicy.js';
+import { getStorefrontIdentityOverride } from './productPresentation.js';
 import { CATEGORIES } from '../config/constants.js';
 
 export const DEFAULT_SEO_IMAGE_PATH = '/og-image.jpg';
@@ -44,7 +45,9 @@ function matchKnownCategory(value) {
 }
 
 export function getProductPublicCategory(product = {}) {
+  const override = getStorefrontIdentityOverride(product);
   const candidates = [
+    override?.category,
     product.category,
     product.careGuide?.siteCategory,
     product.careGuide?.plantType,
@@ -70,15 +73,46 @@ function stripProductIdFromSlug(slug, productId) {
 }
 
 export function getProductSeoSlug(product = {}) {
+  const override = getStorefrontIdentityOverride(product);
   const rawSlug =
     product.seo?.slug ||
     product.seoSlug ||
+    override?.title ||
+    override?.commonName ||
     product.title ||
-    product.name ||
     product.commonName ||
     product.id;
 
   return stripProductIdFromSlug(rawSlug, product.id);
+}
+
+/**
+ * Build the canonical uppercase SKU (`RPH-<id>-<FULL-SLUG>`) for both Product
+ * JSON-LD and the Google Merchant Center feed.
+ *
+ * Uses `schema.name` first because it is stable against Firestore display-title
+ * edits (commonName/title/name), populated for all 313 catalogue entries,
+ * matches `careGuide.plantName` 100%, stays within Google Merchant Center's
+ * 50-char id limit (max 46), and reflects corrected botanical identities where
+ * older `seo.slug` values are stale (e.g. plants 74, 152, 186, 199). Falls back
+ * to `careGuide.scientificName`, then `seo.slug` / `seoSlug` — never display
+ * title — and finally `RPH-<id>`. Ignores legacy `schema.sku` / `merchant.sku`
+ * values because those contain truncated 24–26 char strings and dangling hyphens.
+ */
+export function getProductSku(product = {}) {
+  const id = String(product?.id ?? '').trim();
+  if (!id) return '';
+
+  const rawSource =
+    product.schema?.name ||
+    product.careGuide?.scientificName ||
+    product.seo?.slug ||
+    product.seoSlug ||
+    '';
+
+  const nameSlug = stripProductIdFromSlug(rawSource, id);
+  const skuSlug = nameSlug && nameSlug.toLowerCase() !== id.toLowerCase() ? nameSlug : '';
+  return (skuSlug ? `RPH-${id}-${skuSlug}` : `RPH-${id}`).toUpperCase();
 }
 
 export function getProductPath(product = {}) {
@@ -153,10 +187,14 @@ function includesIdentityPart(value, part) {
 }
 
 function getProductVarietyName(product = {}) {
+  const override = getStorefrontIdentityOverride(product);
+  if (override) {
+    return normalizeIdentityPart(override.commonName || override.title);
+  }
+
   return normalizeIdentityPart(
     product.commonName ||
     product.title ||
-    product.name ||
     product.merchant?.title ||
     product.careGuide?.seoProductName ||
     product.schema?.name ||
@@ -178,6 +216,72 @@ export function getProductVariantSummary(product = {}) {
   const size = normalizeIdentityPart(product.size);
 
   return size ? `Variety: ${variety}. Offered size: ${size}.` : `Variety: ${variety}.`;
+}
+
+function cleanTaxonomyValue(value) {
+  const clean = compactText(value);
+  if (!clean || /^(?:n\/a|na|none|null|undefined|unknown|-|—)$/i.test(clean)) {
+    return '';
+  }
+  return clean;
+}
+
+function cleanCommonNames(value) {
+  const rawList = Array.isArray(value)
+    ? value
+    : typeof value === 'string'
+      ? value.split(/[,;]/)
+      : [];
+  const seen = new Set();
+  const cleaned = [];
+
+  for (const item of rawList) {
+    const clean = cleanTaxonomyValue(item);
+    if (!clean) continue;
+    const key = clean.toLocaleLowerCase('en-IN');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    cleaned.push(clean);
+  }
+
+  return cleaned;
+}
+
+/**
+ * Extract cleaned botanical taxonomy fields from a product's careGuide (with
+ * top-level fallbacks). Placeholder and blank values are normalized to empty
+ * strings so callers never render empty labels.
+ */
+export function getProductTaxonomy(product = {}) {
+  const safeProduct = product && typeof product === 'object' ? product : {};
+  const careGuide = safeProduct.careGuide || {};
+
+  return {
+    scientificName: cleanTaxonomyValue(careGuide.scientificName ?? safeProduct.scientificName),
+    family: cleanTaxonomyValue(careGuide.family ?? safeProduct.family),
+    genus: cleanTaxonomyValue(careGuide.genus ?? safeProduct.genus),
+    commonNames: cleanCommonNames(careGuide.commonNames ?? safeProduct.commonNames),
+  };
+}
+
+/**
+ * Format an explicit, crawler- and shopper-readable taxonomy line (e.g.
+ * "Scientific name: X · Family: Y · Genus: Z"), omitting any missing fields so
+ * no empty labels appear. Using explicit labels also keeps the line clear when
+ * a plant's display title matches its scientific name.
+ */
+export function formatProductTaxonomyLine(product = {}, { includeId = false } = {}) {
+  const { scientificName, family, genus } = getProductTaxonomy(product);
+  const id = compactText(product?.id);
+
+  return [
+    scientificName ? `Scientific name: ${scientificName}` : '',
+    family ? `Family: ${family}` : '',
+    genus ? `Genus: ${genus}` : '',
+    includeId && id ? `#${id}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 export function findDuplicateProductSeoIdentities(products = []) {
@@ -327,6 +431,9 @@ function buildCareItems(careGuide, definitions) {
     .filter(Boolean);
 }
 
+// Taxonomy (scientificName, family, genus) is rendered in the explicit labeled
+// line under H1/H2 via formatProductTaxonomyLine(), so plant-profile stays
+// focused on physical habit/size/summary without duplicating taxonomy awkwardly.
 const CARE_SECTION_DEFINITIONS = [
   {
     id: 'plant-profile',
@@ -408,8 +515,35 @@ const TROUBLESHOOTING_DEFINITIONS = [
   ['Root rot', 'rootRot'],
 ];
 
-function buildTroubleshootingProblems(troubleshooting = {}) {
+const LEAF_TROUBLESHOOTING_KEYS = new Set(['yellowLeaves', 'leafDrop', 'wrinkledLeaves']);
+
+const CACTUS_OR_LEAFLESS_TAXONOMY_RE = /\b(?:cactus|cacti|stapeliad|leafless)\b/i;
+const LEAFLESS_HABIT_RE = /\b(?:ribbed stem|radiating stem|columnar clumping stems|low clumping stems|pad-forming|globose cactus|columnar cactus)\b/i;
+
+/**
+ * Returns true when a product's catalogue metadata indicates a cactus or
+ * leafless stem succulent so leaf-specific troubleshooting labels are omitted.
+ */
+export function isCactusOrLeaflessPlant(product = {}) {
+  const careGuide = product?.careGuide || {};
+  const taxonomyFields = [
+    product?.category,
+    careGuide.plantType,
+    careGuide.siteCategory,
+    careGuide.subcategory,
+  ];
+  if (taxonomyFields.some((value) => CACTUS_OR_LEAFLESS_TAXONOMY_RE.test(String(value || '')))) {
+    return true;
+  }
+
+  const habitFields = [careGuide.subcategory, careGuide.growthHabit];
+  return habitFields.some((value) => LEAFLESS_HABIT_RE.test(String(value || '')));
+}
+
+function buildTroubleshootingProblems(troubleshooting = {}, product = {}) {
+  const omitLeafProblems = isCactusOrLeaflessPlant(product);
   return TROUBLESHOOTING_DEFINITIONS.map(([label, key]) => {
+    if (omitLeafProblems && LEAF_TROUBLESHOOTING_KEYS.has(key)) return null;
     const entry = troubleshooting[key];
     if (!entry?.reason && !entry?.solution) return null;
     return {
@@ -422,15 +556,16 @@ function buildTroubleshootingProblems(troubleshooting = {}) {
 }
 
 export function buildProductCareSections(product = {}) {
-  const careGuide = product.careGuide || {};
-  const troubleshooting = product.troubleshooting || {};
+  const safeProduct = product && typeof product === 'object' ? product : {};
+  const careGuide = safeProduct.careGuide || {};
+  const troubleshooting = safeProduct.troubleshooting || {};
   const careSections = CARE_SECTION_DEFINITIONS.map((section) => ({
     id: section.id,
     title: section.title,
     items: buildCareItems(careGuide, section.items),
   })).filter((section) => section.items.length > 0);
 
-  const problems = buildTroubleshootingProblems(troubleshooting);
+  const problems = buildTroubleshootingProblems(troubleshooting, safeProduct);
   if (problems.length > 0) {
     careSections.push({
       id: 'common-problems',
@@ -490,7 +625,7 @@ export function buildProductStructuredData(product = {}, { baseUrl = SITE_URL } 
     name,
     description,
     image: [image],
-    sku: product.schema?.sku || product.merchant?.sku || `RPH-${product.id}`,
+    sku: getProductSku(product),
     brand: {
       '@type': 'Brand',
       name: product.schema?.brand || SITE_NAME,
@@ -560,6 +695,10 @@ const BOILERPLATE_FAQ_PATTERNS = [
   /^only after the soil has dried almost completely/i,
   /^occasional rain is fine, but soggy soil/i,
   /^repot when offsets fill the pot/i,
+  /^water when the mix reaches the right dryness for its plant group/i,
+  /^that usually means the plant wants brighter light/i,
+  /^propagation depends on the (?:plant|form)\b/i,
+  /^only if the indoor spot is bright enough for the plant(?:'|’)s flowering needs/i,
 ];
 
 function isBoilerplateFaqAnswer(answer = '') {
@@ -567,7 +706,27 @@ function isBoilerplateFaqAnswer(answer = '') {
   return BOILERPLATE_FAQ_PATTERNS.some((pattern) => pattern.test(clean));
 }
 
+function getFaqTopic(question = '') {
+  const clean = compactText(question).toLowerCase();
+  if (!clean) return '';
+  if (/\bhow often\b.*\bwater\b|\bhow much water\b|\bwater(?:ing)?\b.*\bevery day\b/.test(clean)) {
+    return 'watering';
+  }
+  if (/\bhow much sun(?:light)?\b|\b(?:does|can)\b.*\b(?:need|like|take)\b.*\b(?:direct|full|strong)\s+sun\b/.test(clean)) {
+    return 'sunlight';
+  }
+  if (/\bpot size\b|\bdrainage\b|\bneed a big pot\b|\bstay in a small pot\b/.test(clean)) {
+    return 'pot-drainage';
+  }
+  if (/\bprice\b.*\bship|\bhow is it shipped\b/.test(clean)) {
+    return 'price-shipping';
+  }
+  return '';
+}
+
 export function buildProductFaqs(product = {}) {
+  if (!product || typeof product !== 'object') return [];
+
   const name = getProductDisplayName(product);
   const category = getProductPublicCategory(product);
   const price = getProductPrice(product);
@@ -577,7 +736,12 @@ export function buildProductFaqs(product = {}) {
   const potDrainage = compactText(product.careGuide?.potDrainage || product.careGuide?.soil);
 
   const specificExisting = Array.isArray(product.faqs)
-    ? product.faqs.filter((faq) => faq?.question && faq?.answer && !isBoilerplateFaqAnswer(faq.answer))
+    ? product.faqs
+      .map((faq) => ({
+        question: compactText(faq?.question),
+        answer: compactText(faq?.answer),
+      }))
+      .filter((faq) => faq.question && faq.answer && !isBoilerplateFaqAnswer(faq.answer))
     : [];
 
   const derivedFaqs = [];
@@ -621,10 +785,14 @@ export function buildProductFaqs(product = {}) {
 
   const combined = [...derivedFaqs, ...specificExisting];
   const seenQuestions = new Set();
+  const seenTopics = new Set();
   return combined.filter((faq) => {
     const key = compactText(faq.question).toLowerCase();
+    const topic = getFaqTopic(faq.question);
     if (!key || seenQuestions.has(key)) return false;
+    if (topic && seenTopics.has(topic)) return false;
     seenQuestions.add(key);
+    if (topic) seenTopics.add(topic);
     return true;
   });
 }

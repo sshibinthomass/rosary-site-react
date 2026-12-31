@@ -10,6 +10,7 @@ import { resolveImageUrl } from '../utils/imageCompressor';
 import { openExternalUrl } from '../utils/externalNavigation';
 import { buildWhatsAppUrlForOrder } from '../utils/orderWhatsApp';
 import { buildWhatsAppLink, buildOrderSupportMessage } from '../utils/nurseryMessages';
+import { resolveOrderItemNames } from '../utils/productPresentation';
 import { SITE_POLICY } from '../utils/sitePolicy';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -164,13 +165,14 @@ export default function OrderPage() {
           // ignore individual failures
         }
 
+        // Display-only name resolution (historical stored order records are unchanged).
+        const resolvedNames = resolveOrderItemNames(item, product);
+
         if (product) {
-          const title = product.title || item.name || product.name || product.commonName;
-          const commonName = product.commonName || product.name || item.name || title;
           const plantId = product.id || item.productId;
           names[item.productId] = {
-            title,
-            commonName,
+            title: resolvedNames.title,
+            commonName: resolvedNames.commonName,
             plantId,
             description: product.description,
             watering: product.watering,
@@ -178,7 +180,11 @@ export default function OrderPage() {
             transit: product.transit
           };
         } else {
-          names[item.productId] = { title: item.name, commonName: item.name, plantId: item.productId };
+          names[item.productId] = {
+            title: resolvedNames.title,
+            commonName: resolvedNames.commonName,
+            plantId: item.productId
+          };
         }
       }
       setProductNames(names);
@@ -193,7 +199,7 @@ export default function OrderPage() {
 
   const getItemName = (item) => {
     const names = productNames[item.productId];
-    if (!names) return item.name;
+    if (!names) return resolveOrderItemNames(item).title;
 
     // For non-admin viewers, always show the Title/Display name.
     if (!isAdmin) {
@@ -803,7 +809,7 @@ export default function OrderPage() {
                 <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-2xl bg-[var(--bg-tertiary)]">
                   <img
                     src={resolveImageUrl(item.imageUrl)}
-                    alt={item.name}
+                    alt={getItemName(item)}
                     className="washed h-full w-full object-cover"
                   />
                 </div>

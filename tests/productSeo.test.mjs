@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import test from 'node:test';
 
 import {
@@ -8,6 +9,7 @@ import {
   buildProductStructuredData,
   extractProductIdFromParam,
   findDuplicateProductSeoIdentities,
+  formatProductTaxonomyLine,
   getProductCanonicalUrl,
   getProductDisplayName,
   getProductLongDescription,
@@ -15,8 +17,12 @@ import {
   getProductMetaTitle,
   getProductPath,
   getProductPublicCategory,
+  getProductSku,
+  getProductTaxonomy,
   getProductVariantSummary,
+  isCactusOrLeaflessPlant,
   mergeProductWithLocalEnrichment,
+  slugify,
 } from '../src/utils/productSeo.js';
 
 test('product SEO paths keep the existing id-first route style', () => {
@@ -123,7 +129,7 @@ test('product detail descriptions use enriched data instead of Firebase descript
   assert.equal(merged.careGuide.quickAnswer, 'New enriched quick answer.');
   assert.deepEqual(merged.faqs, [{ question: 'New question?', answer: 'New answer.' }]);
   assert.equal(getProductLongDescription(merged), 'New enriched long description for the individual plant page.');
-  assert.match(getProductMetaDescription(merged), /Buy Bergeranthus live title at ₹49, bare-root from Coonoor, ships across India/);
+  assert.match(getProductMetaDescription(merged), /Buy Bergeranthus \(Yellow-Flowering Mesemb\) at ₹49, bare-root from Coonoor, ships across India/);
   assert.ok(getProductMetaDescription(merged).length <= 155);
 });
 
@@ -204,18 +210,18 @@ test('duplicate SEO identity detection reports colliding indexable products', ()
       identityVerified: true, available: true, salesPrice: 79,
     },
     {
-      id: '67', commonName: 'Zebra Haworthia', size: 'Large', seoStatus: 'published',
+      id: '276', commonName: 'Zebra Haworthia', size: 'Large', seoStatus: 'published',
       identityVerified: true, available: true, salesPrice: 69,
     },
     {
-      id: '68', commonName: 'Zebra Haworthia', size: 'Small', seoStatus: 'published',
+      id: '275', commonName: 'Zebra Haworthia', size: 'Small', seoStatus: 'published',
       identityVerified: true, available: true, salesPrice: 59,
     },
   ]);
 
   assert.deepEqual(duplicates, [{
     identity: 'Zebra Haworthia – Large',
-    productIds: ['53', '67'],
+    productIds: ['53', '276'],
   }]);
 });
 
@@ -363,7 +369,7 @@ test('product structured data omits offers when unpriced and fallback meta descr
   };
   const unpricedSchema = buildProductStructuredData(unpricedProduct);
   assert.equal('offers' in unpricedSchema, false);
-  assert.match(getProductMetaDescription(unpricedProduct), /Echeveria Lola – Medium Rosette/);
+  assert.match(getProductMetaDescription(unpricedProduct), /Ruby Necklace \(String of Necklaces\) – Medium Rosette/);
   assert.match(getProductMetaDescription(unpricedProduct), /Coonoor nursery/i);
   assert.match(getProductMetaDescription(unpricedProduct), /India/i);
 
@@ -405,4 +411,650 @@ test('product FAQs replace repetitive boilerplate with plant-specific care and b
   const faqSchema = buildFaqStructuredData(product);
   assert.equal(faqSchema['@type'], 'FAQPage');
   assert.ok(faqSchema.mainEntity.length >= 4);
+  assert.deepEqual(
+    faqSchema.mainEntity.map((entry) => ({
+      question: entry.name,
+      answer: entry.acceptedAnswer.text,
+    })),
+    faqs
+  );
+});
+
+test('product FAQs deduplicate overlapping topics and match FAQPage schema exactly', () => {
+  const sampleProduct = {
+    id: '58',
+    commonName: 'Scilla siberica',
+    size: '2 inch',
+    category: 'Succulent',
+    salesPrice: 89,
+    available: true,
+    careGuide: {
+      sunlight: 'Bright light with gentle direct sun or very bright filtered light.',
+      watering: 'Water deeply, then let the mix dry well before the next watering.',
+      potDrainage: 'Use a pot with a good drainage hole and avoid trapped saucer water.',
+    },
+    faqs: [
+      {
+        question: 'Can Spotted Gasteria Type grow indoors?',
+        answer: 'Yes, if Spotted Gasteria Type gets bright light and the potting mix dries properly between waterings.',
+      },
+      {
+        question: 'How often should I water Spotted Gasteria Type?',
+        answer: 'Water thoroughly, then wait until the mix has dried well before watering again.',
+      },
+      {
+        question: 'Does Spotted Gasteria Type need direct sun?',
+        answer: 'Morning sun is usually fine; acclimate before harsh afternoon exposure.',
+      },
+      {
+        question: 'Can Spotted Gasteria Type grow indoors?',
+        answer: 'Duplicate exact question should be removed.',
+      },
+      {
+        question: 'How do I propagate Spotted Gasteria Type?',
+        answer: 'Offsets, stem cuttings, or leaves can often be used depending on the plant\'s growth habit.',
+      },
+    ],
+  };
+
+  const faqs = buildProductFaqs(sampleProduct);
+  const faqSchema = buildFaqStructuredData(sampleProduct);
+
+  assert.equal(faqSchema['@type'], 'FAQPage');
+  assert.deepEqual(
+    faqSchema.mainEntity.map((entry) => ({
+      question: entry.name,
+      answer: entry.acceptedAnswer.text,
+    })),
+    faqs
+  );
+
+  const normalizedQuestions = faqs.map((faq) => faq.question.trim().toLowerCase());
+  assert.equal(new Set(normalizedQuestions).size, normalizedQuestions.length, 'FAQ questions must be unique');
+  assert.equal(
+    faqs.filter((faq) => /how often.*water/i.test(faq.question)).length,
+    1,
+    'watering topic should not be duplicated'
+  );
+  assert.equal(
+    faqs.filter((faq) => /sunlight|direct sun|full sun/i.test(faq.question)).length,
+    1,
+    'sunlight topic should not be duplicated'
+  );
+  assert.ok(faqs.some((faq) => /grow indoors/i.test(faq.question)));
+  assert.ok(faqs.some((faq) => /propagate/i.test(faq.question)));
+});
+
+test('ProductCareDetails uses buildProductFaqs as single source of truth and sample catalogue plants match schema', () => {
+  const careDetailsSource = fs.readFileSync('src/components/ProductCareDetails.jsx', 'utf8');
+  assert.match(careDetailsSource, /\bbuildProductFaqs\b/);
+  assert.doesNotMatch(careDetailsSource, /function\s+getFaqs\b/);
+  assert.doesNotMatch(careDetailsSource, /product\?\.faqs/);
+
+  const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
+  for (const id of ['1', '32', '58']) {
+    const product = catalogue.find((item) => String(item.id) === id);
+    assert.ok(product, `Expected plant ${id} in src/data/products.json`);
+
+    const faqs = buildProductFaqs(product);
+    const faqSchema = buildFaqStructuredData(product);
+    assert.ok(faqs.length > 0, `Expected FAQs for plant ${id}`);
+    assert.ok(faqSchema, `Expected FAQPage schema for plant ${id}`);
+    assert.deepEqual(
+      faqSchema.mainEntity.map((entry) => ({
+        question: entry.name,
+        answer: entry.acceptedAnswer.text,
+      })),
+      faqs,
+      `Schema mainEntity must equal buildProductFaqs for plant ${id}`
+    );
+
+    const normalizedQuestions = faqs.map((faq) => faq.question.trim().toLowerCase());
+    assert.equal(
+      new Set(normalizedQuestions).size,
+      normalizedQuestions.length,
+      `Duplicate FAQ questions found for plant ${id}`
+    );
+  }
+});
+
+test('getProductSku produces stable canonical SKUs independent of display title and ignores truncated stored SKUs', () => {
+  const base = {
+    id: '4',
+    commonName: 'Original Display Name',
+    title: 'Original Title',
+    schema: {
+      name: 'Haworthia cooperi variegated',
+      sku: 'RPH-4-HAWORTHIA-COOPERI-',
+    },
+    merchant: {
+      sku: 'RPH-4-HAWORTHIA-',
+    },
+    careGuide: {
+      scientificName: 'Haworthia cooperi',
+    },
+    seo: {
+      slug: 'haworthia-cooperi-variegated-4',
+    },
+  };
+
+  assert.equal(getProductSku(base), 'RPH-4-HAWORTHIA-COOPERI-VARIEGATED');
+  assert.equal(
+    getProductSku({ ...base, commonName: 'Completely Different Display Title', title: 'Renamed Plant' }),
+    'RPH-4-HAWORTHIA-COOPERI-VARIEGATED',
+    'SKU must not change when only display title changes'
+  );
+  assert.equal(
+    buildProductStructuredData(base).sku,
+    'RPH-4-HAWORTHIA-COOPERI-VARIEGATED',
+    'Product JSON-LD schema must emit canonical SKU'
+  );
+
+  assert.equal(
+    getProductSku({ id: '10', careGuide: { scientificName: 'Huernia zebrina' }, seo: { slug: 'lifesaver-cactus-10' } }),
+    'RPH-10-HUERNIA-ZEBRINA'
+  );
+  assert.equal(
+    getProductSku({ id: '10', seo: { slug: 'lifesaver-cactus-10' } }),
+    'RPH-10-LIFESAVER-CACTUS'
+  );
+  assert.equal(
+    getProductSku({ id: '99', title: 'Display Only Name' }),
+    'RPH-99'
+  );
+  assert.equal(getProductSku({}), '');
+});
+
+test('all 313 catalogue canonical SKUs are unique, complete, uppercase, and free of trailing or double hyphens', () => {
+  const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
+  assert.equal(catalogue.length, 313);
+
+  const skus = new Set();
+  for (const product of catalogue) {
+    const sku = getProductSku(product);
+    const expectedSlug = slugify(product.schema?.name).toUpperCase();
+
+    assert.ok(sku.startsWith(`RPH-${product.id}-`), `SKU missing RPH-<id>- prefix for plant ${product.id}: ${sku}`);
+    assert.equal(sku, sku.toUpperCase(), `SKU must be uppercase for plant ${product.id}: ${sku}`);
+    assert.doesNotMatch(sku, /-$/, `SKU ends with dangling hyphen for plant ${product.id}: ${sku}`);
+    assert.doesNotMatch(sku, /--/, `SKU contains double hyphen for plant ${product.id}: ${sku}`);
+    assert.match(sku, /^RPH-[A-Z0-9]+-[A-Z0-9]+(?:-[A-Z0-9]+)*$/, `Invalid SKU characters for plant ${product.id}: ${sku}`);
+    assert.ok(sku.length <= 50, `SKU exceeds Google Merchant Center 50-char limit for plant ${product.id}: ${sku} (${sku.length})`);
+    assert.equal(sku, `RPH-${product.id}-${expectedSlug}`, `SKU truncated or diverged from schema.name slug for plant ${product.id}: ${sku}`);
+    assert.equal(skus.has(sku), false, `Duplicate SKU detected: ${sku}`);
+    skus.add(sku);
+  }
+
+  assert.equal(skus.size, 313);
+
+  const byId = new Map(catalogue.map((p) => [String(p.id), p]));
+  assert.equal(getProductSku(byId.get('1')), 'RPH-1-SEMPERVIVUM-TECTORUM');
+  assert.equal(getProductSku(byId.get('4')), 'RPH-4-LIME-WINDOW-HAWORTHIA-TYPE');
+  assert.equal(getProductSku(byId.get('10')), 'RPH-10-LIFESAVER-CACTUS');
+  assert.equal(getProductSku(byId.get('32')), 'RPH-32-SPIDER-ALOE');
+  assert.equal(getProductSku(byId.get('105')), 'RPH-105-VARIEGATED-IRIS');
+});
+
+test('placeholder FAQ answers are filtered even without derived watering FAQ or topic match', () => {
+  const productWithoutWatering = {
+    id: 'test-placeholder',
+    commonName: 'Mystery Succulent',
+    category: 'Succulent',
+    faqs: [
+      {
+        question: 'When should I give it moisture?',
+        answer: 'Water when the mix reaches the right dryness for its plant group, and avoid waterlogged soil.',
+      },
+      {
+        question: 'Why does it look tall?',
+        answer: 'That usually means the plant wants brighter light.',
+      },
+      {
+        question: 'How do I multiply it?',
+        answer: 'Propagation depends on the plant, but cuttings or division are often used.',
+      },
+      {
+        question: 'Can it make more plants?',
+        answer: 'Propagation depends on the form, but cuttings or offsets are common methods.',
+      },
+      {
+        question: 'Will it bloom inside?',
+        answer: "Only if the indoor spot is bright enough for the plant's flowering needs.",
+      },
+      {
+        question: 'Does it grow offsets?',
+        answer: 'Yes, mature rosettes steadily form offsets around the base.',
+      },
+    ],
+  };
+
+  const faqs = buildProductFaqs(productWithoutWatering);
+  assert.deepEqual(faqs, [
+    {
+      question: 'Does it grow offsets?',
+      answer: 'Yes, mature rosettes steadily form offsets around the base.',
+    },
+  ]);
+
+  const faqSchema = buildFaqStructuredData(productWithoutWatering);
+  assert.equal(faqSchema.mainEntity.length, 1);
+  assert.equal(faqSchema.mainEntity[0].name, 'Does it grow offsets?');
+});
+
+test('troubleshooting omits leaf-specific entries for cactus and leafless fixtures and keeps them for leafy plants', () => {
+  const fullTroubleshooting = {
+    yellowLeaves: { reason: 'Overwatering.', solution: 'Let soil dry.' },
+    leafDrop: { reason: 'Stress.', solution: 'Stabilize care.' },
+    softStem: { reason: 'Excess moisture.', solution: 'Reduce watering.' },
+    wrinkledLeaves: { reason: 'Dehydration.', solution: 'Water deeply.' },
+    leggyGrowth: { reason: 'Low light.', solution: 'Move to brighter spot.' },
+    sunburn: { reason: 'Harsh sun.', solution: 'Acclimate gradually.' },
+    pests: { reason: 'Mealybugs.', solution: 'Isolate and treat.' },
+    rootRot: { reason: 'Soggy roots.', solution: 'Repot in gritty mix.' },
+    recoveryTips: 'Trim dead growth and resume care slowly.',
+  };
+
+  const cactusFixture = {
+    id: 'fx-cactus',
+    careGuide: { plantType: 'Cactus', siteCategory: 'Cactus', subcategory: 'Pad-forming cactus' },
+    troubleshooting: fullTroubleshooting,
+  };
+  const leaflessFixture = {
+    id: 'fx-stapeliad',
+    careGuide: { plantType: 'Succulent', siteCategory: 'Succulent', subcategory: 'Stapeliad succulent', growthHabit: 'Low clumping stems' },
+    troubleshooting: fullTroubleshooting,
+  };
+  const leafySucculentFixture = {
+    id: 'fx-echeveria',
+    careGuide: { plantType: 'Succulent', siteCategory: 'Echeveria', subcategory: 'Rosette succulent', growthHabit: 'Compact rosette' },
+    troubleshooting: fullTroubleshooting,
+  };
+  const categoryOnlyCactusFixture = {
+    id: 'fx-cat-cactus',
+    category: 'Cactus',
+    troubleshooting: fullTroubleshooting,
+  };
+
+  assert.equal(isCactusOrLeaflessPlant(cactusFixture), true);
+  assert.equal(isCactusOrLeaflessPlant(leaflessFixture), true);
+  assert.equal(isCactusOrLeaflessPlant(categoryOnlyCactusFixture), true);
+  assert.equal(isCactusOrLeaflessPlant(leafySucculentFixture), false);
+
+  const getProblemKeys = (product) => {
+    const sections = buildProductCareSections(product);
+    const common = sections.find((s) => s.id === 'common-problems');
+    return common ? common.problems.map((p) => p.key) : [];
+  };
+
+  assert.deepEqual(getProblemKeys(cactusFixture), ['softStem', 'leggyGrowth', 'sunburn', 'pests', 'rootRot']);
+  assert.deepEqual(getProblemKeys(leaflessFixture), ['softStem', 'leggyGrowth', 'sunburn', 'pests', 'rootRot']);
+  assert.deepEqual(getProblemKeys(categoryOnlyCactusFixture), ['softStem', 'leggyGrowth', 'sunburn', 'pests', 'rootRot']);
+  assert.deepEqual(getProblemKeys(leafySucculentFixture), [
+    'yellowLeaves',
+    'leafDrop',
+    'softStem',
+    'wrinkledLeaves',
+    'leggyGrowth',
+    'sunburn',
+    'pests',
+    'rootRot',
+  ]);
+  assert.ok(buildProductCareSections(cactusFixture).some((s) => s.id === 'recovery-tips'));
+});
+
+test('all 313 catalogue plants exclude placeholder FAQs and omit leaf troubleshooting on cactus/leafless plants', () => {
+  const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
+  assert.equal(catalogue.length, 313);
+
+  const placeholderChecks = [
+    /right dryness for its plant group/i,
+    /^that usually means the plant wants brighter light/i,
+    /^propagation depends on the (?:plant|form)\b/i,
+    /^only if the indoor spot is bright enough for the plant(?:'|’)s flowering needs/i,
+    /^it can, but only in a very bright window/i,
+    /^stretching usually means the plant is not getting enough light/i,
+    /^only after the soil has dried almost completely/i,
+    /^occasional rain is fine, but soggy soil/i,
+    /^repot when offsets fill the pot/i,
+  ];
+  const leafKeys = new Set(['yellowLeaves', 'leafDrop', 'wrinkledLeaves']);
+
+  let cactusOrLeaflessCount = 0;
+  let leafyCount = 0;
+
+  for (const product of catalogue) {
+    const faqs = buildProductFaqs(product);
+    const faqSchema = buildFaqStructuredData(product);
+    assert.ok(faqs.length >= 4, `Expected useful FAQs retained for plant ${product.id}`);
+
+    for (const faq of faqs) {
+      for (const pattern of placeholderChecks) {
+        assert.doesNotMatch(faq.answer, pattern, `Placeholder FAQ leaked on plant ${product.id}: ${faq.answer}`);
+      }
+    }
+    for (const entity of faqSchema.mainEntity) {
+      for (const pattern of placeholderChecks) {
+        assert.doesNotMatch(entity.acceptedAnswer.text, pattern, `Placeholder FAQ schema leaked on plant ${product.id}`);
+      }
+    }
+
+    const sections = buildProductCareSections(product);
+    const common = sections.find((s) => s.id === 'common-problems');
+    assert.ok(common && common.problems.length >= 5, `Common problems section must stay useful for plant ${product.id}`);
+    assert.ok(sections.some((s) => s.id === 'recovery-tips'), `Recovery tips must stay for plant ${product.id}`);
+
+    if (isCactusOrLeaflessPlant(product)) {
+      cactusOrLeaflessCount += 1;
+      for (const problem of common.problems) {
+        assert.equal(leafKeys.has(problem.key), false, `Leaf problem ${problem.key} leaked on cactus/leafless plant ${product.id}`);
+      }
+    } else {
+      leafyCount += 1;
+      const keys = new Set(common.problems.map((p) => p.key));
+      for (const leafKey of leafKeys) {
+        assert.equal(keys.has(leafKey), true, `Leafy plant ${product.id} missing ${leafKey}`);
+      }
+    }
+  }
+
+  assert.ok(cactusOrLeaflessCount > 0);
+  assert.ok(leafyCount > 0);
+  assert.equal(cactusOrLeaflessCount + leafyCount, 313);
+});
+
+test('getProductTaxonomy and formatProductTaxonomyLine clean fields and handle missing data gracefully', () => {
+  const full = {
+    id: '1',
+    careGuide: {
+      scientificName: '  Sempervivum   tectorum  ',
+      family: ' Crassulaceae ',
+      genus: ' Sempervivum ',
+      commonNames: [' Houseleek ', 'Hens and Chicks', 'houseleek', '', 'N/A'],
+    },
+  };
+
+  assert.deepEqual(getProductTaxonomy(full), {
+    scientificName: 'Sempervivum tectorum',
+    family: 'Crassulaceae',
+    genus: 'Sempervivum',
+    commonNames: ['Houseleek', 'Hens and Chicks'],
+  });
+  assert.equal(
+    formatProductTaxonomyLine(full),
+    'Scientific name: Sempervivum tectorum · Family: Crassulaceae · Genus: Sempervivum'
+  );
+  assert.equal(
+    formatProductTaxonomyLine(full, { includeId: true }),
+    'Scientific name: Sempervivum tectorum · Family: Crassulaceae · Genus: Sempervivum · #1'
+  );
+
+  // Missing genus (like plant 58)
+  const noGenus = {
+    id: '58',
+    careGuide: {
+      scientificName: 'Scilla siberica',
+      family: 'Asphodelaceae',
+      genus: '',
+      commonNames: 'Spotted gasteria,  Spotted Gasteria ',
+    },
+  };
+  assert.deepEqual(getProductTaxonomy(noGenus), {
+    scientificName: 'Scilla siberica',
+    family: 'Asphodelaceae',
+    genus: '',
+    commonNames: ['Spotted gasteria'],
+  });
+  assert.equal(
+    formatProductTaxonomyLine(noGenus),
+    'Scientific name: Scilla siberica · Family: Asphodelaceae'
+  );
+  assert.doesNotMatch(formatProductTaxonomyLine(noGenus), /Genus:/);
+
+  // Missing family and genus, plus placeholder strings
+  const placeholders = {
+    id: '202',
+    careGuide: {
+      scientificName: 'Variegated shrub',
+      family: 'N/A',
+      genus: 'unknown',
+    },
+  };
+  assert.deepEqual(getProductTaxonomy(placeholders), {
+    scientificName: 'Variegated shrub',
+    family: '',
+    genus: '',
+    commonNames: [],
+  });
+  assert.equal(formatProductTaxonomyLine(placeholders), 'Scientific name: Variegated shrub');
+  assert.equal(
+    formatProductTaxonomyLine(placeholders, { includeId: true }),
+    'Scientific name: Variegated shrub · #202'
+  );
+
+  // Top-level fallbacks when careGuide is absent
+  assert.deepEqual(
+    getProductTaxonomy({
+      scientificName: 'Aloe brevifolia',
+      family: 'Asphodelaceae',
+      genus: 'Aloe',
+      commonNames: ['Short-leaved aloe'],
+    }),
+    {
+      scientificName: 'Aloe brevifolia',
+      family: 'Asphodelaceae',
+      genus: 'Aloe',
+      commonNames: ['Short-leaved aloe'],
+    }
+  );
+
+  // Completely missing / null / undefined product produces no empty labels
+  for (const empty of [undefined, null, {}, { careGuide: {} }]) {
+    assert.deepEqual(getProductTaxonomy(empty), {
+      scientificName: '',
+      family: '',
+      genus: '',
+      commonNames: [],
+    });
+    assert.equal(formatProductTaxonomyLine(empty), '');
+    assert.equal(formatProductTaxonomyLine(empty, { includeId: true }), '');
+  }
+
+  assert.equal(formatProductTaxonomyLine({ id: 'L12' }), '');
+  assert.equal(formatProductTaxonomyLine({ id: 'L12' }, { includeId: true }), '#L12');
+});
+
+test('ProductPage and ProductModal use formatProductTaxonomyLine for consistent labeled taxonomy', () => {
+  const productPageSource = fs.readFileSync('src/pages/ProductPage.jsx', 'utf8');
+  const productModalSource = fs.readFileSync('src/components/ProductModal.jsx', 'utf8');
+
+  for (const [label, source] of [
+    ['ProductPage.jsx', productPageSource],
+    ['ProductModal.jsx', productModalSource],
+  ]) {
+    assert.match(source, /\bformatProductTaxonomyLine\b/, `${label} should use formatProductTaxonomyLine`);
+    assert.doesNotMatch(
+      source,
+      /\[careGuide\.scientificName,\s*careGuide\.family/,
+      `${label} should not build an unlabeled identityLine`
+    );
+  }
+});
+
+test('care sections and catalogue carry no removed safety section or fields', () => {
+  const removedId = ['pet', 'child', 'safety'].join('-');
+  const removedKeys = ['safety' + 'Notes', 'pet' + 'Safety', 'pet' + 'Safe', 'toxi' + 'city'];
+  const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
+  for (const product of catalogue) {
+    const sections = buildProductCareSections(product);
+    assert.equal(sections.some((s) => s.id === removedId), false, `plant ${product.id}`);
+    for (const key of removedKeys) {
+      assert.equal(key in (product.careGuide || {}), false, `plant ${product.id} ${key}`);
+      assert.equal(key in product, false, `plant ${product.id} ${key}`);
+    }
+    const faqs = buildProductFaqs(product);
+    for (const faq of faqs) {
+      assert.doesNotMatch(faq.question, /\bpets?\b|\bchildren\b|toxi/i, `plant ${product.id}`);
+    }
+  }
+});
+
+test('getProductDisplayName, category, and canonical path apply verified overrides over stale Firestore and merchant fields', () => {
+  const cases = [
+    {
+      product: {
+        id: '78',
+        title: 'Aloe vera',
+        commonName: 'Aloe vera black',
+        name: 'Aloe vera black',
+        category: 'Aloe',
+        size: '(2"-3")',
+        merchant: { title: 'Aloe vera black – (2"-3")' },
+        seo: { slug: 'white-spotted-gasteria-78' },
+      },
+      expectedDisplay: 'White-Spotted Gasteria – (2"-3")',
+      expectedPath: '/plant/78-white-spotted-gasteria/',
+      expectedCategory: 'Succulent',
+    },
+    {
+      product: {
+        id: '134',
+        title: 'Sedum species',
+        commonName: 'Sedum Stonecrop',
+        name: 'Sedum Stonecrop',
+        category: 'Sedum',
+        size: '(2"-3")',
+        merchant: { title: 'Sedum Stonecrop Plant' },
+        seo: { slug: 'pilea-depressa-baby-tears-134' },
+      },
+      expectedDisplay: 'Baby Tears Pilea – (2"-3")',
+      expectedPath: '/plant/134-pilea-depressa-baby-tears/',
+      expectedCategory: 'Creeper',
+    },
+    {
+      product: {
+        id: '145',
+        title: 'Aloe castilloniae Liliputana',
+        commonName: 'Aloe castilloniae Liliputana',
+        name: 'Aloe castilloniae Liliputana',
+        category: 'Aloe',
+        size: '(2"-3")',
+        merchant: { title: 'Aloe castilloniae Liliputana Plant' },
+        seo: { slug: 'gasteria-bicolor-liliputana-145' },
+      },
+      expectedDisplay: 'Dwarf Gasteria – (2"-3")',
+      expectedPath: '/plant/145-gasteria-bicolor-liliputana/',
+      expectedCategory: 'Succulent',
+    },
+    {
+      product: {
+        id: '296',
+        title: 'Patterned Rosette Succulent',
+        commonName: 'Patterned Rosette Succulent',
+        name: 'Patterned Rosette Succulent',
+        category: 'Echeveria',
+        size: '(2"-3")',
+        merchant: { title: 'Patterned Rosette Succulent' },
+        seo: { slug: 'pincushion-euphorbia-296' },
+      },
+      expectedDisplay: 'Pincushion Euphorbia – (2"-3")',
+      expectedPath: '/plant/296-pincushion-euphorbia/',
+      expectedCategory: 'Succulent',
+    },
+    {
+      product: {
+        id: '297',
+        title: "Crassula ovata 'Gollum' group",
+        commonName: 'Gollum Jade',
+        name: 'Gollum Jade',
+        category: 'Echeveria',
+        size: '(2"-3")',
+        merchant: { title: 'Gollum Jade Plant' },
+        seo: { slug: 'dancing-bones-cactus-297' },
+      },
+      expectedDisplay: 'Dancing Bones Cactus – (2"-3")',
+      expectedPath: '/plant/297-dancing-bones-cactus/',
+      expectedCategory: 'Cactus',
+    },
+    {
+      product: {
+        id: '48',
+        title: 'Peperomia caperata',
+        commonName: 'Pepromia Long leaf',
+        name: 'Pepromia Long leaf',
+        category: 'Peperomia',
+        size: '(2"-3")',
+        merchant: { title: 'Peperomia caperata Plant' },
+        seo: { slug: 'peperomia-rosso-48' },
+      },
+      expectedDisplay: 'Peperomia \'Rosso\' – (2"-3")',
+      expectedPath: '/plant/48-peperomia-rosso/',
+      expectedCategory: 'Peperomia',
+    },
+    {
+      product: {
+        id: '74',
+        title: 'Senecio barbertonicus',
+        commonName: 'Pepromia long green',
+        name: 'Lemon Bean Bush',
+        category: 'Succulent',
+        size: '(2"-3")',
+        merchant: { title: 'Peperomia ferreyrae (Happy Bean) – (2"-3")' },
+        seo: { slug: 'peperomia-ferreyrae-happy-bean-74' },
+      },
+      expectedDisplay: 'Happy Bean Peperomia – (2"-3")',
+      expectedPath: '/plant/74-peperomia-ferreyrae-happy-bean/',
+      expectedCategory: 'Peperomia',
+    },
+    {
+      product: {
+        id: '105',
+        title: 'Walking Iris',
+        commonName: 'Walking Iris',
+        name: 'Walking Iris',
+        category: 'Others',
+        size: '(2"-3")',
+        merchant: { title: 'Walking Iris' },
+        seo: { slug: 'variegated-iris-105' },
+      },
+      expectedDisplay: 'Variegated Iris – (2"-3")',
+      expectedPath: '/plant/105-variegated-iris/',
+      expectedCategory: 'Others',
+    },
+  ];
+
+  for (const { product, expectedDisplay, expectedPath, expectedCategory } of cases) {
+    assert.equal(getProductDisplayName(product), expectedDisplay, `display mismatch for #${product.id}`);
+    assert.equal(getProductPublicCategory(product), expectedCategory, `category mismatch for #${product.id}`);
+    assert.equal(getProductPath(product), expectedPath, `canonical path mismatch for #${product.id}`);
+    assert.equal(buildProductStructuredData(product).name, expectedDisplay, `JSON-LD name mismatch for #${product.id}`);
+  }
+
+  // Fallback path when seo.slug is absent must use verified name without size or stale Firestore title
+  assert.equal(
+    getProductPath({
+      id: '78',
+      title: 'Aloe vera',
+      commonName: 'Aloe vera black',
+      size: '(2"-3")',
+    }),
+    '/plant/78-white-spotted-gasteria/'
+  );
+
+  // Plant 1 remains unchanged
+  const plant1 = {
+    id: '1',
+    title: 'Sempervivum tectorum',
+    commonName: 'Red tip',
+    name: 'Red tip',
+    category: 'Succulent',
+    size: '(1.5"-2")',
+    seo: { slug: 'sempervivum-tectorum-1' },
+  };
+  assert.equal(getProductDisplayName(plant1), 'Red tip – (1.5"-2")');
+  assert.equal(getProductPath(plant1), '/plant/1-sempervivum-tectorum/');
+
+  // ProductCard must pass the product directly to getProductPath so canonical seo.slug is preserved without embedding size
+  const productCardSource = fs.readFileSync('src/components/ProductCard.jsx', 'utf8');
+  assert.match(productCardSource, /const productPath = getProductPath\(product\);/);
+  assert.doesNotMatch(productCardSource, /getProductPath\(\{\s*\.\.\.product,\s*title:\s*seoName\s*\}\)/);
 });

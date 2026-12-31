@@ -397,13 +397,11 @@ export default function ShopPage() {
       if (quickFilterQuery && !matchesShopSearch(searchableProduct, quickFilterQuery)) return false;
       if (!query) return true;
 
-      const name = (
-        searchableProduct.title ||
-        searchableProduct.name ||
-        searchableProduct.commonName ||
-        searchableProduct.schema?.name ||
-        ''
-      ).toLowerCase();
+      const name = [
+        searchableProduct.title,
+        searchableProduct.commonName,
+        searchableProduct.schema?.name,
+      ].filter(Boolean).join(' ').toLowerCase();
       const category = (
         searchableProduct.category ||
         searchableProduct.careGuide?.siteCategory ||

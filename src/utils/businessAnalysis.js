@@ -1,5 +1,9 @@
 import { calculateOrderIncome, normalizeStateName } from './orderAnalysis.js';
 import { normalizeOrderDate } from './plantAnalysis.js';
+import {
+  DEFAULT_ADMIN_NAME_DISPLAY,
+  getAdminDisplayName,
+} from './adminNameDisplay.js';
 
 function round2(value) {
   return Math.round(value * 100) / 100;
@@ -27,8 +31,8 @@ function getProductId(item) {
   return String(item?.productId || item?.id || item?.name || 'Unknown');
 }
 
-function getProductName(item) {
-  return item?.name || item?.title || item?.commonName || 'Unknown plant';
+function getProductName(item, nameDisplay = DEFAULT_ADMIN_NAME_DISPLAY) {
+  return getAdminDisplayName(item, nameDisplay) || 'Unknown plant';
 }
 
 function getUserName(user) {
@@ -73,15 +77,31 @@ function addProductMetric(map, productId, name, field, amount) {
   map.set(productId, existing);
 }
 
-function buildProductMetrics({ orders = [], cartEntries = [], wishlistEntries = [] }) {
+function buildProductMetrics({
+  orders = [],
+  cartEntries = [],
+  wishlistEntries = [],
+  products = [],
+  nameDisplay = DEFAULT_ADMIN_NAME_DISPLAY,
+}) {
   const map = new Map();
+  const productMap = new Map(
+    (products || []).map((product) => [String(product.id), product])
+  );
+  const resolveName = (item, productId) => {
+    const product = productMap.get(productId);
+    return product
+      ? getProductName(product, nameDisplay)
+      : getProductName(item, nameDisplay);
+  };
 
   for (const order of getActiveOrders(orders)) {
     for (const item of order.items || []) {
+      const productId = getProductId(item);
       addProductMetric(
         map,
-        getProductId(item),
-        getProductName(item),
+        productId,
+        resolveName(item, productId),
         'soldQuantity',
         quantityValue(item.quantity)
       );
@@ -90,10 +110,11 @@ function buildProductMetrics({ orders = [], cartEntries = [], wishlistEntries = 
 
   for (const entry of cartEntries || []) {
     const item = entry.item || {};
+    const productId = getProductId(item);
     addProductMetric(
       map,
-      getProductId(item),
-      getProductName(item),
+      productId,
+      resolveName(item, productId),
       'cartQuantity',
       getEntryQuantity(entry)
     );
@@ -101,10 +122,11 @@ function buildProductMetrics({ orders = [], cartEntries = [], wishlistEntries = 
 
   for (const entry of wishlistEntries || []) {
     const item = entry.item || {};
+    const productId = getProductId(item);
     addProductMetric(
       map,
-      getProductId(item),
-      getProductName(item),
+      productId,
+      resolveName(item, productId),
       'wishlistSaves',
       1
     );
@@ -155,8 +177,16 @@ export function buildRevenueAnalysis(orders = []) {
   };
 }
 
-export function buildProductDemandAnalysis({ orders = [], cartEntries = [], wishlistEntries = [] } = {}) {
-  const rows = Array.from(buildProductMetrics({ orders, cartEntries, wishlistEntries }).values())
+export function buildProductDemandAnalysis({
+  orders = [],
+  cartEntries = [],
+  wishlistEntries = [],
+  products = [],
+  nameDisplay = DEFAULT_ADMIN_NAME_DISPLAY,
+} = {}) {
+  const rows = Array.from(
+    buildProductMetrics({ orders, cartEntries, wishlistEntries, products, nameDisplay }).values()
+  )
     .map((row) => ({
       ...row,
       demandScore: row.soldQuantity * 3 + row.cartQuantity * 2 + row.wishlistSaves,
@@ -309,8 +339,14 @@ function getStockRiskRank(status) {
   return 5;
 }
 
-export function buildStockSalesAnalysis({ products = [], orders = [], cartEntries = [], wishlistEntries = [] } = {}) {
-  const metrics = buildProductMetrics({ orders, cartEntries, wishlistEntries });
+export function buildStockSalesAnalysis({
+  products = [],
+  orders = [],
+  cartEntries = [],
+  wishlistEntries = [],
+  nameDisplay = DEFAULT_ADMIN_NAME_DISPLAY,
+} = {}) {
+  const metrics = buildProductMetrics({ orders, cartEntries, wishlistEntries, products, nameDisplay });
   const productMap = new Map(products.map((product) => [String(product.id), product]));
 
   for (const [productId, metric] of metrics) {
@@ -321,14 +357,14 @@ export function buildStockSalesAnalysis({ products = [], orders = [], cartEntrie
 
   const rows = Array.from(productMap.values()).map((product) => {
     const productId = String(product.id);
-    const metric = metrics.get(productId) || createProductRecord(productId, getProductName(product));
+    const metric = metrics.get(productId) || createProductRecord(productId, getProductName(product, nameDisplay));
     const available = getProductAvailability(product);
     const activeDemand = metric.cartQuantity + metric.wishlistSaves;
     const stockStatus = getStockStatus(product, metric);
 
     return {
       productId,
-      name: getProductName(product),
+      name: getProductName(product, nameDisplay),
       category: product.category || '',
       available,
       stockStatus,

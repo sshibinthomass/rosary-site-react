@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import test from 'node:test';
 
 import { mergeEnrichmentRows } from '../scripts/seo/enrichment.mjs';
 import {
+  PUBLIC_STATIC_PAGE_KEYS,
   buildMerchantFeedTsv,
   buildLlmsFullTxt,
   buildLlmsTxt,
@@ -33,6 +35,11 @@ import {
   tightenMetaDescription,
 } from '../scripts/generate-seo-artifacts.js';
 import { CONTENT_HUBS, getContentHubBySlug } from '../src/utils/contentHubs.js';
+import {
+  buildProductFaqs,
+  buildProductStructuredData,
+  getProductSku,
+} from '../src/utils/productSeo.js';
 
 const storefrontProduct = {
   id: '1',
@@ -96,7 +103,7 @@ test('SEO index enrichment adds public related products without mutating existin
 
   assert.equal(enriched[0].seo.metaTitle, 'Keep this title');
   assert.deepEqual(enriched[0].seo.relatedProducts, [
-    { label: 'Second Rosette', path: '/plant/2-second-rosette/' },
+    { label: 'Bergeranthus (Yellow-Flowering Mesemb)', path: '/plant/2-second-rosette/' },
   ]);
   assert.equal(seoIndexProducts[0].seo.relatedProducts, undefined);
 });
@@ -265,7 +272,7 @@ test('SEO artifacts use canonical plant URLs and omit private app pages from sit
 
   const feed = buildMerchantFeedTsv([product], { baseUrl: 'https://rosaryplanthouse.com' });
   assert.match(feed, /^id\ttitle\tdescription\tlink\timage_link\tavailability\tprice\tbrand\tcondition\tproduct_type\tshipping_label\treturn_policy_label\tgoogle_product_category$/m);
-  assert.match(feed, /RPH-1\tRed tip – \(1\.5"-2"\)\tGenerated merchant description\.\thttps:\/\/rosaryplanthouse\.com\/plant\/1-sempervivum-tectorum\//);
+  assert.match(feed, /RPH-1-SEMPERVIVUM-TECTORUM\tRed tip – \(1\.5"-2"\)\tGenerated merchant description\.\thttps:\/\/rosaryplanthouse\.com\/plant\/1-sempervivum-tectorum\//);
   assert.match(feed, /in_stock\t69\.00 INR/);
   assert.match(feed, /\tHome & Garden > Plants > Live Plants$/m);
 
@@ -273,7 +280,7 @@ test('SEO artifacts use canonical plant URLs and omit private app pages from sit
     [{ ...product, merchant: { title: product.merchant.title } }],
     { baseUrl: 'https://rosaryplanthouse.com' }
   );
-  assert.match(feedWithoutMerchantDesc, /RPH-1\tRed tip – \(1\.5"-2"\)\tBuy Red tip – \(1\.5"-2"\) at ₹69, bare-root from Coonoor, ships across India\./);
+  assert.match(feedWithoutMerchantDesc, /RPH-1-SEMPERVIVUM-TECTORUM\tRed tip – \(1\.5"-2"\)\tBuy Red tip – \(1\.5"-2"\) at ₹69, bare-root from Coonoor, ships across India\./);
 
   const html = buildStaticProductHtml({
     indexHtml: '<!doctype html><html lang="en"><head><title>Rosary Plant House</title><meta name="description" content="Generic" /></head><body><div id="root"></div><script type="module" src="/assets/app.js"></script></body></html>',
@@ -497,7 +504,7 @@ test('static public pages replace the SPA shell with route-specific crawlable HT
 
 test('static shop page links all public indexable products beyond 30 with visible INR prices', () => {
   const products = Array.from({ length: 65 }, (_, index) => ({
-    id: String(index + 1),
+    id: String(1001 + index),
     title: `Catalogue Plant ${index + 1}`,
     category: 'Succulent',
     salesPrice: 49 + index,
@@ -524,9 +531,9 @@ test('static shop page links all public indexable products beyond 30 with visibl
     baseUrl: 'https://rosaryplanthouse.com',
   });
 
-  assert.match(html, /<li><a href="\/plant\/1-catalogue-plant\/">Catalogue Plant 1<\/a> — ₹49<\/li>/);
-  assert.match(html, /<li><a href="\/plant\/65-catalogue-plant\/">Catalogue Plant 65<\/a> — ₹113<\/li>/);
-  assert.match(html, /"position":65,"name":"Catalogue Plant 65","url":"https:\/\/rosaryplanthouse\.com\/plant\/65-catalogue-plant\/"/);
+  assert.match(html, /<li><a href="\/plant\/1001-catalogue-plant-1\/">Catalogue Plant 1<\/a> — ₹49<\/li>/);
+  assert.match(html, /<li><a href="\/plant\/1065-catalogue-plant-65\/">Catalogue Plant 65<\/a> — ₹113<\/li>/);
+  assert.match(html, /"position":65,"name":"Catalogue Plant 65","url":"https:\/\/rosaryplanthouse\.com\/plant\/1065-catalogue-plant-65\/"/);
   assert.doesNotMatch(html, /\/plant\/999-draft-plant\//);
 });
 
@@ -551,10 +558,49 @@ test('static reviews page emits valid OnlineStore review schema instead of offer
   assert.equal(reviewSchema.telephone, '+91 7904050237');
   assert.equal(reviewSchema.address.addressLocality, 'Coonoor');
   assert.equal(reviewSchema.address.addressRegion, 'Tamil Nadu');
-  assert.equal(reviewSchema.aggregateRating.ratingValue, '4.5');
+  assert.equal(reviewSchema.aggregateRating.ratingValue, 4.5);
   assert.equal(reviewSchema.aggregateRating.reviewCount, 2);
+  assert.equal(reviewSchema.aggregateRating.bestRating, 5);
+  assert.equal(reviewSchema.aggregateRating.worstRating, 1);
   assert.equal(reviewSchema.review.length, 2);
   assert.doesNotMatch(schemaMatch[1], /"@type":"Product"/);
+});
+
+test('static public and policy pages emit at most one aggregateRating, only on the reviews page', () => {
+  const countAggregateRatings = (node) => {
+    if (!node || typeof node !== 'object') return 0;
+    if (Array.isArray(node)) return node.reduce((sum, item) => sum + countAggregateRatings(item), 0);
+    return Object.entries(node).reduce(
+      (sum, [key, value]) => sum + (key === 'aggregateRating' ? 1 : 0) + countAggregateRatings(value),
+      0
+    );
+  };
+
+  const sampleReviews = [
+    { author: 'Aindrila', rating: 5, text: 'Healthy plants and careful packing.' },
+    { author: 'Karthik', rating: 4, text: 'Reached Bangalore safely.' },
+  ];
+
+  for (const page of PUBLIC_STATIC_PAGE_KEYS) {
+    const html = buildStaticPublicPageHtml({
+      indexHtml: appShellHtml,
+      page,
+      baseUrl: 'https://rosaryplanthouse.com',
+      reviews: sampleReviews,
+    });
+    const schemaMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    const parsed = schemaMatch ? JSON.parse(schemaMatch[1]) : [];
+    const expected = page === 'reviews' ? 1 : 0;
+    assert.equal(countAggregateRatings(parsed), expected, `${page} should contain ${expected} aggregateRating`);
+  }
+
+  const policyHtml = buildStaticPolicyHtml({
+    indexHtml: appShellHtml,
+    baseUrl: 'https://rosaryplanthouse.com',
+  });
+  const policySchemaMatch = policyHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  const policyParsed = policySchemaMatch ? JSON.parse(policySchemaMatch[1]) : [];
+  assert.equal(countAggregateRatings(policyParsed), 0, 'policies should contain 0 aggregateRating');
 });
 
 test('robots.txt allows major search and AI answer crawlers', () => {
@@ -621,13 +667,13 @@ test('static category pages expose category-specific titles, CTR price hooks, li
   assert.match(html, /<link rel="canonical" href="https:\/\/rosaryplanthouse\.com\/category\/Succulent" \/>/);
   assert.match(html, /<h1>Buy Succulent plants online<\/h1>/);
   assert.match(html, /https:\/\/rosaryplanthouse\.com\/plant\/1-sempervivum-tectorum\//);
-  assert.match(html, /<li><a href="\/plant\/2-compact-rosette\/">Compact Rosette – \(1\.5&quot;-2&quot;\)<\/a> — ₹49<\/li>/);
+  assert.match(html, /<li><a href="\/plant\/2-compact-rosette\/">Bergeranthus \(Yellow-Flowering Mesemb\) – \(1\.5&quot;-2&quot;\)<\/a> — ₹49<\/li>/);
   assert.match(html, /"@type":"ItemList"/);
 });
 
 test('static category pages expose public products beyond position fifty', () => {
   const products = Array.from({ length: 51 }, (_, index) => ({
-    id: String(index + 1),
+    id: String(1001 + index),
     title: `Succulent ${index + 1}`,
     category: 'Succulent',
     available: true,
@@ -643,8 +689,8 @@ test('static category pages expose public products beyond position fifty', () =>
     baseUrl: 'https://rosaryplanthouse.com',
   });
 
-  assert.match(html, /<a href="\/plant\/51-succulent\/">Succulent 51<\/a>/);
-  assert.match(html, /"position":51,"name":"Succulent 51","url":"https:\/\/rosaryplanthouse\.com\/plant\/51-succulent\/"/);
+  assert.match(html, /<a href="\/plant\/1051-succulent-51\/">Succulent 51<\/a>/);
+  assert.match(html, /"position":51,"name":"Succulent 51","url":"https:\/\/rosaryplanthouse\.com\/plant\/1051-succulent-51\/"/);
 });
 
 test('static product pages expose direct related product links', () => {
@@ -665,7 +711,7 @@ test('static product pages expose direct related product links', () => {
   });
 
   assert.match(html, /<h3>Related products<\/h3>/);
-  assert.match(html, /<a href="\/plant\/2-second-rosette\/">Second Rosette<\/a>/);
+  assert.match(html, /<a href="\/plant\/2-bergeranthus-yellow-flowering-mesemb\/">Bergeranthus \(Yellow-Flowering Mesemb\)<\/a>/);
 });
 
 test('top static category pages include crawlable guidance, FAQs, valid guide links, and product links', () => {
@@ -930,7 +976,7 @@ test('llms.txt summarizes canonical public pages, policies, guides, feed, and Op
 test('llms-full.txt lists more than 40 indexable products with canonical URLs, prices, and care notes', () => {
   const products = Array.from({ length: 65 }, (_, index) => ({
     ...storefrontProduct,
-    id: String(index + 1),
+    id: String(1001 + index),
     commonName: `Succulent Variety ${index + 1}`,
     title: `Crassula Variety ${index + 1}`,
     size: '',
@@ -955,7 +1001,7 @@ test('llms-full.txt lists more than 40 indexable products with canonical URLs, p
   const fullText = buildLlmsFullTxt([...products, unverified], { baseUrl: 'https://rosaryplanthouse.com' });
 
   for (let i = 1; i <= 65; i += 1) {
-    assert.match(fullText, new RegExp(`https://rosaryplanthouse\\.com/plant/${i}-`));
+    assert.match(fullText, new RegExp(`https://rosaryplanthouse\\.com/plant/${1000 + i}-`));
     assert.match(fullText, new RegExp(`₹${49 + i - 1}`));
   }
   assert.match(fullText, /Crassula sp\. 65/);
@@ -1006,7 +1052,7 @@ test('buildMerchantFeedTsv includes google_product_category, round-trips parseMe
   assert.equal(parsed.salesPrice, 99);
   assert.equal(parsed.available, true);
   assert.equal(parsed.imageUrl, product.imageUrl);
-  assert.equal(parsed.schema.sku, 'RPH-8-JADE');
+  assert.equal(parsed.schema.sku, 'RPH-8-JADE-PLANT');
   assert.equal(parsed.merchant.title, 'Jade Plant');
 
   const cactusProduct = {
@@ -1079,7 +1125,7 @@ test('SEO artifact generation merges Firebase identity without writing it to the
   assert.equal(artifactProduct.schema.name, 'Sempervivum tectorum');
 
   const feed = buildMerchantFeedTsv([artifactProduct], { baseUrl: 'https://rosaryplanthouse.com' });
-  assert.match(feed, /RPH-1\tRed tip – Large Rosette\tGenerated merchant description\./);
+  assert.match(feed, /RPH-1-SEMPERVIVUM-TECTORUM\tRed tip – Large Rosette\tGenerated merchant description\./);
   assert.match(feed, /in_stock\t69\.00 INR/);
 
   const [seoIndexProduct] = stripFirebaseOwnedFieldsForSeoIndex([artifactProduct]);
@@ -1156,4 +1202,497 @@ test('artifact generator enhancements add identifier_exists, clean sitemap/llms,
   assert.match(enrichedContact, /href="\/guides"/);
 
   assert.equal(ensureImageDimensions('<img src="/x.jpg" alt="x" />'), '<img src="/x.jpg" alt="x" width="800" height="800" />');
+});
+
+function decodeHtmlEntities(value = '') {
+  return String(value)
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&gt;/g, '>')
+    .replace(/&lt;/g, '<')
+    .replace(/&amp;/g, '&');
+}
+
+function extractStaticProductFaqsAndSchema(html) {
+  const faqSectionMatch = html.match(/<section class="seo-product-faq">([\s\S]*?)<\/section>/);
+  const visibleFaqs = faqSectionMatch
+    ? [...faqSectionMatch[1].matchAll(/<details>\s*<summary>([\s\S]*?)<\/summary>\s*<p>([\s\S]*?)<\/p>\s*<\/details>/g)]
+      .map((match) => ({
+        question: decodeHtmlEntities(match[1]),
+        answer: decodeHtmlEntities(match[2]),
+      }))
+    : [];
+
+  const schemaMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  const schemaItems = schemaMatch ? JSON.parse(schemaMatch[1]) : [];
+  const faqSchema = schemaItems.find((item) => item?.['@type'] === 'FAQPage') || null;
+  const schemaFaqs = faqSchema
+    ? faqSchema.mainEntity.map((entry) => ({
+      question: entry.name,
+      answer: entry.acceptedAnswer.text,
+    }))
+    : [];
+
+  return { visibleFaqs, schemaFaqs };
+}
+
+test('static product HTML visible FAQs exactly match FAQPage schema with no duplicate questions', () => {
+  const sampleProduct = {
+    ...storefrontProduct,
+    seo: { slug: 'sempervivum-tectorum-1' },
+    careGuide: {
+      sunlight: 'Bright light to 4-6 hours of gentle direct sun.',
+      watering: 'Water thoroughly, then wait for the mix to dry almost fully.',
+      potDrainage: 'Use a pot with a clear drainage hole and no standing saucer water.',
+    },
+    faqs: [
+      {
+        question: 'Can Sempervivum tectorum grow indoors?',
+        answer: 'It can, but only in a very bright window with some direct sun.',
+      },
+      {
+        question: 'How often should I water hens and chicks?',
+        answer: 'Water thoroughly, then wait until the mix has dried well before watering again.',
+      },
+      {
+        question: 'Does this plant make offsets?',
+        answer: 'Yes, healthy plants form baby rosettes around the mother plant.',
+      },
+    ],
+  };
+
+  const sampleHtml = buildStaticProductHtml({
+    indexHtml: appShellHtml,
+    product: sampleProduct,
+    baseUrl: 'https://rosaryplanthouse.com',
+  });
+  const sampleResult = extractStaticProductFaqsAndSchema(sampleHtml);
+  const expectedSampleFaqs = buildProductFaqs(sampleProduct);
+
+  assert.deepEqual(sampleResult.visibleFaqs, expectedSampleFaqs);
+  assert.deepEqual(sampleResult.schemaFaqs, expectedSampleFaqs);
+  assert.equal(
+    new Set(sampleResult.visibleFaqs.map((faq) => faq.question.toLowerCase())).size,
+    sampleResult.visibleFaqs.length
+  );
+
+  const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
+  for (const id of ['58', '71', '78']) {
+    const product = catalogue.find((item) => String(item.id) === id);
+    assert.ok(product, `Expected plant ${id} in src/data/products.json`);
+
+    const html = buildStaticProductHtml({
+      indexHtml: appShellHtml,
+      product,
+      baseUrl: 'https://rosaryplanthouse.com',
+    });
+    const { visibleFaqs, schemaFaqs } = extractStaticProductFaqsAndSchema(html);
+    const expectedFaqs = buildProductFaqs(product);
+
+    assert.ok(visibleFaqs.length > 0, `Expected visible FAQs for plant ${id}`);
+    assert.equal(visibleFaqs.length, schemaFaqs.length, `Visible FAQ count must match schema FAQ count for plant ${id}`);
+    assert.deepEqual(visibleFaqs, schemaFaqs, `Visible FAQs must match schema FAQs for plant ${id}`);
+    assert.deepEqual(visibleFaqs, expectedFaqs, `Visible FAQs must match buildProductFaqs for plant ${id}`);
+    assert.equal(
+      new Set(visibleFaqs.map((faq) => faq.question.toLowerCase())).size,
+      visibleFaqs.length,
+      `Duplicate FAQ questions found in static HTML for plant ${id}`
+    );
+  }
+});
+
+test('schema SKU equals merchant feed id for sample catalogue products and feed parse round-trips plant id', () => {
+  const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
+  const sampleIds = ['1', '2', '5', '10'];
+  const formerlyGatedSampleIds = ['4', '32'];
+  const hydrate = (id) => {
+    const entry = catalogue.find((item) => String(item.id) === id);
+    assert.ok(entry, `Expected plant ${id} in src/data/products.json`);
+    return {
+      ...entry,
+      title: entry.schema?.name || entry.careGuide?.plantName,
+      commonName: entry.schema?.name || entry.careGuide?.plantName,
+      salesPrice: 69,
+      available: true,
+      seoStatus: 'published',
+      identityVerified: true,
+    };
+  };
+  const sampleProducts = sampleIds.map(hydrate);
+  const formerlyGatedProducts = formerlyGatedSampleIds.map(hydrate);
+
+  const feed = buildMerchantFeedTsv([...sampleProducts, ...formerlyGatedProducts], { baseUrl: 'https://rosaryplanthouse.com' });
+  const parsedRows = parseMerchantFeedTsv(feed);
+  assert.equal(parsedRows.length, sampleProducts.length + formerlyGatedProducts.length);
+
+  for (let index = 0; index < sampleProducts.length; index += 1) {
+    const product = sampleProducts[index];
+    const parsed = parsedRows[index];
+    const schemaSku = buildProductStructuredData(product).sku;
+
+    assert.equal(schemaSku, getProductSku(product));
+    assert.equal(parsed.schema.sku, schemaSku, `Merchant feed id must equal schema SKU for plant ${product.id}`);
+    assert.equal(parsed.id, String(product.id), `Feed round-trip must recover plant id ${product.id}`);
+  }
+
+  // Also verify SKU-only fallback parsing (no link column) for all 313 catalogue SKUs.
+  const skuOnlyFeed = [
+    'id\tprice',
+    ...catalogue.map((product) => `${getProductSku(product)}\t59.00 INR`),
+  ].join('\n');
+  const parsedBySkuOnly = parseMerchantFeedTsv(skuOnlyFeed);
+  assert.equal(parsedBySkuOnly.length, catalogue.length);
+  for (let index = 0; index < catalogue.length; index += 1) {
+    assert.equal(parsedBySkuOnly[index].id, String(catalogue[index].id));
+    assert.equal(parsedBySkuOnly[index].schema.sku, getProductSku(catalogue[index]));
+  }
+});
+
+test('static product HTML omits leaf-specific troubleshooting for cacti and keeps it for leafy plants', () => {
+  const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
+  const cactus = catalogue.find((item) => String(item.id) === '20');
+  const leafy = catalogue.find((item) => String(item.id) === '1');
+  assert.ok(cactus && leafy);
+
+  const cactusHtml = buildStaticProductHtml({
+    indexHtml: appShellHtml,
+    product: cactus,
+    baseUrl: 'https://rosaryplanthouse.com',
+  });
+  const leafyHtml = buildStaticProductHtml({
+    indexHtml: appShellHtml,
+    product: leafy,
+    baseUrl: 'https://rosaryplanthouse.com',
+  });
+
+  assert.match(cactusHtml, /<section class="seo-product-care-section seo-product-problems">/);
+  assert.match(cactusHtml, /<h3>Soft stem<\/h3>/);
+  assert.match(cactusHtml, /<h3>Root rot<\/h3>/);
+  assert.doesNotMatch(cactusHtml, /<h3>Yellow leaves<\/h3>/);
+  assert.doesNotMatch(cactusHtml, /<h3>Leaf drop<\/h3>/);
+  assert.doesNotMatch(cactusHtml, /<h3>Wrinkled leaves<\/h3>/);
+  assert.doesNotMatch(cactusHtml, /right dryness for its plant group/i);
+
+  assert.match(leafyHtml, /<h3>Yellow leaves<\/h3>/);
+  assert.match(leafyHtml, /<h3>Leaf drop<\/h3>/);
+  assert.match(leafyHtml, /<h3>Wrinkled leaves<\/h3>/);
+  assert.doesNotMatch(leafyHtml, /right dryness for its plant group/i);
+});
+
+test('static product HTML renders labeled taxonomy under H1 for plants 1, 32, 58 and omits missing fields gracefully', () => {
+  const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
+  const byId = new Map(catalogue.map((item) => [String(item.id), item]));
+
+  const expectedCases = [
+    {
+      id: '1',
+      expectedLine: 'Scientific name: Sempervivum tectorum · Family: Crassulaceae · Genus: Sempervivum',
+      hasFamily: true,
+      hasGenus: true,
+    },
+    {
+      id: '32',
+      expectedLine: 'Scientific name: Aloe humilis · Family: Asphodelaceae · Genus: Aloe',
+      hasFamily: true,
+      hasGenus: true,
+    },
+    {
+      id: '58',
+      expectedLine: 'Scientific name: Resnova sp. · Family: Asparagaceae · Genus: Resnova',
+      hasFamily: true,
+      hasGenus: true,
+    },
+  ];
+
+  for (const { id, expectedLine, hasFamily, hasGenus } of expectedCases) {
+    const product = byId.get(id);
+    assert.ok(product, `Expected plant ${id} in src/data/products.json`);
+
+    const html = buildStaticProductHtml({
+      indexHtml: appShellHtml,
+      product,
+      baseUrl: 'https://rosaryplanthouse.com',
+    });
+
+    const taxonomyMatch = html.match(/<h1>[\s\S]*?<\/h1>\s*<p class="seo-product-taxonomy">([\s\S]*?)<\/p>/);
+    assert.ok(taxonomyMatch, `Expected labeled taxonomy paragraph right under H1 for plant ${id}`);
+    const decodedLine = decodeHtmlEntities(taxonomyMatch[1]);
+    assert.equal(decodedLine, expectedLine);
+    assert.equal(decodedLine.includes('Family:'), hasFamily);
+    assert.equal(decodedLine.includes('Genus:'), hasGenus);
+  }
+
+  // Cultivar quotes in scientificName are properly HTML-escaped and decode cleanly (plant 13)
+  const plant13 = byId.get('13');
+  assert.ok(plant13);
+  const html13 = buildStaticProductHtml({
+    indexHtml: appShellHtml,
+    product: plant13,
+    baseUrl: 'https://rosaryplanthouse.com',
+  });
+  const match13 = html13.match(/<p class="seo-product-taxonomy">([\s\S]*?)<\/p>/);
+  assert.ok(match13);
+  assert.equal(
+    decodeHtmlEntities(match13[1]),
+    "Scientific name: Crassula ovata 'Gollum' · Family: Crassulaceae · Genus: Crassula"
+  );
+
+  // Missing taxonomy fields render no empty paragraph or empty labels
+  const minimalHtml = buildStaticProductHtml({
+    indexHtml: appShellHtml,
+    product: {
+      id: '999',
+      title: 'Minimal Plant',
+      seo: { slug: 'minimal-plant' },
+    },
+    baseUrl: 'https://rosaryplanthouse.com',
+  });
+  assert.doesNotMatch(minimalHtml, /seo-product-taxonomy/);
+  assert.doesNotMatch(minimalHtml, /Scientific name:|Family:|Genus:/);
+});
+
+test('static product HTML carries no removed safety section', () => {
+  const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
+  const byId = new Map(catalogue.map((item) => [String(item.id), item]));
+  const removedTitle = ['Pet', '&', 'child', 'safety'].join(' ');
+  for (const id of ['1', '32', '58']) {
+    const html = buildStaticProductHtml({
+      indexHtml: appShellHtml,
+      product: byId.get(id),
+      baseUrl: 'https://rosaryplanthouse.com',
+    });
+    assert.equal(html.includes(removedTitle), false, `plant ${id}`);
+    assert.equal(html.includes(removedTitle.replace('&', '&amp;')), false, `plant ${id}`);
+  }
+});
+test('stale Firebase and Merchant feed merges never leak old false names or categories for override plants (78/297/48/32/104)', () => {
+  const catalogue = JSON.parse(fs.readFileSync('src/data/products.json', 'utf8'));
+  const byId = new Map(catalogue.map((item) => [String(item.id), item]));
+
+  // Use partial repo records (missing merchant/schema/seo on some items) to
+  // verify stale feed/Firebase fallbacks cannot leak even when repo fields are empty.
+  const localProducts = [
+    {
+      ...byId.get('297'),
+      merchant: undefined,
+    },
+    {
+      ...byId.get('48'),
+      merchant: undefined,
+      schema: undefined,
+    },
+    {
+      ...byId.get('78'),
+      merchant: undefined,
+    },
+    byId.get('32'),
+    byId.get('104'),
+  ];
+
+  const staleFirebaseProducts = [
+    {
+      id: '297',
+      title: 'Gollum Jade',
+      commonName: 'Gollum Jade',
+      name: 'Gollum Jade',
+      category: 'Echeveria',
+      salesPrice: 79,
+      available: true,
+      seoStatus: 'published',
+      identityVerified: true,
+      merchant: {
+        title: 'Gollum Jade',
+        description: 'Gollum Jade is a nursery-grown live succulent.',
+      },
+      schema: { name: 'Gollum Jade', sku: 'RPH-297-GOLLUM-JADE' },
+      seo: { slug: 'crassula-ovata-gollum-group', metaTitle: 'Gollum Jade' },
+      faqs: [{ question: 'How to water Gollum Jade?', answer: 'Water Gollum Jade sparingly.' }],
+    },
+    {
+      id: '48',
+      title: 'Pepromia Long leaf',
+      commonName: 'Pepromia Long leaf',
+      name: 'Pepromia Long leaf',
+      category: 'Succulent',
+      salesPrice: 69,
+      available: true,
+      seoStatus: 'published',
+      identityVerified: true,
+      merchant: {
+        title: 'Pepromia Long leaf',
+        description: 'Pepromia Long leaf is a compact foliage plant.',
+      },
+      schema: { name: 'Pepromia Long leaf', sku: 'RPH-48-PEPROMIA-LONG-LEAF' },
+      seo: { slug: 'pepromia-long-leaf', metaTitle: 'Pepromia Long leaf' },
+    },
+    {
+      id: '78',
+      title: 'Snake Plant Type',
+      commonName: 'Snake Plant Type',
+      name: 'Snake Plant Type',
+      category: 'Aloe',
+      salesPrice: 89,
+      available: true,
+      seoStatus: 'published',
+      identityVerified: true,
+      merchant: {
+        title: 'Snake Plant Type',
+        description: 'Snake Plant Type is a decorative foliage plant.',
+      },
+      schema: { name: 'Snake Plant Type', sku: 'RPH-78-SNAKE-PLANT-TYPE' },
+    },
+    {
+      id: '32',
+      title: 'White Aloe',
+      commonName: 'White Aloe',
+      name: 'White Aloe',
+      category: 'Aloe',
+      salesPrice: 69,
+      available: true,
+      seoStatus: 'published',
+      identityVerified: true,
+    },
+    {
+      id: '104',
+      title: 'Christmas cactus',
+      commonName: 'Christmas cactus',
+      name: 'Christmas cactus',
+      category: 'Cactus',
+      salesPrice: 99,
+      available: true,
+      seoStatus: 'published',
+      identityVerified: true,
+    },
+  ];
+
+  const staleFeedTsv = [
+    'id\ttitle\tdescription\tlink\timage_link\tavailability\tprice\tbrand\tcondition\tproduct_type',
+    'RPH-297-GOLLUM-JADE-297\tGollum Jade\tGollum Jade is a nursery-grown live succulent.\thttps://rosaryplanthouse.com/plant/297-crassula-ovata-gollum-group/\thttps://rosaryplanthouse.com/sale_plants/297.jpg\tin_stock\t79.00 INR\tRosary Plant House\tnew\tLive plants > Echeveria',
+    'RPH-48-PEPROMIA-LONG-LEAF\tPepromia Long leaf\tPepromia Long leaf is a compact foliage plant.\thttps://rosaryplanthouse.com/plant/48-pepromia-long-leaf/\thttps://rosaryplanthouse.com/sale_plants/48.jpg\tin_stock\t69.00 INR\tRosary Plant House\tnew\tLive plants > Succulent',
+    'RPH-78-SNAKE-PLANT-TYPE-7\tSnake Plant Type\tSnake Plant Type is a decorative foliage plant.\thttps://rosaryplanthouse.com/plant/78-snake-plant-type/\thttps://rosaryplanthouse.com/sale_plants/78.jpg\tin_stock\t89.00 INR\tRosary Plant House\tnew\tLive plants > Aloe',
+    'RPH-32-WHITE-ALOE\tWhite Aloe\tWhite Aloe is a compact succulent.\thttps://rosaryplanthouse.com/plant/32-white-aloe/\thttps://rosaryplanthouse.com/sale_plants/32.jpg\tin_stock\t69.00 INR\tRosary Plant House\tnew\tLive plants > Aloe',
+    'RPH-104-CHRISTMAS-CACTUS\tChristmas cactus\tChristmas cactus is a holiday plant.\thttps://rosaryplanthouse.com/plant/104-christmas-cactus/\thttps://rosaryplanthouse.com/sale_plants/104.jpg\tin_stock\t99.00 INR\tRosary Plant House\tnew\tLive plants > Cactus',
+  ].join('\n');
+  const staleFeedProducts = parseMerchantFeedTsv(staleFeedTsv);
+
+  // Path 1: local -> Firebase merge -> stale feed merge
+  const mergedBoth = mergeMerchantFeedStorefrontData(
+    mergeFirebaseStorefrontData(localProducts, staleFirebaseProducts),
+    staleFeedProducts
+  );
+  // Path 2: local -> stale feed merge only (no Firebase credentials)
+  const mergedFeedOnly = mergeMerchantFeedStorefrontData(localProducts, staleFeedProducts);
+
+  for (const [label, merged] of [['firebase+feed', mergedBoth], ['feed-only', mergedFeedOnly]]) {
+    const mergedById = new Map(merged.map((p) => [String(p.id), p]));
+
+    const p297 = mergedById.get('297');
+    const p48 = mergedById.get('48');
+    const p78 = mergedById.get('78');
+    const p32 = mergedById.get('32');
+    const p104 = mergedById.get('104');
+
+    // Merged object fields must hold verified identity, never stale names/categories/merchant.
+    assert.equal(p297.salesPrice, 79, `${label}: 297 price preserved`);
+    assert.equal(p297.category, 'Cactus', `${label}: 297 category`);
+    assert.equal(p297.merchant, undefined, `${label}: 297 stale merchant blocked`);
+    assert.equal(p48.salesPrice, 69, `${label}: 48 price preserved`);
+    assert.notEqual(p48.category, 'Succulent', `${label}: 48 stale category blocked`);
+    assert.equal(p48.merchant, undefined, `${label}: 48 stale merchant blocked`);
+    assert.equal(p78.category, 'Succulent', `${label}: 78 category`);
+    assert.equal(p78.merchant, undefined, `${label}: 78 stale merchant blocked`);
+
+    if (label === 'firebase+feed') {
+      assert.equal(p297.title, 'Dancing Bones Cactus');
+      assert.equal(p297.commonName, 'Dancing Bones Cactus');
+      assert.equal(p48.title, "Peperomia 'Rosso'");
+      assert.equal(p48.category, 'Peperomia');
+      assert.equal(p78.title, 'White-Spotted Gasteria');
+      assert.equal(p32.title, 'Spider Aloe');
+      assert.equal(p104.title, 'Christmas Cactus');
+    }
+
+    // Merchant feed TSV: ungated 297/48 and formerly gated 78/32/104 present with verified names & categories.
+    const feed = buildMerchantFeedTsv(merged, { baseUrl: 'https://rosaryplanthouse.com' });
+    assert.match(feed, /RPH-297-DANCING-BONES-CACTUS\tDancing Bones Cactus\t.*Live plants > Cactus/);
+    assert.match(feed, /RPH-48-PEPEROMIA-EDEN-ROSSO-PEPEROMIA-MARMORATA-PEPEROMIA-METALLICA\tPeperomia 'Rosso'\t.*Live plants > Peperomia/);
+    assert.doesNotMatch(feed, /PEPROMIA-LONG-LEAF|GOLLUM-JADE|SNAKE-PLANT-TYPE|WHITE-ALOE/i);
+    assert.doesNotMatch(feed, /Gollum Jade|Pepromia Long leaf|Snake Plant Type|White Aloe/i);
+    assert.match(feed, /RPH-78-WHITE-SPOTTED-GASTERIA\tWhite-Spotted Gasteria\t/);
+    assert.match(feed, /RPH-32-SPIDER-ALOE\tSpider Aloe\t/);
+    assert.match(feed, /RPH-104-CHRISTMAS-CACTUS\tChristmas Cactus\t/);
+
+    // Sitemap XML (incl. image:title): ungated 297/48 and formerly gated 78/32/104 present.
+    const sitemap = buildSitemapXml(merged, { baseUrl: 'https://rosaryplanthouse.com' });
+    assert.match(sitemap, /\/plant\/297-dancing-bones-cactus\//);
+    assert.match(sitemap, /<image:title>Dancing Bones Cactus from Rosary Plant House<\/image:title>/);
+    assert.match(sitemap, /\/plant\/48-peperomia-rosso\//);
+    assert.match(sitemap, /<image:title>Peperomia &#39;Rosso&#39; from Rosary Plant House<\/image:title>/);
+    assert.match(sitemap, /\/plant\/78-white-spotted-gasteria\//);
+    assert.match(sitemap, /\/plant\/32-spider-aloe\//);
+    assert.match(sitemap, /\/plant\/104-christmas-cactus\//);
+    assert.doesNotMatch(sitemap, /Gollum Jade|Pepromia Long leaf|Snake Plant Type|White Aloe/i);
+
+    // llms.txt & llms-full.txt
+    const llms = buildLlmsTxt(merged, { baseUrl: 'https://rosaryplanthouse.com' });
+    const llmsFull = buildLlmsFullTxt(merged, { baseUrl: 'https://rosaryplanthouse.com' });
+    assert.match(llms, /Dancing Bones Cactus: https:\/\/rosaryplanthouse\.com\/plant\/297-dancing-bones-cactus\//);
+    assert.match(llms, /Peperomia 'Rosso': https:\/\/rosaryplanthouse\.com\/plant\/48-peperomia-rosso\//);
+    assert.match(llmsFull, /### Dancing Bones Cactus[\s\S]*?- Category: Cactus/);
+    assert.match(llmsFull, /### Peperomia 'Rosso'[\s\S]*?- Category: Peperomia/);
+    assert.match(llms, /White-Spotted Gasteria: https:\/\/rosaryplanthouse\.com\/plant\/78-white-spotted-gasteria\//);
+    assert.doesNotMatch(llms, /Gollum Jade|Pepromia Long leaf|Snake Plant Type|White Aloe/i);
+    assert.match(llmsFull, /### White-Spotted Gasteria/);
+    assert.doesNotMatch(llmsFull, /Gollum Jade|Pepromia Long leaf|Snake Plant Type|White Aloe/i);
+
+    // Static product HTML (title, meta, OG, Twitter, JSON-LD Product/Breadcrumb/FAQ, img alt)
+    const html297 = buildStaticProductHtml({
+      indexHtml: appShellHtml,
+      product: p297,
+      baseUrl: 'https://rosaryplanthouse.com',
+    });
+    assert.match(html297, /<title>Buy Dancing Bones Cactus Online \| Rosary Plant House<\/title>/);
+    assert.match(html297, /property="og:title" content="Buy Dancing Bones Cactus Online \| Rosary Plant House"/);
+    assert.match(html297, /name="twitter:title" content="Buy Dancing Bones Cactus Online \| Rosary Plant House"/);
+    assert.match(html297, /alt="Dancing Bones Cactus from Rosary Plant House"/);
+    assert.match(html297, /"category":"Cactus"/);
+    assert.match(html297, /"name":"Dancing Bones Cactus"/);
+    assert.doesNotMatch(html297, /Gollum Jade/i);
+
+    const html48 = buildStaticProductHtml({
+      indexHtml: appShellHtml,
+      product: p48,
+      baseUrl: 'https://rosaryplanthouse.com',
+    });
+    assert.match(html48, /<title>Buy Peperomia &#39;Rosso&#39; Online \| Rosary Plant House<\/title>/);
+    assert.match(html48, /"category":"Peperomia"/);
+    assert.doesNotMatch(html48, /Pepromia Long leaf/i);
+
+    // Formerly gated static product HTML renders indexable verified identity
+    for (const [ungatedProduct, expectedName] of [[p78, 'White-Spotted Gasteria'], [p32, 'Spider Aloe'], [p104, 'Christmas Cactus']]) {
+      const gatedHtml = buildStaticProductHtml({
+        indexHtml: appShellHtml,
+        product: ungatedProduct,
+        baseUrl: 'https://rosaryplanthouse.com',
+      });
+      assert.match(gatedHtml, /<meta name="robots" content="index,follow/);
+      assert.match(gatedHtml, new RegExp(`<title>[^<]*${expectedName}[^<]*</title>`));
+      assert.doesNotMatch(gatedHtml, /Snake Plant Type|White Aloe/i);
+    }
+
+    // Static home / shop / category pages
+    const homeHtml = buildStaticPublicPageHtml({ indexHtml: appShellHtml, page: 'home', products: merged, baseUrl: 'https://rosaryplanthouse.com' });
+    const shopHtml = buildStaticPublicPageHtml({ indexHtml: appShellHtml, page: 'shop', products: merged, baseUrl: 'https://rosaryplanthouse.com' });
+    const cactusHtml = buildStaticCategoryHtml({ indexHtml: appShellHtml, category: 'Cactus', products: merged, baseUrl: 'https://rosaryplanthouse.com' });
+    const echeveriaHtml = buildStaticCategoryHtml({ indexHtml: appShellHtml, category: 'Echeveria', products: merged, baseUrl: 'https://rosaryplanthouse.com' });
+    const peperomiaHtml = buildStaticCategoryHtml({ indexHtml: appShellHtml, category: 'Peperomia', products: merged, baseUrl: 'https://rosaryplanthouse.com' });
+    assert.match(homeHtml, /\/plant\/297-dancing-bones-cactus\//);
+    assert.match(shopHtml, /\/plant\/48-peperomia-rosso\//);
+    assert.match(cactusHtml, /\/plant\/297-dancing-bones-cactus\//);
+    assert.doesNotMatch(echeveriaHtml, /\/plant\/297-/);
+    assert.match(peperomiaHtml, /\/plant\/48-peperomia-rosso\//);
+    for (const pageHtml of [homeHtml, shopHtml, cactusHtml, echeveriaHtml, peperomiaHtml]) {
+      assert.doesNotMatch(pageHtml, /Gollum Jade|Pepromia Long leaf|Snake Plant Type|White Aloe/i);
+    }
+  }
 });

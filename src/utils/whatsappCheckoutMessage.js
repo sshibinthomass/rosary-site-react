@@ -1,3 +1,5 @@
+import { getVerifiedStoredItemName } from './productPresentation.js';
+
 export function buildWhatsAppCheckoutMessage(
   cartItems,
   total,
@@ -21,7 +23,8 @@ export function buildWhatsAppCheckoutMessage(
     .map((item, index) => {
       const subtotal = item.price * item.quantity;
       const plantId = item.productId || item.id || index + 1;
-      return `${plantId}. ${item.name}- ${currency}${item.price} * ${item.quantity} = ${currency}${subtotal}`;
+      const displayName = getVerifiedStoredItemName(item);
+      return `${plantId}. ${displayName}- ${currency}${item.price} * ${item.quantity} = ${currency}${subtotal}`;
     })
     .join('\n');
 

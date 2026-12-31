@@ -8,6 +8,7 @@ import { CURRENCY } from '../config/constants';
 import SEO from '../components/SEO';
 import { EmptyState, PageBar } from '../components/storefront';
 import OrderCard from '../components/OrderCard';
+import { getVerifiedStoredItemName } from '../utils/productPresentation';
 
 export default function UserOrdersPage() {
   const { user } = useAuth();
@@ -50,7 +51,7 @@ export default function UserOrdersPage() {
       try {
         await addToCart({
           id: item.productId,
-          name: item.name,
+          name: getVerifiedStoredItemName(item),
           price: item.price,
           imageUrl: item.imageUrl
         }, item.quantity || 1);

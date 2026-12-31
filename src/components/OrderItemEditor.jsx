@@ -3,6 +3,12 @@ import { getAllProducts } from '../services/productService';
 import { getLimitedPlants } from '../services/limitedService';
 import { CURRENCY } from '../config/constants';
 import { resolveImageUrl } from '../utils/imageCompressor';
+import { useAdminNameDisplay } from '../hooks/useAdminNameDisplay';
+import {
+  getAdminDisplayName,
+  getAdminOrderItemDisplayName,
+  matchesAdminPlantSearch,
+} from '../utils/adminNameDisplay';
 
 /**
  * OrderItemEditor - Admin component to add/remove items from an order
@@ -10,8 +16,10 @@ import { resolveImageUrl } from '../utils/imageCompressor';
  * @param {Function} onSave - Callback when items are saved (receives updated items array)
  * @param {boolean} saving - Whether save is in progress
  * @param {Function} [onChange] - Optional callback whenever items change (receives updated items array)
+ * @param {Object} [productMap] - Optional map of productId -> product for display name resolution
  */
-export default function OrderItemEditor({ items, onSave, saving, onChange }) {
+export default function OrderItemEditor({ items, onSave, saving, onChange, productMap = null }) {
+  const { nameDisplay } = useAdminNameDisplay();
   const [editItems, setEditItems] = useState(items || []);
   const [products, setProducts] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -67,7 +75,8 @@ export default function OrderItemEditor({ items, onSave, saving, onChange }) {
         ...editItems,
         {
           productId: product.id,
-          name: product.commonName || product.name || product.title,
+          // Stored order item name must always be PUBLIC (never internalName).
+          name: product.title || product.commonName || '',
           price: product.salesPrice || product.price,
           quantity: 1,
           imageUrl: product.imageUrl || null
@@ -122,40 +131,41 @@ export default function OrderItemEditor({ items, onSave, saving, onChange }) {
   };
 
   const filteredProducts = products.filter(p => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return true;
-
     const alreadyAdded = editItems.some(i => i.productId === p.id);
     if (alreadyAdded) return false;
 
-    const id = (p.id || '').toString().toLowerCase();
-    const idNumeric = id.replace(/^l/, '');
-    const commonName = (p.commonName || '').toLowerCase();
-    const title = (p.title || '').toLowerCase();
-    const name = (p.name || '').toLowerCase();
-
-    return (
-      commonName.includes(q) ||
-      title.includes(q) ||
-      name.includes(q) ||
-      id.includes(q) ||
-      idNumeric.includes(q)
-    );
+    return matchesAdminPlantSearch(p, searchQuery);
   });
+
+  const getProductForItem = (item) => {
+    const pid = item?.productId;
+    if (pid === undefined || pid === null) return null;
+    if (productMap && typeof productMap === 'object') {
+      if (productMap[pid]) return productMap[pid];
+      const lowerKey = String(pid).toLowerCase();
+      if (productMap[lowerKey]) return productMap[lowerKey];
+    }
+    return products.find((p) => String(p.id) === String(pid)) || null;
+  };
+
+  const getSelectedItemLabel = (item) =>
+    getAdminOrderItemDisplayName(item, getProductForItem(item), nameDisplay);
 
   const newTotal = editItems.reduce((sum, i) => sum + (i.price * i.quantity), 0);
 
   return (
     <div className="space-y-3">
       {/* Item List */}
-      {editItems.map((item) => (
+      {editItems.map((item) => {
+        const displayName = getSelectedItemLabel(item);
+        return (
         <div key={item.productId} className="flex items-center gap-2 text-sm">
           {item.imageUrl && (
-            <img src={resolveImageUrl(item.imageUrl)} alt={item.name} className="w-10 h-10 rounded object-cover flex-shrink-0" />
+            <img src={resolveImageUrl(item.imageUrl)} alt={displayName} className="w-10 h-10 rounded object-cover flex-shrink-0" />
           )}
           <div className="flex-1 min-w-0">
             <p className="truncate text-[var(--text-primary)]">
-              {item.name}
+              {displayName}
               {item.productId && (
                 <span className="text-[var(--text-secondary)] text-xs ml-1">
                   (ID: {item.productId})
@@ -182,7 +192,8 @@ export default function OrderItemEditor({ items, onSave, saving, onChange }) {
             >✕</button>
           </div>
         </div>
-      ))}
+        );
+      })}
 
       {/* Subtotal */}
       {hasChanges && (
@@ -221,7 +232,7 @@ export default function OrderItemEditor({ items, onSave, saving, onChange }) {
                   )}
                   <div className="flex-1 min-w-0">
                     <p className="truncate text-[var(--text-primary)]">
-                      {product.id}. {product.commonName || product.name || product.title}
+                      {product.id}. {getAdminDisplayName(product, nameDisplay)}
                     </p>
                     <p className="text-xs text-[var(--text-secondary)]">
                       {product._source === 'limited' ? 'Limited' : (product.title || product.category || '')}

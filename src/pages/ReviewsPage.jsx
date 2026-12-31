@@ -25,7 +25,7 @@ const allFiveStars = reviewsData.every((review) => review.rating === 5);
 const roundedCount = Math.floor(reviewsData.length / 10) * 10;
 
 const reviewSchema = {
-  ...buildOrganizationSchema({ reviews: reviewsData }),
+  ...buildOrganizationSchema({ includeAggregateRating: true, reviews: reviewsData }),
   image: 'https://rosaryplanthouse.com/og-image.jpg',
   description: 'Customer reviews and feedback for Rosary Plant House, Coonoor, The Nilgiris.',
   review: reviewsData.map((rev) => ({

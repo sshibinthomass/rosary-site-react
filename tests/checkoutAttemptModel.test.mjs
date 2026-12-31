@@ -51,7 +51,7 @@ test('creates a complete 180-day checkout attempt snapshot', () => {
   );
   assert.equal(attempt.totalAmount, 137);
   assert.deepEqual(attempt.items[0], {
-    productId: '49', name: 'Hydrangea', price: 39, quantity: 1,
+    productId: '49', name: 'Pink Hydrangea (Hydrangea macrophylla)', price: 39, quantity: 1,
   });
   assert.equal(attempt.currentStage, 'started');
   assert.equal(attempt.result, 'in_progress');
@@ -280,4 +280,22 @@ test('date-only filters include both local-day boundaries and exclude adjacent i
     filterCheckoutAttempts(records, { from: '2026-07-18', to: '2026-07-18' }).map(({ id }) => id),
     ['end', 'start'],
   );
+});
+
+test('checkout attempt snapshots normalize stale names for override plants while keeping plant 1, price, and quantity intact', () => {
+  const attempt = createCheckoutAttempt({
+    ...input,
+    totalAmount: 376,
+    items: [
+      { productId: '78', name: 'Aloe vera black – (2"-3")', price: 89, quantity: 2 },
+      { productId: '297', name: 'Gollum Jade', price: 119, quantity: 1 },
+      { productId: '1', name: 'Sempervivum tectorum – (1.5"-2")', price: 79, quantity: 1 },
+    ],
+  }, fixedGenerators);
+
+  assert.deepEqual(attempt.items, [
+    { productId: '78', name: 'White-Spotted Gasteria – (2"-3")', price: 89, quantity: 2 },
+    { productId: '297', name: 'Dancing Bones Cactus', price: 119, quantity: 1 },
+    { productId: '1', name: 'Sempervivum tectorum – (1.5"-2")', price: 79, quantity: 1 },
+  ]);
 });

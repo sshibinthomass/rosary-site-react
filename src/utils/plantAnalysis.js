@@ -1,3 +1,8 @@
+import {
+  DEFAULT_ADMIN_NAME_DISPLAY,
+  getAdminDisplayName,
+} from './adminNameDisplay.js';
+
 export function normalizeOrderDate(createdAt) {
   if (!createdAt) return null;
 
@@ -105,8 +110,8 @@ function normalizeLookupValue(value) {
   return String(value || '').trim().toLowerCase();
 }
 
-function getProductName(product) {
-  return product?.name || product?.title || product?.commonName || 'Unknown plant';
+function getProductName(product, nameDisplay = DEFAULT_ADMIN_NAME_DISPLAY) {
+  return getAdminDisplayName(product, nameDisplay) || 'Unknown plant';
 }
 
 function getProductImage(product) {
@@ -127,6 +132,7 @@ function createProductLookup(products) {
 
   for (const product of products || []) {
     addProductLookup(byId, product?.id, product);
+    addProductLookup(byName, product?.internalName, product);
     addProductLookup(byName, product?.name, product);
     addProductLookup(byName, product?.title, product);
     addProductLookup(byName, product?.commonName, product);
@@ -155,6 +161,7 @@ function markPurchasedProduct(item, product, purchased) {
   addProductLookup(purchased.byId, item?.id, true);
   addProductLookup(purchased.byId, product?.id, true);
   addProductLookup(purchased.byName, item?.name, true);
+  addProductLookup(purchased.byName, product?.internalName, true);
   addProductLookup(purchased.byName, product?.name, true);
   addProductLookup(purchased.byName, product?.title, true);
   addProductLookup(purchased.byName, product?.commonName, true);
@@ -162,15 +169,16 @@ function markPurchasedProduct(item, product, purchased) {
 
 function isPurchasedProduct(product, purchased) {
   return purchased.byId.has(normalizeLookupValue(product?.id))
+    || purchased.byName.has(normalizeLookupValue(product?.internalName))
     || purchased.byName.has(normalizeLookupValue(product?.name))
     || purchased.byName.has(normalizeLookupValue(product?.title))
     || purchased.byName.has(normalizeLookupValue(product?.commonName));
 }
 
-function createUnboughtPlantRow(product) {
+function createUnboughtPlantRow(product, nameDisplay = DEFAULT_ADMIN_NAME_DISPLAY) {
   return {
     productId: product?.id || null,
-    name: getProductName(product),
+    name: getProductName(product, nameDisplay),
     imageUrl: getProductImage(product),
     totalQuantity: 0,
     orderCount: 0,
@@ -185,19 +193,32 @@ function sortPlantRows(rows) {
 function getPlantStatsFilters(options) {
   if (typeof options === 'string') {
     if (options === 'unbought') {
-      return { purchaseFilter: 'unbought', availabilityFilter: 'all' };
+      return {
+        purchaseFilter: 'unbought',
+        availabilityFilter: 'all',
+        nameDisplay: DEFAULT_ADMIN_NAME_DISPLAY,
+      };
     }
 
     if (options === 'available' || options === 'unavailable') {
-      return { purchaseFilter: 'bought', availabilityFilter: options };
+      return {
+        purchaseFilter: 'bought',
+        availabilityFilter: options,
+        nameDisplay: DEFAULT_ADMIN_NAME_DISPLAY,
+      };
     }
 
-    return { purchaseFilter: 'bought', availabilityFilter: 'all' };
+    return {
+      purchaseFilter: 'bought',
+      availabilityFilter: 'all',
+      nameDisplay: DEFAULT_ADMIN_NAME_DISPLAY,
+    };
   }
 
   return {
     purchaseFilter: options?.purchaseFilter || 'bought',
     availabilityFilter: options?.availabilityFilter || 'all',
+    nameDisplay: options?.nameDisplay || DEFAULT_ADMIN_NAME_DISPLAY,
   };
 }
 
@@ -218,16 +239,19 @@ export function buildPlantStats(orders, products = [], options = 'all') {
   const productLookup = createProductLookup(products);
   const purchased = { byId: new Map(), byName: new Map() };
   const hasProducts = (products || []).length > 0;
-  const { purchaseFilter, availabilityFilter } = getPlantStatsFilters(options);
+  const { purchaseFilter, availabilityFilter, nameDisplay } = getPlantStatsFilters(options);
 
   for (const order of orders || []) {
     for (const item of order.items || []) {
       const product = findProductForItem(item, productLookup);
       const key = item.productId || item.id || product?.id || item.name || 'Unknown';
       const productImage = getProductImage(product);
+      const resolvedName = product
+        ? getProductName(product, nameDisplay)
+        : (item.name || getProductName(product, nameDisplay));
       const existing = statsMap.get(key) || {
         productId: item.productId || item.id || product?.id || null,
-        name: item.name || getProductName(product),
+        name: resolvedName,
         imageUrl: item.imageUrl || productImage || '',
         totalQuantity: 0,
         orderCount: 0,
@@ -257,7 +281,7 @@ export function buildPlantStats(orders, products = [], options = 'all') {
       sortPlantRows(
         (products || [])
           .filter((product) => !isPurchasedProduct(product, purchased))
-          .map(createUnboughtPlantRow)
+          .map((product) => createUnboughtPlantRow(product, nameDisplay))
       ),
       availabilityFilter
     );
@@ -269,7 +293,7 @@ export function buildPlantStats(orders, products = [], options = 'all') {
         ...soldRows,
         ...(products || [])
           .filter((product) => !isPurchasedProduct(product, purchased))
-          .map(createUnboughtPlantRow),
+          .map((product) => createUnboughtPlantRow(product, nameDisplay)),
       ]),
       availabilityFilter
     );

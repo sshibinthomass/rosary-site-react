@@ -138,8 +138,15 @@ export function buildAggregateRatingSummary(reviews = reviewsData) {
   };
 }
 
-export function buildOrganizationSchema({ reviews = reviewsData } = {}) {
-  const aggregateRating = buildAggregateRatingSummary(reviews);
+/**
+ * Builds the Organization/OnlineStore JSON-LD schema.
+ *
+ * `aggregateRating` is opt-in (only set `includeAggregateRating: true` on the
+ * dedicated reviews page) to avoid emitting duplicate or site-wide AggregateRating
+ * markup that triggers Search Console "Review has multiple aggregate ratings".
+ */
+export function buildOrganizationSchema({ includeAggregateRating = false, reviews = reviewsData } = {}) {
+  const aggregateRating = includeAggregateRating ? buildAggregateRatingSummary(reviews) : null;
 
   return {
     '@context': 'https://schema.org',

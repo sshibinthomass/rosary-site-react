@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { resolveImageUrl } from '../utils/imageCompressor';
 import { ACTIVE_STATUSES } from '../utils/orderStatus';
 import { buildOrderSupportMessage, buildWhatsAppLink } from '../utils/nurseryMessages';
+import { getVerifiedStoredItemName } from '../utils/productPresentation';
 
 /**
  * The order summary shared by the account page and the orders list, so the
@@ -72,10 +73,11 @@ export default function OrderCard({ order, onOrderAgain, reorderBusy }) {
       {thumbs.length > 0 && (
         <div className="mt-3.5 flex gap-2">
           {thumbs.map((item, index) => (
+            // Display-only verified name for historical order items; stored docs unchanged.
             <img
               key={`${order.id}-${item.productId ?? index}`}
               src={resolveImageUrl(item.imageUrl) || '/placeholder-plant.jpg'}
-              alt={item.name || 'Plant'}
+              alt={getVerifiedStoredItemName(item) || 'Plant'}
               loading="lazy"
               className="washed h-[54px] w-[54px] rounded-[14px] object-cover"
             />

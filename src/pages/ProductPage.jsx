@@ -21,6 +21,7 @@ import {
   buildBreadcrumbStructuredData,
   buildFaqStructuredData,
   extractProductIdFromParam,
+  formatProductTaxonomyLine,
   getProductCanonicalUrl,
   getProductDisplayName,
   getProductLongDescription,
@@ -177,9 +178,7 @@ export default function ProductPage() {
 
   const totalPrice = (price * quantity).toLocaleString('en-IN');
   const careGuide = product.careGuide || {};
-  const identityLine = [careGuide.scientificName, careGuide.family, `#${product.id}`]
-    .filter(Boolean)
-    .join(' · ');
+  const identityLine = formatProductTaxonomyLine(product, { includeId: true });
 
   // Strip markdown for plain-text description preview
   const descriptionSource = getProductLongDescription(product) || product.careGuide?.quickAnswer || '';
@@ -319,7 +318,9 @@ export default function ProductPage() {
             <h1 className="mt-3.5 font-display text-[30px] leading-tight text-[var(--text-primary)] md:text-[34px]">
               {title}
             </h1>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">{identityLine}</p>
+            {identityLine && (
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">{identityLine}</p>
+            )}
             <p className="mt-1 text-xs text-[var(--text-muted)]">{getProductVariantSummary(product)}</p>
 
             <div className="mt-4 flex flex-wrap items-center gap-3">

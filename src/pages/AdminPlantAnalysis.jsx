@@ -4,6 +4,7 @@ import { getLimitedPlants } from '../services/limitedService';
 import { getAllOrders } from '../services/orderService';
 import { getAllProducts } from '../services/productService';
 import { resolveImageUrl } from '../utils/imageCompressor';
+import { useAdminNameDisplay } from '../hooks/useAdminNameDisplay';
 import {
   buildPlantStats,
   filterOrdersForPlantAnalysis,
@@ -98,6 +99,7 @@ function getAvailabilityBadgeClass(plant) {
 }
 
 export default function AdminPlantAnalysis({ embedded = false }) {
+  const { nameDisplay } = useAdminNameDisplay();
   const [orders, setOrders] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -262,12 +264,14 @@ export default function AdminPlantAnalysis({ embedded = false }) {
     return buildPlantStats(filteredOrders, products, {
       purchaseFilter: selectedPurchaseFilter,
       availabilityFilter: selectedAvailabilityFilter,
+      nameDisplay,
     });
   }, [
     filteredOrders,
     products,
     selectedPurchaseFilter,
     selectedAvailabilityFilter,
+    nameDisplay,
     isMissingCustomRange,
     isInvalidCustomRange,
   ]);

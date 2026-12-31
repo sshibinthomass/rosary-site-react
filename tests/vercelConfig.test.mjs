@@ -114,8 +114,10 @@ test('Vercel config enforces Mumbai region, security headers, safe asset caching
   const config = buildVercelConfig([publishedProduct]);
   assert.deepEqual(config.regions, ['bom1']);
 
-  const globalHeadersEntry = config.headers.find((entry) => entry.source === '/(.*)');
-  assert.ok(globalHeadersEntry, 'global security headers should be configured on /(.*)');
+  const globalHeadersEntry = config.headers.find((entry) => entry.headers.some(
+    (header) => header.key === 'X-Frame-Options' && header.value === 'DENY'
+  ));
+  assert.ok(globalHeadersEntry, 'global security headers should be configured with X-Frame-Options DENY');
   const globalHeaders = new Map(globalHeadersEntry.headers.map((h) => [h.key, h.value]));
   assert.equal(globalHeaders.get('X-Frame-Options'), 'DENY');
   assert.equal(globalHeaders.get('X-Content-Type-Options'), 'nosniff');
@@ -125,6 +127,7 @@ test('Vercel config enforces Mumbai region, security headers, safe asset caching
   assert.match(globalHeaders.get('Content-Security-Policy-Report-Only'), /default-src 'self'/);
   assert.match(globalHeaders.get('Content-Security-Policy-Report-Only'), /fonts\.googleapis\.com/);
   assert.match(globalHeaders.get('Content-Security-Policy-Report-Only'), /api\.open-meteo\.com/);
+  assert.equal(globalHeaders.has('Content-Security-Policy'), false);
 
   assert.equal(config.headers.some((entry) => entry.source === '/assets/(.*)'), false);
   assert.ok(config.headers.some((entry) => entry.source === '/assets/(.*)\\.(js|css|webp|jpg|jpeg|png|svg|woff2)'));

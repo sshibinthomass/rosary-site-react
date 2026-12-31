@@ -28,6 +28,7 @@ export default defineConfig({
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [
           /^\/api\//,
+          /^\/__\//,
           /\.html$/,
           /^\/care(\/|$)/,
           /^\/plant\/\d+\/?$/,

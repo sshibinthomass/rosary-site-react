@@ -20,6 +20,7 @@ import {
   writeProductCache,
 } from '../utils/productCache.js';
 import { createCatalogRefreshEvent } from '../utils/catalogRefresh.js';
+import { isProductReadPermissionDenied } from '../utils/navResilience.js';
 
 let firebasePromise = null;
 async function getFirebase() {
@@ -174,7 +175,14 @@ async function getNextLimitedId() {
 export async function getLimitedById(limitedId) {
   const { db } = await getFirebase();
   const docRef = doc(db, COLLECTION_NAME, limitedId);
-  const snap = await getDoc(docRef);
+  let snap;
+  try {
+    snap = await getDoc(docRef);
+  } catch (error) {
+    // Missing/hidden limited plant: rules deny the read = not found.
+    if (isProductReadPermissionDenied(error)) return null;
+    throw error;
+  }
   if (!snap.exists()) return null;
   return { id: snap.id, ...snap.data() };
 }

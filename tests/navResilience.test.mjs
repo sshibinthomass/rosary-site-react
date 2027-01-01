@@ -16,6 +16,7 @@ import {
   buildModalLinkNavigation,
   resolveProductFetchState,
   getInstaReviewsExitAction,
+  isProductReadPermissionDenied,
 } from '../src/utils/navResilience.js';
 
 function createMemoryStorage() {
@@ -392,4 +393,16 @@ test('InstaReviewsPage uses exitStories instead of pushing /reviews links', () =
   assert.match(source, /navigate\(action\.to, \{ replace: true \}\)/);
   assert.doesNotMatch(source, /<Link[^>]*to="\/reviews"/);
   assert.doesNotMatch(source, /navigate\(fromPath\)/);
+});
+
+test('missing/hidden plant permission-denied is not-found, other errors are not', () => {
+  assert.equal(isProductReadPermissionDenied({ code: 'permission-denied' }), true);
+  assert.equal(isProductReadPermissionDenied({ code: 'firestore/permission-denied' }), true);
+  assert.equal(isProductReadPermissionDenied({ code: 'unavailable' }), false);
+  assert.equal(isProductReadPermissionDenied(new Error('offline')), false);
+  assert.equal(isProductReadPermissionDenied(null), false);
+  const productService = fs.readFileSync('src/services/productService.js', 'utf8');
+  assert.match(productService, /isProductReadPermissionDenied\(docResult\.reason\)\) return null/);
+  const limitedService = fs.readFileSync('src/services/limitedService.js', 'utf8');
+  assert.match(limitedService, /isProductReadPermissionDenied\(error\)\) return null/);
 });

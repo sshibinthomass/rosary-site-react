@@ -339,3 +339,15 @@ export function getInstaReviewsExitAction({
 
   return { type: 'replace', to: candidateFrom };
 }
+
+/**
+ * Firestore rules only allow reading a product doc when it exists and is
+ * available (`resource.data.available == true`), so a missing or hidden
+ * plant rejects with permission-denied instead of returning a non-existent
+ * snapshot. That is a true "not found" for a public visitor, not a
+ * connection error worth a Retry button.
+ */
+export function isProductReadPermissionDenied(error) {
+  const code = typeof error?.code === 'string' ? error.code.trim() : '';
+  return code === 'permission-denied' || code === 'firestore/permission-denied';
+}

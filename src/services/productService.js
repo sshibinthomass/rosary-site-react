@@ -22,6 +22,7 @@ import {
   writeProductCache,
 } from '../utils/productCache.js';
 import { createCatalogRefreshEvent } from '../utils/catalogRefresh.js';
+import { isProductReadPermissionDenied } from '../utils/navResilience.js';
 
 let firebasePromise = null;
 async function getFirebase() {
@@ -481,6 +482,9 @@ export async function getProductById(productId) {
     }
 
     if (docResult.status === 'rejected') {
+      // Missing/hidden plant: rules deny the read. Publicly that is
+      // "Plant Not Found", not a connection error.
+      if (isProductReadPermissionDenied(docResult.reason)) return null;
       throw docResult.reason;
     }
 

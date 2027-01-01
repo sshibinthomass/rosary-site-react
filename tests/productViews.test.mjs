@@ -40,6 +40,15 @@ test('getProductGalleryImages expands local primary plants with available views 
     { src: '/sale_plants/44.jpg?v=20270101b', label: 'Front' },
     { src: '/sale_plants/views/44-top.jpg?v=20270101b', label: 'Top' },
   ]);
+
+  for (const id of ['81', '83', '84', '92', '137', '150', '152', '153', '154', '183', '190', '198', '218', '264', '268', '269']) {
+    const gallery = getProductGalleryImages({ id, imageUrl: `/sale_plants/${id}.jpg` });
+    assert.deepEqual(gallery, [
+      { src: `/sale_plants/${id}.jpg?v=20270101b`, label: 'Best' },
+      { src: `/sale_plants/views/${id}-front.jpg?v=20270101b`, label: 'Front' },
+      { src: `/sale_plants/views/${id}-top.jpg?v=20270101b`, label: 'Top' },
+    ]);
+  }
 });
 
 test('getProductGalleryImages does not append extra views to plants without extras or custom Firebase galleries', () => {

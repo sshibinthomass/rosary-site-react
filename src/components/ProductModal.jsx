@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { CURRENCY } from '../config/constants';
-import { resolveImageUrl } from '../utils/imageCompressor';
+import { getProductGalleryImages } from '../utils/productViews';
 import { getStorefrontProductTitle } from '../utils/productPresentation';
 import { getProductRelatedSeoLinks } from '../utils/contentHubs';
 import { useSettings } from '../context/SettingsContext';
 import SEO from './SEO';
-import Icon from './Icon';
+import PlantViewThumbnails from './PlantViewThumbnails';
 import ProductCareSignals, {
   OnTheBenchRail,
   RelatedPillRow,
@@ -82,11 +82,9 @@ export default function ProductModal({ product, isOpen, onClose, onAddToCart, in
 
   if (!isOpen || !product) return null;
 
-  const imageList = (
-    Array.isArray(product?.imageUrls) && product.imageUrls.length > 0
-      ? product.imageUrls
-      : [product?.imageUrl || '/placeholder-plant.jpg']
-  ).map(resolveImageUrl);
+  const galleryImages = getProductGalleryImages(product);
+  const imageList = galleryImages.map((item) => item.src);
+  const safeActiveIndex = activeImageIndex < galleryImages.length ? activeImageIndex : 0;
 
   const hasMultipleImages = imageList.length > 1;
 
@@ -94,9 +92,6 @@ export default function ProductModal({ product, isOpen, onClose, onAddToCart, in
     if (!hasMultipleImages) return;
     setActiveImageIndex((prev) => (prev + direction + imageList.length) % imageList.length);
   };
-
-  const handleNextImage = () => stepImage(1);
-  const handlePrevImage = () => stepImage(-1);
 
   const handleTouchStart = (event) => {
     touchStartX.current = event.changedTouches[0]?.clientX ?? null;
@@ -158,27 +153,39 @@ export default function ProductModal({ product, isOpen, onClose, onAddToCart, in
         className="relative flex h-full w-full max-w-none flex-col overflow-hidden bg-[var(--bg-primary)] animate-slide-up shadow-[var(--shadow-lifted)] md:h-[88vh] md:max-h-[860px] md:max-w-2xl md:rounded-[28px]"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Floating back & wishlist controls (stay pinned while scrolling) */}
+        <div className="pointer-events-none absolute inset-x-4 top-[calc(0.875rem+env(safe-area-inset-top,0px))] z-30 flex items-center justify-between md:top-3.5">
+          <div className="pointer-events-auto">
+            <RoundButton
+              icon="chevron-left"
+              label="Close"
+              tone="surface"
+              size="lg"
+              onClick={onClose}
+              className="!bg-[var(--bg-tertiary)]/90 border border-[var(--border-color)] shadow-[var(--shadow-medium)] backdrop-blur-md"
+            />
+          </div>
+          <div className="pointer-events-auto">
+            <RoundButton
+              icon="heart"
+              label={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
+              tone="surface"
+              size="lg"
+              filled={inWishlist}
+              onClick={() => onToggleWishlist && onToggleWishlist(product)}
+              className={`!bg-[var(--bg-tertiary)]/90 border border-[var(--border-color)] shadow-[var(--shadow-medium)] backdrop-blur-md ${inWishlist ? '!text-[var(--color-accent-700)] dark:!text-[var(--color-accent-400)]' : ''}`}
+            />
+          </div>
+        </div>
+
         <div ref={detailsRef} className="flex-1 overflow-y-auto">
           {/* Gallery */}
           <div className="relative" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
             <img
-              src={imageList[activeImageIndex]}
+              src={imageList[safeActiveIndex]}
               alt={`${title} - ${category || 'Plant'} from Rosary Plant House`}
-              className={`washed h-[300px] w-full object-cover sm:h-[380px] ${inStock ? '' : 'opacity-60'}`}
+              className={`washed aspect-square w-full object-cover ${inStock ? '' : 'opacity-60'}`}
             />
-
-            <div className="absolute inset-x-4 top-3.5 flex items-center justify-between">
-              <RoundButton icon="chevron-left" label="Close" tone="light" size="lg" onClick={onClose} />
-              <RoundButton
-                icon="heart"
-                label={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
-                tone="light"
-                size="lg"
-                filled={inWishlist}
-                onClick={() => onToggleWishlist && onToggleWishlist(product)}
-                className={inWishlist ? 'text-[var(--color-accent-700)]' : ''}
-              />
-            </div>
 
             {!inStock && (
               <span className="absolute bottom-10 left-4 rounded-full bg-[var(--bg-secondary)] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
@@ -188,32 +195,22 @@ export default function ProductModal({ product, isOpen, onClose, onAddToCart, in
 
             {hasMultipleImages && (
               <>
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); handlePrevImage(); }}
-                  aria-label="Previous photo"
-                  className="absolute inset-y-0 left-0 hidden w-12 items-center justify-center text-[#f9f4ed] transition-colors hover:bg-black/15 sm:flex"
-                >
-                  <Icon name="chevron-left" className="h-6 w-6" />
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); handleNextImage(); }}
-                  aria-label="Next photo"
-                  className="absolute inset-y-0 right-0 hidden w-12 items-center justify-center text-[#f9f4ed] transition-colors hover:bg-black/15 sm:flex"
-                >
-                  <Icon name="chevron-right" className="h-6 w-6" />
-                </button>
-                <div className="absolute inset-x-0 bottom-3.5 flex justify-center gap-1.5">
-                  {imageList.map((src, index) => (
+                <PlantViewThumbnails
+                  images={galleryImages}
+                  activeIndex={safeActiveIndex}
+                  onSelect={setActiveImageIndex}
+                  title={title}
+                />
+                <div className="absolute inset-x-0 bottom-9 z-10 flex justify-center gap-1.5 sm:bottom-10">
+                  {galleryImages.map((item, index) => (
                     <button
-                      key={src + index}
+                      key={item.src + index}
                       type="button"
                       onClick={(e) => { e.stopPropagation(); setActiveImageIndex(index); }}
-                      aria-label={`Show photo ${index + 1}`}
-                      aria-current={index === activeImageIndex}
+                      aria-label={item.label ? `Show ${item.label} view` : `Show photo ${index + 1}`}
+                      aria-current={index === safeActiveIndex}
                       className={`h-[5px] rounded-full transition-all ${
-                        index === activeImageIndex ? 'w-[22px] bg-[#f9f4ed]' : 'w-[5px] bg-[#f9f4ed]/55'
+                        index === safeActiveIndex ? 'w-[22px] bg-[#f9f4ed]' : 'w-[5px] bg-[#f9f4ed]/55'
                       }`}
                     />
                   ))}
@@ -224,25 +221,6 @@ export default function ProductModal({ product, isOpen, onClose, onAddToCart, in
 
           {/* Body sheet */}
           <div className="relative -mt-7 rounded-t-[28px] bg-[var(--bg-primary)] px-5 pb-6 pt-6">
-            {hasMultipleImages && (
-              <div className="no-scrollbar mb-4 hidden gap-2 overflow-x-auto md:flex">
-                {imageList.map((src, index) => (
-                  <button
-                    key={`thumb-${src}-${index}`}
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); setActiveImageIndex(index); }}
-                    aria-label={`Show photo ${index + 1}`}
-                    className={`h-16 w-16 shrink-0 overflow-hidden rounded-2xl transition-opacity ${
-                      index === activeImageIndex
-                        ? 'ring-2 ring-[var(--color-terracotta)]'
-                        : 'opacity-60 hover:opacity-100'
-                    }`}
-                  >
-                    <img src={src} alt={`${title} thumbnail ${index + 1}`} className="h-full w-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
 
             {category && (
               <Link

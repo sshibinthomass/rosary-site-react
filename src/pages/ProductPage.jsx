@@ -5,10 +5,10 @@ import { getLimitedById } from '../services/limitedService';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { useSettings } from '../context/SettingsContext';
-import { resolveImageUrl } from '../utils/imageCompressor';
+import { getProductGalleryImages } from '../utils/productViews';
 import { CURRENCY } from '../config/constants';
 import SEO from '../components/SEO';
-import Icon from '../components/Icon';
+import PlantViewThumbnails from '../components/PlantViewThumbnails';
 import ProductCareDetails from '../components/ProductCareDetails';
 import ProductCareSignals, {
   OnTheBenchRail,
@@ -102,11 +102,9 @@ export default function ProductPage() {
   const cartLineTotal = cartLine ? (cartLine.price || price) * cartQuantity : 0;
   const inWish = product ? isInWishlist(product.id) : false;
 
-  const imageList = product ? (
-    Array.isArray(product.imageUrls) && product.imageUrls.length > 0
-      ? product.imageUrls
-      : [product.imageUrl || '/placeholder-plant.jpg']
-  ).map(resolveImageUrl) : [];
+  const galleryImages = getProductGalleryImages(product);
+  const imageList = galleryImages.map((item) => item.src);
+  const safeActiveIndex = activeImageIndex < galleryImages.length ? activeImageIndex : 0;
 
   const handleAddToCart = useCallback(() => {
     if (!inStock || !product) return;
@@ -215,6 +213,31 @@ export default function ProductPage() {
       />
 
       <div className="-mx-4 -mt-5 md:mx-0 md:mt-0">
+        {/* Mobile floating back & wishlist controls (stay pinned below sticky header while scrolling) */}
+        <div className="pointer-events-none sticky top-[60px] z-30 -mb-[58px] flex items-center justify-between px-4 pt-3.5 md:hidden">
+          <div className="pointer-events-auto">
+            <RoundButton
+              icon="chevron-left"
+              label="Go back"
+              tone="surface"
+              size="lg"
+              onClick={goBack}
+              className="!bg-[var(--bg-tertiary)]/90 border border-[var(--border-color)] shadow-[var(--shadow-medium)] backdrop-blur-md"
+            />
+          </div>
+          <div className="pointer-events-auto">
+            <RoundButton
+              icon="heart"
+              label={inWish ? 'Remove from wishlist' : 'Add to wishlist'}
+              tone="surface"
+              size="lg"
+              filled={inWish}
+              onClick={handleToggleWishlist}
+              className={`!bg-[var(--bg-tertiary)]/90 border border-[var(--border-color)] shadow-[var(--shadow-medium)] backdrop-blur-md ${inWish ? '!text-[var(--color-accent-700)] dark:!text-[var(--color-accent-400)]' : ''}`}
+            />
+          </div>
+        </div>
+
         <div className="md:grid md:grid-cols-12 md:items-start md:gap-8">
           {/* Gallery */}
           <div className="md:col-span-6 md:sticky md:top-24">
@@ -224,25 +247,36 @@ export default function ProductPage() {
               onTouchEnd={handleTouchEnd}
             >
               <img
-                src={imageList[activeImageIndex]}
+                src={imageList[safeActiveIndex]}
                 alt={`${title} - ${publicCategory} from Rosary Plant House`}
-                className={`washed h-[320px] w-full object-cover sm:h-[420px] md:aspect-square md:h-auto ${inStock ? '' : 'opacity-60'}`}
+                className={`washed aspect-square w-full object-cover ${inStock ? '' : 'opacity-60'}`}
                 fetchPriority="high"
                 width="800"
                 height="800"
               />
 
-              <div className="absolute inset-x-4 top-3.5 z-20 flex items-center justify-between">
-                <RoundButton icon="chevron-left" label="Go back" tone="light" size="lg" onClick={goBack} />
-                <RoundButton
-                  icon="heart"
-                  label={inWish ? 'Remove from wishlist' : 'Add to wishlist'}
-                  tone="light"
-                  size="lg"
-                  filled={inWish}
-                  onClick={handleToggleWishlist}
-                  className={inWish ? 'text-[var(--color-accent-700)]' : ''}
-                />
+              <div className="pointer-events-none absolute inset-x-4 top-3.5 z-20 hidden items-center justify-between md:flex">
+                <div className="pointer-events-auto">
+                  <RoundButton
+                    icon="chevron-left"
+                    label="Go back"
+                    tone="surface"
+                    size="lg"
+                    onClick={goBack}
+                    className="!bg-[var(--bg-tertiary)]/90 border border-[var(--border-color)] shadow-[var(--shadow-medium)] backdrop-blur-md"
+                  />
+                </div>
+                <div className="pointer-events-auto">
+                  <RoundButton
+                    icon="heart"
+                    label={inWish ? 'Remove from wishlist' : 'Add to wishlist'}
+                    tone="surface"
+                    size="lg"
+                    filled={inWish}
+                    onClick={handleToggleWishlist}
+                    className={`!bg-[var(--bg-tertiary)]/90 border border-[var(--border-color)] shadow-[var(--shadow-medium)] backdrop-blur-md ${inWish ? '!text-[var(--color-accent-700)] dark:!text-[var(--color-accent-400)]' : ''}`}
+                  />
+                </div>
               </div>
 
               {!inStock && (
@@ -251,34 +285,25 @@ export default function ProductPage() {
                 </span>
               )}
 
-              {imageList.length > 1 && (
+              {galleryImages.length > 1 && (
                 <>
-                  <button
-                    type="button"
-                    onClick={() => stepImage(-1)}
-                    aria-label="Previous photo"
-                    className="absolute inset-y-0 left-0 z-10 hidden w-12 items-center justify-center text-[#f9f4ed] transition-colors hover:bg-black/15 sm:flex"
-                  >
-                    <Icon name="chevron-left" className="h-6 w-6" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => stepImage(1)}
-                    aria-label="Next photo"
-                    className="absolute inset-y-0 right-0 z-10 hidden w-12 items-center justify-center text-[#f9f4ed] transition-colors hover:bg-black/15 sm:flex"
-                  >
-                    <Icon name="chevron-right" className="h-6 w-6" />
-                  </button>
-                  <div className="absolute inset-x-0 bottom-3.5 z-10 flex justify-center gap-1.5">
-                    {imageList.map((src, index) => (
+                  <PlantViewThumbnails
+                    images={galleryImages}
+                    activeIndex={safeActiveIndex}
+                    onSelect={setActiveImageIndex}
+                    title={title}
+                    className="md:bottom-4"
+                  />
+                  <div className="absolute inset-x-0 bottom-9 z-10 flex justify-center gap-1.5 md:bottom-3.5">
+                    {galleryImages.map((item, index) => (
                       <button
-                        key={src + index}
+                        key={item.src + index}
                         type="button"
                         onClick={() => setActiveImageIndex(index)}
-                        aria-label={`Show photo ${index + 1}`}
-                        aria-current={index === activeImageIndex}
+                        aria-label={item.label ? `Show ${item.label} view` : `Show photo ${index + 1}`}
+                        aria-current={index === safeActiveIndex}
                         className={`h-[5px] rounded-full transition-all ${
-                          index === activeImageIndex ? 'w-[22px] bg-[#f9f4ed]' : 'w-[5px] bg-[#f9f4ed]/55'
+                          index === safeActiveIndex ? 'w-[22px] bg-[#f9f4ed]' : 'w-[5px] bg-[#f9f4ed]/55'
                         }`}
                       />
                     ))}
@@ -286,32 +311,6 @@ export default function ProductPage() {
                 </>
               )}
             </div>
-
-            {imageList.length > 1 && (
-              <div className="no-scrollbar mt-3 hidden gap-2 overflow-x-auto md:flex">
-                {imageList.map((src, index) => (
-                  <button
-                    key={`thumb-${src}-${index}`}
-                    type="button"
-                    onClick={() => setActiveImageIndex(index)}
-                    aria-label={`Show photo ${index + 1}`}
-                    className={`h-16 w-16 shrink-0 overflow-hidden rounded-2xl transition-opacity ${
-                      index === activeImageIndex
-                        ? 'ring-2 ring-[var(--color-terracotta)]'
-                        : 'opacity-60 hover:opacity-100'
-                    }`}
-                  >
-                    <img
-                      src={src}
-                      alt={`${title} thumbnail ${index + 1}`}
-                      width="64"
-                      height="64"
-                      className="h-full w-full object-cover"
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
 
           {/* Primary details & desktop buy box */}

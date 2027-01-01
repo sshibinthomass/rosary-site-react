@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { memo, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import SEO from '../components/SEO';
@@ -11,6 +11,13 @@ import { buildPlantAdviceMessage, buildWhatsAppLink } from '../utils/nurseryMess
 import { getStorefrontProductTitle } from '../utils/productPresentation';
 import { matchesShopSearch } from '../utils/shopSearch';
 import { mergeProductWithLocalEnrichment } from '../utils/productSeo';
+import {
+  createLatestRequestGuard,
+  mergeAllShopProducts,
+  normalizeLimitedCatalogItems,
+  observeLoadMoreSentinel,
+  shouldShowShopSkeleton,
+} from '../utils/shopLoadState';
 
 const BATCH_SIZE = 24;
 const SMART_SEARCH_EXAMPLES = Object.freeze([
@@ -135,150 +142,16 @@ function sortProducts(products, sortId) {
   return sorted.sort((a, b) => getSortableProductId(a) - getSortableProductId(b));
 }
 
-export default function ShopPage() {
-  const { categoryName } = useParams();
-  const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { cart, cartCount, cartTotal } = useCart();
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  const urlSearchQuery = searchParams.get('q') || '';
-  const [searchQuery, setSearchQueryValue] = useState(urlSearchQuery);
-  const [quickFilterId, setQuickFilterId] = useState('all');
-  const [sortId, setSortId] = useState(SORT_OPTIONS[0].id);
-
-  const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
-  const loadMoreRef = useRef(null);
-  const searchEnrichmentPromiseRef = useRef(null);
-  const [searchEnrichmentById, setSearchEnrichmentById] = useState(null);
+const ShopSearchSection = memo(function ShopSearchSection({ searchQuery, setSearchQuery }) {
   const [typewriterHint, setTypewriterHint] = useState({ index: 0, charCount: 0, deleting: false });
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
-  // Determine selected category from URL or default to 'All'
-  const selectedCategory = categoryName || 'All';
-  const isCategoryPage = selectedCategory !== 'All';
-  const shopCanonicalUrl = isCategoryPage
-    ? `https://rosaryplanthouse.com/category/${encodeURIComponent(selectedCategory)}`
-    : 'https://rosaryplanthouse.com/shop';
-  const shopSeoTitle = isCategoryPage ? `${selectedCategory} Plants` : 'Shop Plants';
-  const shopDescription = isCategoryPage
-    ? `Browse current ${selectedCategory} plants available from Rosary Plant House.`
-    : 'Search current succulents, cacti, indoor plants and limited drops from Rosary Plant House.';
-  const shopHeroBackground = SHOP_CATEGORY_BACKGROUNDS[selectedCategory] || SHOP_CATEGORY_BACKGROUNDS['Others'];
-  // Painted behind the band so the photograph is there before the lazy image decodes.
-  const shopHeroStyle = {
-    backgroundImage: `url(${shopHeroBackground})`,
-    backgroundPosition: 'center',
-    backgroundSize: 'cover',
-  };
   const activeTypewriterExample = SMART_SEARCH_EXAMPLES[typewriterHint.index] || SMART_SEARCH_EXAMPLES[0];
   const animatedSearchPlaceholder = searchQuery.trim()
     ? SEARCH_PLACEHOLDER
     : prefersReducedMotion
       ? `Try ${SMART_SEARCH_EXAMPLES[0]}`
       : `Try ${activeTypewriterExample.slice(0, typewriterHint.charCount)}|`;
-
-  // The typed search lives in ?q= so the home page spot rows can link straight to a result list.
-  const setSearchQuery = useCallback((value) => {
-    const nextQuery = typeof value === 'string' ? value : '';
-    setSearchQueryValue(nextQuery);
-    setSearchParams((previousParams) => {
-      const nextParams = new URLSearchParams(previousParams);
-      if (nextQuery.trim()) {
-        nextParams.set('q', nextQuery);
-      } else {
-        nextParams.delete('q');
-      }
-      return nextParams;
-    }, { replace: true, state: { preventScroll: true } });
-  }, [setSearchParams]);
-
-  useEffect(() => {
-    setSearchQueryValue((currentQuery) => (currentQuery === urlSearchQuery ? currentQuery : urlSearchQuery));
-  }, [urlSearchQuery]);
-
-  const loadProducts = useCallback(async () => {
-    setLoading(true);
-    try {
-      if (selectedCategory === 'Limited') {
-        const { getLimitedPlants } = await loadLimitedService();
-        const limited = await getLimitedPlants();
-        setProducts((limited || []).map((item) => ({
-          ...item,
-          category: item.category || 'Limited'
-        })));
-        return;
-      }
-
-      // The whole catalogue, in one cached read. A paged first fetch would come
-      // back in Firestore's lexicographic id order ("99" before "313"), so it
-      // can neither be sorted nor counted honestly, and the full list is needed
-      // for search, filters and the result count anyway.
-      if (selectedCategory !== 'All') {
-        const { getProducts } = await loadProductService();
-        const categoryProducts = await getProducts(selectedCategory);
-        setProducts(categoryProducts || []);
-        return;
-      }
-
-      const [{ getLimitedPlants }, { getProducts }] = await Promise.all([
-        loadLimitedService(),
-        loadProductService()
-      ]);
-      const [limited, normal] = await Promise.all([
-        getLimitedPlants(),
-        getProducts(null)
-      ]);
-
-      const limitedWithCategory = (limited || []).map((item) => ({
-        ...item,
-        category: item.category || 'Limited'
-      }));
-
-      setProducts([...limitedWithCategory, ...(normal || [])]);
-    } catch (error) {
-      console.error('Error loading products:', error);
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedCategory]);
-
-  const loadSearchEnrichment = useCallback(() => {
-    if (searchEnrichmentById) return Promise.resolve(searchEnrichmentById);
-    if (searchEnrichmentPromiseRef.current) return searchEnrichmentPromiseRef.current;
-    if (typeof fetch !== 'function') return Promise.resolve(null);
-
-    searchEnrichmentPromiseRef.current = fetch('/product-seo-index.json', { cache: 'force-cache' })
-      .then((response) => (response.ok ? response.json() : []))
-      .then((localProducts) => {
-        const localProductsById = new Map(
-          (Array.isArray(localProducts) ? localProducts : [])
-            .filter((product) => product?.id)
-            .map((product) => [String(product.id), product])
-        );
-        setSearchEnrichmentById(localProductsById);
-        return localProductsById;
-      })
-      .catch((error) => {
-        console.warn('Could not load local product search enrichment:', error);
-        searchEnrichmentPromiseRef.current = null;
-        return null;
-      });
-
-    return searchEnrichmentPromiseRef.current;
-  }, [searchEnrichmentById]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-
-    const handleCatalogRefresh = () => {
-      loadProducts();
-    };
-
-    window.addEventListener(CATALOG_REFRESH_EVENT, handleCatalogRefresh);
-    return () => window.removeEventListener(CATALOG_REFRESH_EVENT, handleCatalogRefresh);
-  }, [loadProducts]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
@@ -334,6 +207,246 @@ export default function ShopPage() {
     return () => window.clearTimeout(timeoutId);
   }, [activeTypewriterExample.length, prefersReducedMotion, searchQuery, typewriterHint]);
 
+  return (
+    <section className="pt-5">
+      <div className="relative flex items-center">
+        <Icon name="search" className="pointer-events-none absolute left-4 h-[18px] w-[18px] text-[var(--text-secondary)]" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder={animatedSearchPlaceholder}
+          aria-label="Search plants by name or category, care need, or budget"
+          className="input h-12 pl-11 pr-12 text-base md:text-sm"
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => setSearchQuery('')}
+            className="absolute right-3 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--bg-secondary)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+            aria-label="Clear search"
+          >
+            <Icon name="x" className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]" aria-label="Smart search examples">
+        <span className="font-bold text-[var(--text-primary)]">Try:</span>
+        {SMART_SEARCH_EXAMPLES.map((example) => (
+          <button
+            key={example}
+            type="button"
+            onClick={() => setSearchQuery(example)}
+            className="chip"
+          >
+            {example}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+});
+
+export default function ShopPage() {
+  const { categoryName } = useParams();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { cart, cartCount, cartTotal } = useCart();
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const urlSearchQuery = searchParams.get('q') || '';
+  const [searchQuery, setSearchQueryValue] = useState(urlSearchQuery);
+  const [quickFilterId, setQuickFilterId] = useState('all');
+  const [sortId, setSortId] = useState(SORT_OPTIONS[0].id);
+
+  const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
+  const [sentinelNode, setSentinelNode] = useState(null);
+  const searchEnrichmentPromiseRef = useRef(null);
+  const [searchEnrichmentById, setSearchEnrichmentById] = useState(null);
+  const requestGuard = useMemo(() => createLatestRequestGuard(), []);
+  const loadedCategoryRef = useRef(null);
+  const productsCountRef = useRef(0);
+
+  useEffect(() => {
+    productsCountRef.current = products.length;
+  }, [products.length]);
+
+  // Determine selected category from URL or default to 'All'
+  const selectedCategory = categoryName || 'All';
+  const isCategoryPage = selectedCategory !== 'All';
+  const shopCanonicalUrl = isCategoryPage
+    ? `https://rosaryplanthouse.com/category/${encodeURIComponent(selectedCategory)}`
+    : 'https://rosaryplanthouse.com/shop';
+  const shopSeoTitle = isCategoryPage ? `${selectedCategory} Plants` : 'Shop Plants';
+  const shopDescription = isCategoryPage
+    ? `Browse current ${selectedCategory} plants available from Rosary Plant House.`
+    : 'Search current succulents, cacti, indoor plants and limited drops from Rosary Plant House.';
+  const shopHeroBackground = SHOP_CATEGORY_BACKGROUNDS[selectedCategory] || SHOP_CATEGORY_BACKGROUNDS['Others'];
+  // Painted behind the band so the photograph is there before the lazy image decodes.
+  const shopHeroStyle = {
+    backgroundImage: `url(${shopHeroBackground})`,
+    backgroundPosition: 'center',
+    backgroundSize: 'cover',
+  };
+
+  // The typed search lives in ?q= so the home page spot rows can link straight to a result list.
+  const setSearchQuery = useCallback((value) => {
+    const nextQuery = typeof value === 'string' ? value : '';
+    setSearchQueryValue(nextQuery);
+    setSearchParams((previousParams) => {
+      const nextParams = new URLSearchParams(previousParams);
+      if (nextQuery.trim()) {
+        nextParams.set('q', nextQuery);
+      } else {
+        nextParams.delete('q');
+      }
+      return nextParams;
+    }, { replace: true, state: { preventScroll: true } });
+  }, [setSearchParams]);
+
+  useEffect(() => {
+    setSearchQueryValue((currentQuery) => (currentQuery === urlSearchQuery ? currentQuery : urlSearchQuery));
+  }, [urlSearchQuery]);
+
+  const loadProducts = useCallback(async ({ silent = false, forceRevalidate = false } = {}) => {
+    const requestId = requestGuard.next();
+    const hasDisplayedForCategory =
+      loadedCategoryRef.current === selectedCategory && productsCountRef.current > 0;
+
+    if (shouldShowShopSkeleton({ hasDisplayedProducts: hasDisplayedForCategory, silent })) {
+      setLoading(true);
+    }
+
+    try {
+      if (selectedCategory === 'Limited') {
+        const { getLimitedPlants } = await loadLimitedService();
+        const limited = await getLimitedPlants({ forceRevalidate });
+        if (!requestGuard.isCurrent(requestId)) return;
+        loadedCategoryRef.current = selectedCategory;
+        setProducts(normalizeLimitedCatalogItems(limited));
+        return;
+      }
+
+      // The whole catalogue, in one cached read. A paged first fetch would come
+      // back in Firestore's lexicographic id order ("99" before "313"), so it
+      // can neither be sorted nor counted honestly, and the full list is needed
+      // for search, filters and the result count anyway.
+      if (selectedCategory !== 'All') {
+        const { getProducts } = await loadProductService();
+        const categoryProducts = await getProducts(selectedCategory, { forceRevalidate });
+        if (!requestGuard.isCurrent(requestId)) return;
+        loadedCategoryRef.current = selectedCategory;
+        setProducts(categoryProducts || []);
+        return;
+      }
+
+      let normalItems = null;
+      let limitedItems = null;
+      let normalSettled = false;
+      let limitedSettled = false;
+
+      // Start both fetches concurrently and attach the limited handler first so
+      // when both hit cache they resolve into a single state update, while a
+      // slow or failing limited fetch never blocks or empties normal plants.
+      const limitedTask = loadLimitedService()
+        .then(({ getLimitedPlants }) => getLimitedPlants({ forceRevalidate }))
+        .then((limited) => {
+          limitedItems = normalizeLimitedCatalogItems(limited);
+          limitedSettled = true;
+          if (!requestGuard.isCurrent(requestId)) return;
+          if (normalSettled && Array.isArray(normalItems)) {
+            loadedCategoryRef.current = selectedCategory;
+            setProducts(
+              mergeAllShopProducts({
+                normalProducts: normalItems,
+                limitedProducts: limitedItems,
+              })
+            );
+          }
+        })
+        .catch((error) => {
+          limitedSettled = true;
+          console.warn('Error loading limited plants:', error);
+        });
+
+      const normalTask = loadProductService()
+        .then(({ getProducts }) => getProducts(null, { forceRevalidate }))
+        .then((normal) => {
+          normalItems = normal || [];
+          normalSettled = true;
+          if (!requestGuard.isCurrent(requestId)) return;
+          loadedCategoryRef.current = selectedCategory;
+          setProducts((previousProducts) =>
+            mergeAllShopProducts({
+              normalProducts: normalItems,
+              limitedProducts: limitedSettled ? limitedItems : null,
+              previousProducts,
+              preservePreviousLimited: hasDisplayedForCategory,
+            })
+          );
+          setLoading(false);
+        })
+        .catch((error) => {
+          normalSettled = true;
+          console.error('Error loading products:', error);
+        });
+
+      await Promise.allSettled([limitedTask, normalTask]);
+
+      if (!requestGuard.isCurrent(requestId)) return;
+      if (!Array.isArray(normalItems) && Array.isArray(limitedItems) && !hasDisplayedForCategory) {
+        loadedCategoryRef.current = selectedCategory;
+        setProducts(limitedItems);
+      }
+    } catch (error) {
+      console.error('Error loading products:', error);
+    } finally {
+      if (requestGuard.isCurrent(requestId)) {
+        setLoading(false);
+      }
+    }
+  }, [requestGuard, selectedCategory]);
+
+  const loadSearchEnrichment = useCallback(() => {
+    if (searchEnrichmentById) return Promise.resolve(searchEnrichmentById);
+    if (searchEnrichmentPromiseRef.current) return searchEnrichmentPromiseRef.current;
+    if (typeof fetch !== 'function') return Promise.resolve(null);
+
+    searchEnrichmentPromiseRef.current = fetch('/product-seo-index.json', { cache: 'force-cache' })
+      .then((response) => (response.ok ? response.json() : []))
+      .then((localProducts) => {
+        const localProductsById = new Map(
+          (Array.isArray(localProducts) ? localProducts : [])
+            .filter((product) => product?.id)
+            .map((product) => [String(product.id), product])
+        );
+        setSearchEnrichmentById(localProductsById);
+        return localProductsById;
+      })
+      .catch((error) => {
+        console.warn('Could not load local product search enrichment:', error);
+        searchEnrichmentPromiseRef.current = null;
+        return null;
+      });
+
+    return searchEnrichmentPromiseRef.current;
+  }, [searchEnrichmentById]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+
+    const handleCatalogRefresh = (event) => {
+      const reason = event?.detail?.reason;
+      const forceRevalidate = reason === 'resume' || reason === 'app-active';
+      loadProducts({ silent: true, forceRevalidate });
+    };
+
+    window.addEventListener(CATALOG_REFRESH_EVENT, handleCatalogRefresh);
+    return () => window.removeEventListener(CATALOG_REFRESH_EVENT, handleCatalogRefresh);
+  }, [loadProducts]);
+
   // Load products when category changes
   useEffect(() => {
     let frameId = null;
@@ -345,7 +458,7 @@ export default function ShopPage() {
     const startLoadingProducts = () => {
       if (cancelled || started) return;
       started = true;
-      loadProducts();
+      loadProducts({ silent: false });
     };
 
     if (typeof window !== 'undefined' && 'requestAnimationFrame' in window) {
@@ -364,11 +477,12 @@ export default function ShopPage() {
     setVisibleCount(BATCH_SIZE);
     return () => {
       cancelled = true;
+      requestGuard.invalidate();
       if (frameId !== null) window.cancelAnimationFrame(frameId);
       if (timeoutId !== null) window.clearTimeout(timeoutId);
       if (fallbackId !== null) window.clearTimeout(fallbackId);
     };
-  }, [loadProducts]);
+  }, [loadProducts, requestGuard]);
 
   const activeQuickFilter = QUICK_FILTERS.find((filter) => filter.id === quickFilterId) || null;
 
@@ -454,23 +568,19 @@ export default function ShopPage() {
   const visibleProducts = useMemo(() => sortedProducts.slice(0, visibleCount), [sortedProducts, visibleCount]);
   const hasMore = visibleCount < sortedProducts.length;
 
-  // IntersectionObserver for infinite scroll
+  const handleLoadMore = useCallback(() => {
+    setVisibleCount((prev) => Math.min(prev + BATCH_SIZE, sortedProducts.length));
+  }, [sortedProducts.length]);
+
+  // IntersectionObserver for infinite scroll using callback-ref sentinel state
+  // so remounted sentinel nodes are always observed cleanly.
   useEffect(() => {
-    const sentinel = loadMoreRef.current;
-    if (!sentinel) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasMore) {
-          setVisibleCount((prev) => Math.min(prev + BATCH_SIZE, sortedProducts.length));
-        }
-      },
-      { rootMargin: '200px' }
-    );
-
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [hasMore, sortedProducts.length]);
+    return observeLoadMoreSentinel({
+      node: sentinelNode,
+      hasMore,
+      onLoadMore: handleLoadMore,
+    });
+  }, [sentinelNode, hasMore, handleLoadMore, visibleCount]);
 
   const homeSchema = {
     "@context": "https://schema.org",
@@ -544,43 +654,7 @@ export default function ShopPage() {
       </section>
 
       {/* Search */}
-      <section className="pt-5">
-        <div className="relative flex items-center">
-          <Icon name="search" className="pointer-events-none absolute left-4 h-[18px] w-[18px] text-[var(--text-secondary)]" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={animatedSearchPlaceholder}
-            aria-label="Search plants by name or category, care need, or budget"
-            className="input h-12 pl-11 pr-12 text-base md:text-sm"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              className="absolute right-3 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--bg-secondary)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-              aria-label="Clear search"
-            >
-              <Icon name="x" className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]" aria-label="Smart search examples">
-          <span className="font-bold text-[var(--text-primary)]">Try:</span>
-          {SMART_SEARCH_EXAMPLES.map((example) => (
-            <button
-              key={example}
-              type="button"
-              onClick={() => setSearchQuery(example)}
-              className="chip"
-            >
-              {example}
-            </button>
-          ))}
-        </div>
-      </section>
+      <ShopSearchSection searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
 
       {/* Result line, sort and quick filters */}
       <section className="pt-4">
@@ -725,12 +799,18 @@ export default function ShopPage() {
               ))}
             </div>
 
-            {/* Infinite scroll sentinel */}
+            {/* Infinite scroll sentinel & tappable fallback */}
             {hasMore && (
-              <div ref={loadMoreRef} className="flex justify-center py-8">
-                <span className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-secondary)] px-4 py-2 text-[13px] text-[var(--text-secondary)]">
-                  <Icon name="refresh" className="h-4 w-4 animate-spin" />
-                  Loading more plants...
+              <div ref={setSentinelNode} className="flex flex-col items-center gap-2 py-8">
+                <button
+                  type="button"
+                  onClick={handleLoadMore}
+                  className="btn btn-secondary min-h-11 px-6 text-sm"
+                >
+                  Load more plants
+                </button>
+                <span className="text-xs text-[var(--text-secondary)]">
+                  Showing {visibleProducts.length} of {sortedProducts.length} plants
                 </span>
               </div>
             )}

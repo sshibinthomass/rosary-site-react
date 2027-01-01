@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { CURRENCY } from '../config/constants';
 import { useCart } from '../context/CartContext';
@@ -16,7 +16,7 @@ const CARE_TILES = [
   { key: 'transit', label: 'Ship', icon: 'package', tone: 'text-[var(--text-secondary)]', fallback: 'Safe' },
 ];
 
-export default function ProductCard({ product, index }) {
+const ProductCard = memo(function ProductCard({ product, index }) {
   const location = useLocation();
   const [quantity, setQuantity] = useState(1);
   const [heartAnim, setHeartAnim] = useState(false);
@@ -237,4 +237,6 @@ export default function ProductCard({ product, index }) {
       </div>
     </div>
   );
-}
+});
+
+export default ProductCard;

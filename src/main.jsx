@@ -15,14 +15,9 @@ const enableVercelInsights = !isNativeAppRuntime(Capacitor)
 if (enableVercelInsights) initAnalytics()
 
 if (!isNativeAppRuntime(Capacitor) && import.meta.env.PROD && 'serviceWorker' in navigator) {
-  let refreshingForNewRelease = false
-
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (refreshingForNewRelease) return
-    refreshingForNewRelease = true
-    window.location.reload()
-  })
-
+  // Check for new releases in the background; the updated service worker
+  // installs and waits to activate on the next natural navigation/reload
+  // instead of forcing a page reload mid-browsing.
   void checkForServiceWorkerRelease({
     serviceWorker: navigator.serviceWorker,
     storage: window.localStorage,

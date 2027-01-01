@@ -139,3 +139,93 @@ test('applyFreshProductToCatalogCache removes unavailable products', async () =>
   assert.equal(result.changed, true);
   assert.deepEqual(result.products.map((p) => p.id), ['2']);
 });
+
+test('getLatestCatalogCacheTimestamp and isCatalogCacheStale inspect catalog entries safely', async () => {
+  const {
+    PRODUCT_FRESH_CACHE_TTL_MS,
+    getLatestCatalogCacheTimestamp,
+    isCatalogCacheStale,
+  } = await import('../src/utils/productCache.js');
+  const storage = createStorage({
+    rosary_guest_cart: '[]',
+    [`${PRODUCT_CACHE_PREFIX}corrupt`]: '{bad json',
+  });
+
+  assert.equal(getLatestCatalogCacheTimestamp(storage), null);
+  assert.equal(isCatalogCacheStale(storage, 10_000), true);
+
+  writeProductCache(storage, 'All', [{ id: '1' }], 10_000);
+  writeProductCache(storage, 'Succulent', [{ id: '2' }], 20_000);
+
+  assert.equal(getLatestCatalogCacheTimestamp(storage), 20_000);
+  assert.equal(isCatalogCacheStale(storage, 20_000 + 5_000), false);
+  assert.equal(isCatalogCacheStale(storage, 20_000 + PRODUCT_FRESH_CACHE_TTL_MS), true);
+});
+
+test('getLimitedPlants caches available plants, deduplicates cold fetches, and reconciles stale entries silently', async () => {
+  const { clearLimitedCache, getLimitedPlants } = await import('../src/services/limitedService.js');
+  const { PRODUCT_FRESH_CACHE_TTL_MS } = await import('../src/utils/productCache.js');
+  const storage = createStorage();
+  clearLimitedCache(storage);
+
+  let clock = 1_000_000;
+  let fetchCalls = 0;
+  let remoteItems = [
+    { id: 'L10', title: 'Rare Ten', price: 250, available: true },
+    { id: 'L2', title: 'Rare Two', price: 180, available: true },
+  ];
+  const dispatched = [];
+  const eventTarget = { dispatchEvent: (event) => dispatched.push(event) };
+
+  const fetcher = async () => {
+    fetchCalls += 1;
+    return remoteItems;
+  };
+
+  // Cold concurrent calls deduplicate into a single fetch and sort numerically by L-id.
+  const [first, second] = await Promise.all([
+    getLimitedPlants({ storage, now: () => clock, fetcher, eventTarget }),
+    getLimitedPlants({ storage, now: () => clock, fetcher, eventTarget }),
+  ]);
+  assert.equal(fetchCalls, 1);
+  assert.deepEqual(first.map((item) => item.id), ['L2', 'L10']);
+  assert.deepEqual(second.map((item) => item.id), ['L2', 'L10']);
+
+  // Fresh cache hit within 5 min avoids another fetch.
+  clock += 30_000;
+  const cached = await getLimitedPlants({ storage, now: () => clock, fetcher, eventTarget });
+  assert.equal(fetchCalls, 1);
+  assert.deepEqual(cached.map((item) => item.id), ['L2', 'L10']);
+
+  // Stale-while-revalidate (> 5 min): returns stale snapshot immediately and reconciles in background.
+  clock += PRODUCT_FRESH_CACHE_TTL_MS + 1_000;
+  remoteItems = [
+    { id: 'L2', title: 'Rare Two', price: 199, available: true },
+    { id: 'L10', title: 'Rare Ten', price: 250, available: true },
+  ];
+  const stale = await getLimitedPlants({ storage, now: () => clock, fetcher, eventTarget });
+  assert.equal(stale[0].price, 180);
+
+  // Allow background reconciliation microtasks to flush.
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(fetchCalls, 2);
+  assert.equal(dispatched.length, 1);
+  assert.equal(dispatched[0].detail.reason, 'background-reconcile');
+
+  const updated = await getLimitedPlants({ storage, now: () => clock, fetcher, eventTarget });
+  assert.equal(updated[0].price, 199);
+  assert.equal(fetchCalls, 2);
+
+  // Admin read (availableOnly: false) bypasses customer cache.
+  const adminRead = await getLimitedPlants({
+    availableOnly: false,
+    storage,
+    now: () => clock,
+    fetcher,
+    eventTarget,
+  });
+  assert.equal(fetchCalls, 3);
+  assert.equal(adminRead.length, 2);
+
+  clearLimitedCache(storage);
+});

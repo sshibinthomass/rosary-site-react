@@ -15,9 +15,10 @@ import { mergeProductWithLocalEnrichment } from '../utils/productSeo.js';
 import { normalizeCatalogProduct } from '../utils/productPresentation.js';
 import {
   PRODUCT_CACHE_PREFIX,
+  PRODUCT_FRESH_CACHE_TTL_MS,
+  PRODUCT_STALE_CACHE_TTL_MS,
   applyFreshProductToCatalogCache,
   clearProductCacheStorage,
-  readProductCache,
   writeProductCache,
 } from '../utils/productCache.js';
 import { createCatalogRefreshEvent } from '../utils/catalogRefresh.js';
@@ -32,8 +33,8 @@ async function getFirebase() {
 
 const COLLECTION_NAME = 'products';
 const VALID_NUMERIC_PRODUCT_ID_RE = /^\d+$/;
-const FRESH_CACHE_TTL_MS = 5 * 60 * 1000;
-const STALE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const FRESH_CACHE_TTL_MS = PRODUCT_FRESH_CACHE_TTL_MS;
+const STALE_CACHE_TTL_MS = PRODUCT_STALE_CACHE_TTL_MS;
 
 let localProductsByIdPromise = null;
 const localProductByIdCache = new Map();
@@ -180,18 +181,11 @@ export function clearProductCache() {
   clearProductCacheStorage(getProductCacheStorage());
 }
 
-/** Internal helper: Gets valid fresh parsed cache or null */
+/** Internal helper: Gets valid fresh parsed cache or null without deleting SWR entries */
 function getLocalCache(cacheKey, now = Date.now()) {
-  const memEntry = memoryProductCache.get(cacheKey);
-  if (memEntry && Array.isArray(memEntry.data) && now - memEntry.timestamp < FRESH_CACHE_TTL_MS) {
-    return normalizeProductList(memEntry.data);
-  }
-
-  const cached = readProductCache(getProductCacheStorage(), cacheKey, now, FRESH_CACHE_TTL_MS);
-  if (cached) {
-    const normalized = normalizeProductList(cached);
-    memoryProductCache.set(cacheKey, { timestamp: now, data: normalized });
-    return normalized;
+  const entry = readRawCacheEntry(cacheKey);
+  if (entry && now - entry.timestamp < FRESH_CACHE_TTL_MS) {
+    return normalizeProductList(entry.data);
   }
 
   return null;
@@ -200,8 +194,16 @@ function getLocalCache(cacheKey, now = Date.now()) {
 /** Internal helper: Gets stale-while-revalidate snapshot up to 24h old */
 function getStaleLocalCache(cacheKey, now = Date.now()) {
   const entry = readRawCacheEntry(cacheKey);
-  if (entry && now - entry.timestamp < STALE_CACHE_TTL_MS) {
+  if (!entry) return null;
+  if (now - entry.timestamp < STALE_CACHE_TTL_MS) {
     return normalizeProductList(entry.data);
+  }
+
+  memoryProductCache.delete(cacheKey);
+  try {
+    getProductCacheStorage()?.removeItem(`${PRODUCT_CACHE_PREFIX}${cacheKey}`);
+  } catch {
+    // Ignore storage cleanup errors.
   }
   return null;
 }
@@ -364,12 +366,15 @@ export async function getProductsPage(category = null, pageSize = 20) {
 }
 
 // Get all products (for customers - only available products)
-export async function getProducts(category = null) {
+export async function getProducts(category = null, { forceRevalidate = false } = {}) {
   const cacheKey = category || 'All';
 
-  // 1. Return fresh cached result immediately
+  // 1. Return fresh cached result immediately (or trigger background revalidate on native resume)
   const cachedData = getLocalCache(cacheKey);
   if (cachedData) {
+    if (forceRevalidate) {
+      reconcileProductsInBackground(category, cacheKey, cachedData);
+    }
     return cachedData;
   }
 
@@ -377,7 +382,11 @@ export async function getProducts(category = null) {
   if (cacheKey !== 'All') {
     const freshAll = getLocalCache('All');
     if (freshAll) {
-      return filterProductsByCategory(freshAll, category);
+      const filtered = filterProductsByCategory(freshAll, category);
+      if (forceRevalidate) {
+        reconcileProductsInBackground(category, cacheKey, filtered);
+      }
+      return filtered;
     }
   }
 

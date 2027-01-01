@@ -2,8 +2,18 @@ import { useEffect } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { flushCheckoutAttemptOutbox } from '../services/checkoutAttemptService';
-import { dispatchCatalogRefresh, getRefreshReasonsForAppState } from '../utils/catalogRefresh';
-import { clearProductCacheStorage } from '../utils/productCache';
+import {
+  createCatalogRefreshController,
+  getRefreshReasonsForAppState,
+} from '../utils/catalogRefresh';
+
+function getSafeLocalStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 export default function AppLifecycle() {
   useEffect(() => {
@@ -13,9 +23,13 @@ export default function AppLifecycle() {
     let appStateHandle = null;
     let resumeHandle = null;
 
+    const refreshController = createCatalogRefreshController({
+      target: window,
+      storage: getSafeLocalStorage(),
+    });
+
     const refreshCatalog = (reason) => {
-      clearProductCacheStorage(window.localStorage);
-      dispatchCatalogRefresh(window, reason);
+      refreshController.requestRefresh(reason);
     };
 
     const flushCheckoutDiagnostics = () => {

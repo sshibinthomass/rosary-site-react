@@ -1,5 +1,8 @@
 export const PRODUCT_CACHE_PREFIX = 'rosary_products_';
 export const PRODUCT_CACHE_TTL_MS = 15 * 60 * 1000;
+export const PRODUCT_FRESH_CACHE_TTL_MS = 5 * 60 * 1000;
+export const PRODUCT_STALE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+export const LIMITED_CACHE_KEY = 'Limited';
 
 export function readProductCache(storage, cacheKey, now = Date.now(), ttlMs = PRODUCT_CACHE_TTL_MS) {
   if (!storage) return null;
@@ -80,6 +83,49 @@ export function applyFreshProductToCatalogCache(products, freshProduct) {
   const next = products.slice();
   next[index] = freshProduct;
   return { products: next, changed };
+}
+
+export function getLatestCatalogCacheTimestamp(storage) {
+  if (!storage || typeof storage.length !== 'number' || typeof storage.key !== 'function') {
+    return null;
+  }
+
+  let latestTimestamp = null;
+
+  try {
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (!key || !key.startsWith(PRODUCT_CACHE_PREFIX)) continue;
+
+      const raw = storage.getItem(key);
+      if (!raw) continue;
+
+      try {
+        const parsed = JSON.parse(raw);
+        if (
+          Array.isArray(parsed?.data) &&
+          typeof parsed?.timestamp === 'number' &&
+          Number.isFinite(parsed.timestamp)
+        ) {
+          if (latestTimestamp === null || parsed.timestamp > latestTimestamp) {
+            latestTimestamp = parsed.timestamp;
+          }
+        }
+      } catch {
+        // Ignore malformed entries.
+      }
+    }
+  } catch {
+    return null;
+  }
+
+  return latestTimestamp;
+}
+
+export function isCatalogCacheStale(storage, now = Date.now(), ttlMs = PRODUCT_FRESH_CACHE_TTL_MS) {
+  const latestTimestamp = getLatestCatalogCacheTimestamp(storage);
+  if (latestTimestamp === null) return true;
+  return now - latestTimestamp >= ttlMs;
 }
 
 export function clearProductCacheStorage(storage) {

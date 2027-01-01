@@ -9,16 +9,17 @@ const root = path.join(__dirname, '..');
 const mainSource = fs.readFileSync(path.join(root, 'src', 'main.jsx'), 'utf8');
 const viteSource = fs.readFileSync(path.join(root, 'vite.config.js'), 'utf8');
 
-test('web app bypasses the HTTP cache when checking for a service-worker release', () => {
+test('web app checks for service-worker releases without forcing mid-browsing reloads', () => {
   assert.match(mainSource, /checkForServiceWorkerRelease/);
-  assert.match(mainSource, /navigator\.serviceWorker\.addEventListener\('controllerchange'/);
-  assert.match(mainSource, /window\.location\.reload\(\)/);
+  assert.doesNotMatch(mainSource, /navigator\.serviceWorker\.addEventListener\('controllerchange'/);
+  assert.doesNotMatch(mainSource, /window\.location\.reload\(\)/);
 });
 
-test('Workbox removes caches created by outdated releases', () => {
+test('Workbox cleans up outdated caches without forcing skipWaiting or clientsClaim mid-session', () => {
+  assert.match(viteSource, /registerType:\s*'prompt'/);
   assert.match(viteSource, /cleanupOutdatedCaches:\s*true/);
-  assert.match(viteSource, /skipWaiting:\s*true/);
-  assert.match(viteSource, /clientsClaim:\s*true/);
+  assert.match(viteSource, /skipWaiting:\s*false/);
+  assert.match(viteSource, /clientsClaim:\s*false/);
 });
 
 test('Workbox excludes admin, seed, and PDF chunks from precache and protects non-SPA routes', () => {

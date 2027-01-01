@@ -86,8 +86,8 @@ test('getProductGalleryImages expands every local primary plant in plantViews.js
 });
 
 test('getProductGalleryImages does not append extra views to plants without extras or custom Firebase galleries', () => {
-  const oldOnly = getProductGalleryImages({ id: '25', imageUrl: '/sale_plants/25.jpg' });
-  assert.deepEqual(oldOnly, [{ src: `/sale_plants/25.jpg?v=${SALE_PLANT_IMAGE_VERSION}`, label: null }]);
+  const oldOnly = getProductGalleryImages({ id: '9999', imageUrl: '/sale_plants/9999.jpg' });
+  assert.deepEqual(oldOnly, [{ src: `/sale_plants/9999.jpg?v=${SALE_PLANT_IMAGE_VERSION}`, label: null }]);
 
   const customSingle = getProductGalleryImages({ id: '1', imageUrl: 'https://example.com/custom.jpg' });
   assert.deepEqual(customSingle, [{ src: 'https://example.com/custom.jpg', label: null }]);

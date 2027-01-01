@@ -4,9 +4,11 @@ import path from 'node:path';
 import test from 'node:test';
 
 import plantViews from '../src/data/plantViews.json' with { type: 'json' };
+import { SALE_PLANT_IMAGE_VERSION } from '../src/utils/imageCompressor.js';
 import { getProductGalleryImages } from '../src/utils/productViews.js';
 
 const rootDir = path.resolve('.');
+const VIEW_LABELS = { best: 'Best', front: 'Front', top: 'Top' };
 
 test('every manifest entry points to existing compressed extra view files', () => {
   const ids = Object.keys(plantViews);
@@ -27,33 +29,65 @@ test('every manifest entry points to existing compressed extra view files', () =
   }
 });
 
-test('getProductGalleryImages expands local primary plants with available views in order', () => {
-  const full = getProductGalleryImages({ id: '1', imageUrl: 'public/sale_plants/1.jpg' });
-  assert.deepEqual(full, [
-    { src: '/sale_plants/1.jpg?v=20270101c', label: 'Best' },
-    { src: '/sale_plants/views/1-front.jpg?v=20270101c', label: 'Front' },
-    { src: '/sale_plants/views/1-top.jpg?v=20270101c', label: 'Top' },
-  ]);
+test('every extra view file on disk is registered in plantViews.json', () => {
+  const viewsDir = path.join(rootDir, 'public/sale_plants/views');
+  const files = fs.readdirSync(viewsDir).filter((name) => name.endsWith('.jpg'));
+  assert.ok(files.length > 0, 'expected view files in public/sale_plants/views');
 
-  const frontTop = getProductGalleryImages({ id: '44', imageUrl: '/sale_plants/44.jpg' });
-  assert.deepEqual(frontTop, [
-    { src: '/sale_plants/44.jpg?v=20270101c', label: 'Front' },
-    { src: '/sale_plants/views/44-top.jpg?v=20270101c', label: 'Top' },
-  ]);
-
-  for (const id of ['81', '83', '84', '92', '137', '150', '152', '153', '154', '183', '190', '198', '218', '264', '268', '269']) {
-    const gallery = getProductGalleryImages({ id, imageUrl: `/sale_plants/${id}.jpg` });
-    assert.deepEqual(gallery, [
-      { src: `/sale_plants/${id}.jpg?v=20270101c`, label: 'Best' },
-      { src: `/sale_plants/views/${id}-front.jpg?v=20270101c`, label: 'Front' },
-      { src: `/sale_plants/views/${id}-top.jpg?v=20270101c`, label: 'Top' },
-    ]);
+  for (const file of files) {
+    const match = file.match(/^(\d+)-(best|front|top)\.jpg$/);
+    assert.ok(match, `unexpected view filename ${file}`);
+    const [, id, view] = match;
+    const entry = plantViews[id];
+    assert.ok(entry, `view file ${file} is missing plant "${id}" in src/data/plantViews.json`);
+    assert.ok(
+      entry.extras.includes(view),
+      `view file ${file} is not listed in extras for plant "${id}" in src/data/plantViews.json`
+    );
   }
+});
+
+test('getProductGalleryImages expands every local primary plant in plantViews.json with available views in order', () => {
+  const versionSuffix = `?v=${SALE_PLANT_IMAGE_VERSION}`;
+
+  for (const [id, entry] of Object.entries(plantViews)) {
+    const expected = [
+      { src: `/sale_plants/${id}.jpg${versionSuffix}`, label: VIEW_LABELS[entry.primary] },
+      ...entry.extras.map((view) => ({
+        src: `/sale_plants/views/${id}-${view}.jpg${versionSuffix}`,
+        label: VIEW_LABELS[view],
+      })),
+    ];
+
+    assert.deepEqual(
+      getProductGalleryImages({ id, imageUrl: `/sale_plants/${id}.jpg` }),
+      expected,
+      `gallery mismatch for plant ${id}`
+    );
+  }
+
+  assert.deepEqual(
+    getProductGalleryImages({ id: '1', imageUrl: 'public/sale_plants/1.jpg' }),
+    [
+      { src: `/sale_plants/1.jpg${versionSuffix}`, label: 'Best' },
+      { src: `/sale_plants/views/1-front.jpg${versionSuffix}`, label: 'Front' },
+      { src: `/sale_plants/views/1-top.jpg${versionSuffix}`, label: 'Top' },
+    ]
+  );
+
+  assert.deepEqual(
+    getProductGalleryImages({ id: '84', imageUrl: 'https://rosaryplanthouse.com/sale_plants/84.jpg' }),
+    [
+      { src: `https://rosaryplanthouse.com/sale_plants/84.jpg${versionSuffix}`, label: 'Best' },
+      { src: `/sale_plants/views/84-front.jpg${versionSuffix}`, label: 'Front' },
+      { src: `/sale_plants/views/84-top.jpg${versionSuffix}`, label: 'Top' },
+    ]
+  );
 });
 
 test('getProductGalleryImages does not append extra views to plants without extras or custom Firebase galleries', () => {
   const oldOnly = getProductGalleryImages({ id: '25', imageUrl: '/sale_plants/25.jpg' });
-  assert.deepEqual(oldOnly, [{ src: '/sale_plants/25.jpg?v=20270101c', label: null }]);
+  assert.deepEqual(oldOnly, [{ src: `/sale_plants/25.jpg?v=${SALE_PLANT_IMAGE_VERSION}`, label: null }]);
 
   const customSingle = getProductGalleryImages({ id: '1', imageUrl: 'https://example.com/custom.jpg' });
   assert.deepEqual(customSingle, [{ src: 'https://example.com/custom.jpg', label: null }]);

@@ -98,6 +98,46 @@ async function auditMerchantFeed({ rootDir, errors }) {
   }
 }
 
+async function auditPlantViews({ rootDir, errors }) {
+  const manifestPath = path.join(rootDir, 'src', 'data', 'plantViews.json');
+  const viewsDir = path.join(rootDir, 'public', 'sale_plants', 'views');
+
+  let manifest;
+  try {
+    manifest = await readJson(manifestPath);
+  } catch {
+    errors.push('src/data/plantViews.json is missing or invalid JSON.');
+    return;
+  }
+
+  for (const [id, entry] of Object.entries(manifest)) {
+    for (const view of entry.extras || []) {
+      const relativePath = `public/sale_plants/views/${id}-${view}.jpg`;
+      if (!await fileExists(path.join(rootDir, relativePath))) {
+        errors.push(`plantViews.json references missing view file ${relativePath}.`);
+      }
+    }
+  }
+
+  try {
+    const files = (await fs.readdir(viewsDir)).filter((name) => name.endsWith('.jpg'));
+    for (const file of files) {
+      const match = file.match(/^(\d+)-(best|front|top)\.jpg$/);
+      if (!match) {
+        errors.push(`Unexpected filename in public/sale_plants/views/: ${file}.`);
+        continue;
+      }
+      const [, id, view] = match;
+      const entry = manifest[id];
+      if (!entry || !Array.isArray(entry.extras) || !entry.extras.includes(view)) {
+        errors.push(`public/sale_plants/views/${file} is not registered in src/data/plantViews.json.`);
+      }
+    }
+  } catch {
+    errors.push('public/sale_plants/views directory is missing.');
+  }
+}
+
 export async function auditImageSeo({ rootDir = defaultRootDir } = {}) {
   const errors = [];
   const checkedAssets = [];
@@ -106,6 +146,7 @@ export async function auditImageSeo({ rootDir = defaultRootDir } = {}) {
   const checkedGuideImages = await auditGuideImages({ rootDir, errors, checkedAssets });
   const checkedProducts = await auditProductImages({ rootDir, errors });
   await auditMerchantFeed({ rootDir, errors });
+  await auditPlantViews({ rootDir, errors });
 
   return {
     errors,

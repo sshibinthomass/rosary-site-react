@@ -30,9 +30,13 @@ export function getProductGalleryImages(product) {
 
   const pid = product.id != null ? String(product.id) : '';
   const entry = pid ? plantViews[pid] : null;
+  const normalizedPrimaryPath = (baseImages[0]?.split('?')[0] || '').replace(
+    /^https?:\/\/(?:www\.)?rosaryplanthouse\.com/,
+    ''
+  );
   const isLocalPrimary =
     baseImages.length === 1 &&
-    baseImages[0].split('?')[0] === `/sale_plants/${pid}.jpg`;
+    normalizedPrimaryPath === `/sale_plants/${pid}.jpg`;
 
   if (!entry || !isLocalPrimary) {
     return baseImages.map((src, index) => ({

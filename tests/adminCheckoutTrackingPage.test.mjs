@@ -40,7 +40,7 @@ test('checkout tracking page loads, filters, summarizes, and resolves attempts',
 test('checkout tracking routes are lazy and admin protected', () => {
   const source = read('src/App.jsx');
 
-  assert.match(source, /const AdminCheckoutTrackingPage = lazy\(\(\) => import\(['"]\.\/pages\/AdminCheckoutTrackingPage['"]\)\)/);
+  assert.match(source, /const AdminCheckoutTrackingPage = lazyWithRetry\(\(\) => import\(['"]\.\/pages\/AdminCheckoutTrackingPage['"]\)\)/);
   for (const route of ['/admin/checkout-attempts', '/admin/checkout-attempts.html']) {
     const escaped = route.replaceAll('/', '\\/').replace('.', '\\.');
     assert.match(source, new RegExp(`path=["']${escaped}["'][\\s\\S]{0,180}<ProtectedRoute requireAdmin>[\\s\\S]{0,120}<AdminCheckoutTrackingPage \\/>`));

@@ -73,7 +73,7 @@ test('SEO artifact generation writes only canonical product directories', () => 
 test('unknown client routes render the noindex not-found page instead of redirecting home', () => {
   const appSource = readText('src/App.jsx');
 
-  assert.match(appSource, /const NotFoundPage = lazy\(\(\) => import\('\.\/pages\/NotFoundPage'\)\);/);
+  assert.match(appSource, /const NotFoundPage = lazyWithRetry\(\(\) => import\('\.\/pages\/NotFoundPage'\)\);/);
   assert.match(appSource, /<Route path="\*" element={<NotFoundPage \/>} \/>/);
   assert.doesNotMatch(appSource, /<Route path="\*" element={<Navigate to="\/" replace \/>} \/>/);
 });
@@ -98,7 +98,7 @@ test('shop catalogue is routed separately from the landing homepage', () => {
   const footerSource = readText('src/components/Footer.jsx');
 
   assert.match(appSource, /import HomePage from '\.\/pages\/HomePage';/);
-  assert.match(appSource, /const ShopPage = lazy\(\(\) => import\('\.\/pages\/ShopPage'\)\);/);
+  assert.match(appSource, /const ShopPage = lazyWithRetry\(\(\) => import\('\.\/pages\/ShopPage'\)\);/);
   assert.match(appSource, /<Route path="\/" element={<HomePage \/>} \/>/);
   assert.match(appSource, /<Route path="\/shop" element={<ShopPage \/>} \/>/);
   assert.match(appSource, /<Route path="\/shop\.html" element={<ShopPage \/>} \/>/);
@@ -195,7 +195,7 @@ test('policies page is routed and discoverable from public navigation', () => {
   const footerSource = readText('src/components/Footer.jsx');
   const layoutSource = readText('src/components/Layout.jsx');
 
-  assert.match(appSource, /const PoliciesPage = lazy\(\(\) => import\('\.\/pages\/PoliciesPage'\)\);/);
+  assert.match(appSource, /const PoliciesPage = lazyWithRetry\(\(\) => import\('\.\/pages\/PoliciesPage'\)\);/);
   assert.match(appSource, /<Route path="\/policies" element={<PoliciesPage \/>} \/>/);
   assert.match(appSource, /<Route path="\/policies\.html" element={<PoliciesPage \/>} \/>/);
   assert.match(footerSource, /\{ label: 'Policies', path: '\/policies' \}/);
@@ -205,10 +205,10 @@ test('policies page is routed and discoverable from public navigation', () => {
 test('content hub guide pages are routed for hydration', () => {
   const appSource = readText('src/App.jsx');
 
-  assert.match(appSource, /const GuidesPage = lazy\(\(\) => import\('\.\/pages\/GuidesPage'\)\);/);
+  assert.match(appSource, /const GuidesPage = lazyWithRetry\(\(\) => import\('\.\/pages\/GuidesPage'\)\);/);
   assert.match(appSource, /<Route path="\/guides" element={<GuidesPage \/>} \/>/);
   assert.match(appSource, /<Route path="\/guides\.html" element={<GuidesPage \/>} \/>/);
-  assert.match(appSource, /const ContentHubPage = lazy\(\(\) => import\('\.\/pages\/ContentHubPage'\)\);/);
+  assert.match(appSource, /const ContentHubPage = lazyWithRetry\(\(\) => import\('\.\/pages\/ContentHubPage'\)\);/);
   assert.match(appSource, /<Route path="\/guides\/:hubSlug" element={<ContentHubPage \/>} \/>/);
 });
 

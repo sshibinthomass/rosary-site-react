@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { trackPageView } from './utils/analytics';
+import { retryDynamicImport } from './utils/navResilience';
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
@@ -19,38 +20,42 @@ import ScrollToTop from './components/ScrollToTop';
 import AppLifecycle from './components/AppLifecycle';
 import VisitorTracker from './components/VisitorTracker';
 
+function lazyWithRetry(importer) {
+  return lazy(() => retryDynamicImport(importer));
+}
+
 // Lazy-load page components so only the home page is fetched on first visit
 import HomePage from './pages/HomePage';
-const ShopPage = lazy(() => import('./pages/ShopPage'));
-const CartPage = lazy(() => import('./pages/CartPage'));
-const WishlistPage = lazy(() => import('./pages/WishlistPage'));
-const AccountPage = lazy(() => import('./pages/AccountPage'));
-const AdminHome = lazy(() => import('./pages/AdminHome'));
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
-const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage'));
-const AdminAnalysisPage = lazy(() => import('./pages/AdminAnalysisPage'));
-const FAQPage = lazy(() => import('./pages/FAQPage'));
-const PoliciesPage = lazy(() => import('./pages/PoliciesPage'));
-const ContactPage = lazy(() => import('./pages/ContactPage'));
-const AboutPage = lazy(() => import('./pages/AboutPage'));
-const ReviewsPage = lazy(() => import('./pages/ReviewsPage'));
-const OrderPage = lazy(() => import('./pages/OrderPage'));
-const AdminOrdersPage = lazy(() => import('./pages/AdminOrdersPage'));
-const AdminCheckoutTrackingPage = lazy(() => import('./pages/AdminCheckoutTrackingPage'));
-const AdminSiteTrackingPage = lazy(() => import('./pages/AdminSiteTrackingPage'));
-const AdminCreateOrderPage = lazy(() => import('./pages/AdminCreateOrderPage'));
-const UserOrdersPage = lazy(() => import('./pages/UserOrdersPage'));
-const AdminLimitedPage = lazy(() => import('./pages/AdminLimitedPage'));
-const AdminExportPage = lazy(() => import('./pages/AdminExportPage'));
-const AdminSettingsPage = lazy(() => import('./pages/AdminSettingsPage'));
-const AdminPlantTesterPage = lazy(() => import('./pages/AdminPlantTesterPage'));
+const ShopPage = lazyWithRetry(() => import('./pages/ShopPage'));
+const CartPage = lazyWithRetry(() => import('./pages/CartPage'));
+const WishlistPage = lazyWithRetry(() => import('./pages/WishlistPage'));
+const AccountPage = lazyWithRetry(() => import('./pages/AccountPage'));
+const AdminHome = lazyWithRetry(() => import('./pages/AdminHome'));
+const AdminDashboard = lazyWithRetry(() => import('./pages/AdminDashboard'));
+const AdminUsersPage = lazyWithRetry(() => import('./pages/AdminUsersPage'));
+const AdminAnalysisPage = lazyWithRetry(() => import('./pages/AdminAnalysisPage'));
+const FAQPage = lazyWithRetry(() => import('./pages/FAQPage'));
+const PoliciesPage = lazyWithRetry(() => import('./pages/PoliciesPage'));
+const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
+const AboutPage = lazyWithRetry(() => import('./pages/AboutPage'));
+const ReviewsPage = lazyWithRetry(() => import('./pages/ReviewsPage'));
+const OrderPage = lazyWithRetry(() => import('./pages/OrderPage'));
+const AdminOrdersPage = lazyWithRetry(() => import('./pages/AdminOrdersPage'));
+const AdminCheckoutTrackingPage = lazyWithRetry(() => import('./pages/AdminCheckoutTrackingPage'));
+const AdminSiteTrackingPage = lazyWithRetry(() => import('./pages/AdminSiteTrackingPage'));
+const AdminCreateOrderPage = lazyWithRetry(() => import('./pages/AdminCreateOrderPage'));
+const UserOrdersPage = lazyWithRetry(() => import('./pages/UserOrdersPage'));
+const AdminLimitedPage = lazyWithRetry(() => import('./pages/AdminLimitedPage'));
+const AdminExportPage = lazyWithRetry(() => import('./pages/AdminExportPage'));
+const AdminSettingsPage = lazyWithRetry(() => import('./pages/AdminSettingsPage'));
+const AdminPlantTesterPage = lazyWithRetry(() => import('./pages/AdminPlantTesterPage'));
 
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
-const ProductPage = lazy(() => import('./pages/ProductPage'));
-const InstaReviewsPage = lazy(() => import('./pages/InstaReviewsPage'));
-const GuidesPage = lazy(() => import('./pages/GuidesPage'));
-const ContentHubPage = lazy(() => import('./pages/ContentHubPage'));
-const ProductModalWrapper = lazy(() => import('./components/ProductModalWrapper'));
+const NotFoundPage = lazyWithRetry(() => import('./pages/NotFoundPage'));
+const ProductPage = lazyWithRetry(() => import('./pages/ProductPage'));
+const InstaReviewsPage = lazyWithRetry(() => import('./pages/InstaReviewsPage'));
+const GuidesPage = lazyWithRetry(() => import('./pages/GuidesPage'));
+const ContentHubPage = lazyWithRetry(() => import('./pages/ContentHubPage'));
+const ProductModalWrapper = lazyWithRetry(() => import('./components/ProductModalWrapper'));
 
 function PageLoader() {
   return (
@@ -66,11 +71,14 @@ function AppRoutes() {
     trackPageView(location.pathname + location.search);
   }, [location.pathname, location.search]);
   const backgroundLocation = location.state?.backgroundLocation;
+  const routeResetKey = `${(backgroundLocation || location).pathname}${(backgroundLocation || location).search}`;
+  const modalResetKey = `${location.pathname}${location.search}`;
 
   return (
     <>
-      <Suspense fallback={<PageLoader />}>
-        <Routes location={backgroundLocation || location}>
+      <ErrorBoundary scope="route" resetKey={routeResetKey}>
+        <Suspense fallback={<PageLoader />}>
+          <Routes location={backgroundLocation || location}>
           {/* Standard Routes */}
           <Route path="/" element={<HomePage />} />
           <Route path="/index.html" element={<HomePage />} />
@@ -326,15 +334,18 @@ function AppRoutes() {
           {/* 404 Catch-all */}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
-      </Suspense>
+        </Suspense>
+      </ErrorBoundary>
 
       {/* Render the modal OVER the background route if backgroundLocation is present */}
       {backgroundLocation && (
-        <Suspense fallback={<PageLoader />}>
-          <Routes>
-            <Route path="/plant/:productId" element={<ProductModalWrapper />} />
-          </Routes>
-        </Suspense>
+        <ErrorBoundary scope="modal" resetKey={modalResetKey}>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route path="/plant/:productId" element={<ProductModalWrapper />} />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
       )}
     </>
   );

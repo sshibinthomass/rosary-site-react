@@ -4,9 +4,11 @@ import {
   getDocs, 
   setDoc, 
   deleteDoc,
-  writeBatch
+  writeBatch,
+  increment
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
+import { buildCartItemPayload } from '../utils/cartAuthHelpers';
 
 // Get user's cart
 export async function getCart(userId) {
@@ -23,20 +25,39 @@ export async function getCart(userId) {
   }
 }
 
-// Add item to cart
+// Add item to cart (atomically increments quantity and stores effective sale price)
 export async function addToCart(userId, product, quantity = 1) {
   try {
-    const itemRef = doc(db, 'users', userId, 'cart', product.id);
+    const productId = product.id || product.productId;
+    const itemRef = doc(db, 'users', userId, 'cart', productId);
+    const payload = buildCartItemPayload(product, quantity);
     await setDoc(itemRef, {
-      name: product.name,
-      price: product.price,
-      imageUrl: product.imageUrl,
-      category: product.category,
-      quantity: quantity,
-      addedAt: new Date()
+      ...payload,
+      quantity: increment(payload.quantity)
     }, { merge: true });
+    return {
+      productId,
+      ...payload
+    };
   } catch (error) {
     console.error('Error adding to cart:', error);
+    throw error;
+  }
+}
+
+// Overwrite a cart item with an exact quantity (used for safe merge/keep-local sync)
+export async function setCartItem(userId, product, quantity = 1) {
+  try {
+    const productId = product.id || product.productId;
+    const itemRef = doc(db, 'users', userId, 'cart', productId);
+    const payload = buildCartItemPayload(product, quantity);
+    await setDoc(itemRef, payload);
+    return {
+      productId,
+      ...payload
+    };
+  } catch (error) {
+    console.error('Error setting cart item:', error);
     throw error;
   }
 }

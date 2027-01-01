@@ -1,10 +1,11 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import SEO from '../components/SEO';
 import Icon from '../components/Icon';
 import { EmptyState } from '../components/storefront';
 import logo from '../assets/logo.png';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../config/constants';
+import { getInstaReviewsExitAction } from '../utils/navResilience';
 
 const STORY_DURATION = 5000; // 5 seconds per story
 const UPDATE_INTERVAL = 50; // Update progress every 50ms
@@ -25,7 +26,27 @@ export default function InstaReviewsPage() {
   const [isPaused, setIsPaused] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const fromPath = location.state?.from || '/reviews';
+  const hasExitedRef = useRef(false);
+  const progressRef = useRef(0);
+
+  const exitStories = useCallback(() => {
+    if (hasExitedRef.current) return;
+    hasExitedRef.current = true;
+
+    const action = getInstaReviewsExitAction({
+      locationState: location.state,
+      historyIdx: typeof window !== 'undefined' ? window.history.state?.idx : undefined,
+      historyLength: typeof window !== 'undefined' ? window.history.length : 0,
+      referrer: typeof document !== 'undefined' ? document.referrer : '',
+      origin: typeof window !== 'undefined' ? window.location.origin : '',
+    });
+
+    if (action.type === 'back') {
+      navigate(-1);
+    } else {
+      navigate(action.to, { replace: true });
+    }
+  }, [navigate, location.state]);
 
   useEffect(() => {
     let active = true;
@@ -58,14 +79,16 @@ export default function InstaReviewsPage() {
 
   const nextStory = useCallback(() => {
     if (currentIndex < images.length - 1) {
+      progressRef.current = 0;
       setCurrentIndex((prev) => prev + 1);
       setProgress(0);
     } else {
-      navigate(fromPath);
+      exitStories();
     }
-  }, [currentIndex, images.length, navigate, fromPath]);
+  }, [currentIndex, images.length, exitStories]);
 
   const prevStory = useCallback(() => {
+    progressRef.current = 0;
     if (currentIndex > 0) {
       setCurrentIndex((prev) => prev - 1);
       setProgress(0);
@@ -75,24 +98,20 @@ export default function InstaReviewsPage() {
   }, [currentIndex]);
 
   useEffect(() => {
-    if (images.length === 0) return undefined;
+    if (images.length === 0 || isPaused) return undefined;
 
-    let timer;
-    if (!isPaused) {
-      timer = setInterval(() => {
-        setProgress((prev) => {
-          const newProgress = prev + (UPDATE_INTERVAL / STORY_DURATION) * 100;
-          if (newProgress >= 100) {
-            nextStory();
-            return 0;
-          }
-          return newProgress;
-        });
-      }, UPDATE_INTERVAL);
-    }
+    const timer = setInterval(() => {
+      const next = progressRef.current + (UPDATE_INTERVAL / STORY_DURATION) * 100;
+      if (next >= 100) {
+        nextStory();
+        return;
+      }
+      progressRef.current = next;
+      setProgress(next);
+    }, UPDATE_INTERVAL);
 
     return () => clearInterval(timer);
-  }, [currentIndex, isPaused, nextStory, images.length]);
+  }, [currentIndex, isPaused, images.length, nextStory]);
 
   useEffect(() => {
     if (images.length === 0) return undefined;
@@ -106,13 +125,13 @@ export default function InstaReviewsPage() {
         nextStory();
       } else if (event.key === 'Escape') {
         event.preventDefault();
-        navigate(fromPath);
+        exitStories();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [images.length, prevStory, nextStory, navigate, fromPath]);
+  }, [images.length, prevStory, nextStory, exitStories]);
 
   const handleTouchStart = () => setIsPaused(true);
   const handleTouchEnd = () => setIsPaused(false);
@@ -145,9 +164,13 @@ export default function InstaReviewsPage() {
           title="No stories on the bench yet"
           description="Customer unboxings live here. Nothing is queued up right now, so come back after the next dispatch."
         >
-          <Link to="/reviews" className="btn btn-primary !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]">
+          <button
+            type="button"
+            onClick={exitStories}
+            className="btn btn-primary !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]"
+          >
             ← Back to reviews
-          </Link>
+          </button>
         </EmptyState>
 
         <section className="mt-8 rounded-[28px] bg-[var(--color-accent-200)] p-5">
@@ -175,13 +198,14 @@ export default function InstaReviewsPage() {
 
       {/* Desktop top bar */}
       <div className="hidden w-full max-w-[440px] items-center justify-between px-2 pb-3 pt-2 text-[#f9f4ed] md:flex">
-        <Link
-          to="/reviews"
+        <button
+          type="button"
+          onClick={exitStories}
           className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-semibold text-[#f9f4ed] transition-colors hover:bg-white/20"
         >
           <Icon name="arrow-left" className="h-4 w-4" />
           Back to reviews
-        </Link>
+        </button>
         <span className="text-xs font-semibold text-[#f9f4ed]/80">
           Use ← / → keys to browse
         </span>
@@ -242,14 +266,17 @@ export default function InstaReviewsPage() {
           {/* Header Overlay */}
           <div className="absolute left-0 right-0 top-0 z-20 flex items-center justify-between gap-2 px-3 pt-6 md:pt-7">
             <div className="flex min-w-0 items-center gap-2">
-              <Link
-                to="/reviews"
-                onClick={(e) => e.stopPropagation()}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  exitStories();
+                }}
                 className="inline-flex h-9 items-center gap-1.5 rounded-full bg-black/55 px-3 text-xs font-semibold text-[#f9f4ed] backdrop-blur-sm transition-colors hover:bg-black/75 md:hidden"
               >
                 <Icon name="arrow-left" className="h-3.5 w-3.5" />
                 Reviews
-              </Link>
+              </button>
               <img
                 src={logo}
                 alt="Rosary Plant House"
@@ -268,7 +295,7 @@ export default function InstaReviewsPage() {
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                navigate(fromPath);
+                exitStories();
               }}
               aria-label="Close stories"
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black/55 text-[#f9f4ed] backdrop-blur-sm transition-colors hover:bg-black/75"

@@ -1,7 +1,8 @@
+// Only a genuinely blocked popup may fall back to a full-page redirect.
+// A popup the user closed/cancelled must never redirect (it would wipe
+// in-progress checkout state); AuthContext also guards those codes.
 const REDIRECT_FALLBACK_AUTH_CODES = new Set([
   'auth/popup-blocked',
-  'auth/popup-closed-by-user',
-  'auth/cancelled-popup-request',
 ]);
 
 // JS engines throw uncoded TypeErrors when popup APIs (window.open / window.screen)

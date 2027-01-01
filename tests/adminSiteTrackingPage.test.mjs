@@ -22,7 +22,7 @@ test('App mounts VisitorTracker and protects lazy /admin/site-tracking routes fo
 
   assert.match(appSource, /import VisitorTracker from ['"]\.\/components\/VisitorTracker['"]/);
   assert.match(appSource, /<VisitorTracker\s*\/>/);
-  assert.match(appSource, /const AdminSiteTrackingPage = lazy\(\(\) => import\(['"]\.\/pages\/AdminSiteTrackingPage['"]\)\)/);
+  assert.match(appSource, /const AdminSiteTrackingPage = lazyWithRetry\(\(\) => import\(['"]\.\/pages\/AdminSiteTrackingPage['"]\)\)/);
 
   for (const route of ['/admin/site-tracking', '/admin/site-tracking.html']) {
     const escaped = route.replaceAll('/', '\\/').replace('.', '\\.');

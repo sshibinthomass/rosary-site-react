@@ -4,6 +4,12 @@ import { ADMIN_EMAILS } from '../config/constants';
 import { getGoogleSignInStrategy } from '../utils/nativeAppSupport';
 import { getNativeGoogleCredentialTokens, getNativeGoogleSignInErrorMessage } from '../utils/nativeGoogleAuth';
 import { getWebGoogleSignInMethod, shouldFallbackToRedirect } from '../utils/webGoogleAuth';
+import {
+  hasPersistedFirebaseAuthHint,
+  isPopupCancelledByUser,
+  setAuthSessionHint,
+  shouldFallbackToRedirectWithoutCancel,
+} from '../utils/cartAuthHelpers';
 
 const AuthContext = createContext(null);
 let firebaseAuthApiPromise = null;
@@ -41,6 +47,14 @@ export function useAuth() {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [authPending, setAuthPending] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const pathname = window.location.pathname;
+    const immediateRoute =
+      /^\/(account|admin|orders|order|care)(\/|\.html|$)/.test(pathname)
+      || /^\/(cart|wishlist)(\/|\.html|$)/.test(pathname);
+    return immediateRoute || hasPersistedFirebaseAuthHint(window);
+  });
   const [isAdmin, setIsAdmin] = useState(false);
   const loggingInRef = useRef(false);
 
@@ -49,6 +63,7 @@ export function AuthProvider({ children }) {
     let unsubscribe = null;
 
     const initializeAuth = async () => {
+      if (!cancelled) setAuthPending(true);
       try {
         const { auth, getRedirectResult, onAuthStateChanged } = await loadFirebaseAuthApi();
         if (cancelled) return;
@@ -59,6 +74,7 @@ export function AuthProvider({ children }) {
             if (result?.user) {
               console.log('Redirect user found:', result.user.email);
               sessionStorage.setItem('isFreshLogin', 'true');
+              setAuthSessionHint(true);
               setUser(result.user);
               setIsAdmin(ADMIN_EMAILS.includes(result.user.email));
             }
@@ -69,6 +85,7 @@ export function AuthProvider({ children }) {
 
         unsubscribe = onAuthStateChanged(auth, (currentUser) => {
           console.log('Auth state changed:', currentUser ? `User: ${currentUser.email}` : 'No user');
+          setAuthSessionHint(Boolean(currentUser));
           if (currentUser && loggingInRef.current) {
             sessionStorage.setItem('isFreshLogin', 'true');
             loggingInRef.current = false;
@@ -76,10 +93,14 @@ export function AuthProvider({ children }) {
           setUser(currentUser);
           setIsAdmin(ADMIN_EMAILS.includes(currentUser?.email));
           setLoading(false);
+          setAuthPending(false);
         });
       } catch (error) {
         console.error('Failed to initialize auth:', error);
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+          setAuthPending(false);
+        }
       }
     };
 
@@ -92,7 +113,10 @@ export function AuthProvider({ children }) {
       let authStarted = false;
       let timeoutId = null;
       const pathname = window.location.pathname;
-      const shouldLoadImmediately = /^\/(account|admin|orders|order|care)(\/|\.html|$)/.test(pathname);
+      const shouldLoadImmediately =
+        /^\/(account|admin|orders|order|care)(\/|\.html|$)/.test(pathname)
+        || /^\/(cart|wishlist)(\/|\.html|$)/.test(pathname)
+        || hasPersistedFirebaseAuthHint(window);
       const startAuth = () => {
         if (authStarted) return;
         authStarted = true;
@@ -103,6 +127,18 @@ export function AuthProvider({ children }) {
       if (shouldLoadImmediately) {
         startAuth();
         return () => {};
+      }
+
+      // Non-blocking IndexedDB check for browsers where Firebase persisted auth only in IDB
+      if (typeof window.indexedDB?.databases === 'function') {
+        window.indexedDB.databases()
+          .then((dbs) => {
+            if (cancelled || authStarted) return;
+            if (Array.isArray(dbs) && dbs.some((dbInfo) => dbInfo?.name === 'firebaseLocalStorageDb')) {
+              startAuth();
+            }
+          })
+          .catch(() => {});
       }
 
       window.addEventListener('pointerdown', startAuth, { once: true, passive: true });
@@ -177,9 +213,19 @@ export function AuthProvider({ children }) {
       setUser(result.user);
     } catch (error) {
       console.error('Google sign-in error:', error);
-      
-      // If popup is blocked, closed, or unavailable (e.g. window.open missing), try redirect
-      if (strategy !== 'native' && !attemptedRedirect && shouldFallbackToRedirect(error)) {
+
+      // Never redirect when the user simply closed or cancelled the popup.
+      if (isPopupCancelledByUser(error)) {
+        loggingInRef.current = false;
+        throw error;
+      }
+
+      // Only fall back to redirect when popup is genuinely blocked or unavailable
+      if (
+        strategy !== 'native'
+        && !attemptedRedirect
+        && shouldFallbackToRedirectWithoutCancel(error, shouldFallbackToRedirect)
+      ) {
         try {
           const { auth, googleProvider, signInWithRedirect } = authApi || await loadFirebaseAuthApi();
           console.log('Falling back to redirect...');
@@ -208,8 +254,10 @@ export function AuthProvider({ children }) {
           console.warn('Native sign-out warning:', error);
         });
       }
+      setAuthSessionHint(false);
       setUser(null);
       setIsAdmin(false);
+      setAuthPending(false);
     } catch (error) {
       console.error('Logout error:', error);
       throw error;
@@ -219,6 +267,7 @@ export function AuthProvider({ children }) {
   const value = {
     user,
     loading,
+    authPending,
     isAdmin,
     signInWithGoogle,
     logout

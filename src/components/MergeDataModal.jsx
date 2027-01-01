@@ -1,10 +1,13 @@
 import { useCart } from '../context/CartContext';
 import Icon from './Icon';
+import { getMergeSummaryCounts } from '../utils/cartAuthHelpers';
 
 export default function MergeDataModal() {
   const {
     showMergeDialog,
     pendingCloudData,
+    mergeBusy,
+    mergeError,
     handleKeepLocal,
     handleKeepCloud,
     handleMergeBoth,
@@ -19,23 +22,29 @@ export default function MergeDataModal() {
   const cloudCart = pendingCloudData.cart;
   const cloudWishlist = pendingCloudData.wishlist;
 
-  const localCount = localCart.length + localWishlist.length;
-  const cloudCount = cloudCart.length + cloudWishlist.length;
+  const counts = getMergeSummaryCounts({
+    localCart,
+    localWishlist,
+    cloudCart,
+    cloudWishlist,
+  });
 
   const sides = [
     {
       id: 'local',
       eyebrow: 'On this phone',
       icon: 'phone',
-      cart: localCart.length,
-      wishlist: localWishlist.length,
+      cart: counts.localCartItems,
+      cartQty: counts.localCartQty,
+      wishlist: counts.localWishlistItems,
     },
     {
       id: 'cloud',
       eyebrow: 'In your account',
       icon: 'user',
-      cart: cloudCart.length,
-      wishlist: cloudWishlist.length,
+      cart: counts.cloudCartItems,
+      cartQty: counts.cloudCartQty,
+      wishlist: counts.cloudWishlistItems,
     },
   ];
 
@@ -71,7 +80,9 @@ export default function MergeDataModal() {
                 {side.eyebrow}
               </p>
               <p className="mt-1 font-display text-2xl text-[var(--text-primary)]">{side.cart}</p>
-              <p className="text-xs text-[var(--text-secondary)]">in the cart</p>
+              <p className="text-xs text-[var(--text-secondary)]">
+                in the cart{side.cartQty > side.cart ? ` (${side.cartQty} total)` : ''}
+              </p>
               {side.wishlist > 0 && (
                 <p className="mt-1 text-xs text-[var(--text-secondary)]">+ {side.wishlist} saved</p>
               )}
@@ -79,16 +90,42 @@ export default function MergeDataModal() {
           ))}
         </div>
 
+        {mergeError && (
+          <div
+            role="alert"
+            className="mb-4 rounded-[20px] bg-[var(--color-accent-200)] px-4 py-3 text-xs leading-relaxed text-[var(--color-accent-900)]"
+          >
+            {mergeError}
+          </div>
+        )}
+
         {/* Actions */}
         <div className="space-y-2.5">
-          <button onClick={handleMergeBoth} className="btn btn-primary btn-block w-full">
-            Keep both &middot; {localCount + cloudCount} plants
+          <button
+            type="button"
+            onClick={handleMergeBoth}
+            disabled={mergeBusy}
+            className="btn btn-primary btn-block w-full disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {mergeBusy
+              ? 'Saving your list…'
+              : `Keep both · ${counts.mergedCartItems} in cart${counts.mergedWishlistItems > 0 ? ` + ${counts.mergedWishlistItems} saved` : ''}`}
           </button>
           <div className="grid grid-cols-2 gap-2.5">
-            <button onClick={handleKeepLocal} className="btn btn-secondary">
+            <button
+              type="button"
+              onClick={handleKeepLocal}
+              disabled={mergeBusy}
+              className="btn btn-secondary disabled:cursor-not-allowed disabled:opacity-60"
+            >
               This phone
             </button>
-            <button onClick={handleKeepCloud} className="btn btn-secondary">
+            <button
+              type="button"
+              onClick={handleKeepCloud}
+              disabled={mergeBusy}
+              className="btn btn-secondary disabled:cursor-not-allowed disabled:opacity-60"
+            >
               My account
             </button>
           </div>

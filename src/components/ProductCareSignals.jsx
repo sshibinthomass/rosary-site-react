@@ -7,6 +7,7 @@ import { resolveImageUrl } from '../utils/imageCompressor';
 import { getStorefrontProductTitle } from '../utils/productPresentation';
 import { getProductPath, getProductPublicCategory } from '../utils/productSeo';
 import { buildRestockAlertMessage, buildWhatsAppLink } from '../utils/nurseryMessages';
+import { buildModalLinkNavigation } from '../utils/navResilience';
 import {
   buildCareIntensity,
   buildPlacementVerdicts,
@@ -181,23 +182,31 @@ function PlantFacts({ product }) {
  * plants" and "Care guides" above the long read-more stack so alternatives are
  * visible while someone is still deciding.
  */
-export function RelatedPillRow({ title, links, onNavigate }) {
+export function RelatedPillRow({ title, links, onNavigate, backgroundLocation }) {
   if (!Array.isArray(links) || links.length === 0) return null;
 
   return (
     <section aria-label={title}>
       <SectionTitle>{title}</SectionTitle>
       <div className="mt-2.5 flex flex-wrap gap-2">
-        {links.map((link) => (
-          <Link
-            key={link.path}
-            to={link.path}
-            onClick={onNavigate}
-            className="inline-flex rounded-full border border-[var(--border-color)] px-3.5 py-2 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-terracotta)] hover:text-[var(--color-accent-700)] dark:hover:text-[var(--color-accent-300)]"
-          >
-            {link.label}
-          </Link>
-        ))}
+        {links.map((link) => {
+          const { state, replace } = buildModalLinkNavigation({
+            targetPath: link.path,
+            backgroundLocation,
+          });
+          return (
+            <Link
+              key={link.path}
+              to={link.path}
+              state={state}
+              replace={replace}
+              onClick={onNavigate}
+              className="inline-flex rounded-full border border-[var(--border-color)] px-3.5 py-2 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--color-terracotta)] hover:text-[var(--color-accent-700)] dark:hover:text-[var(--color-accent-300)]"
+            >
+              {link.label}
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
@@ -237,7 +246,7 @@ function isOnTheBench(product) {
 }
 
 /** "On the bench right now" — in-stock alternatives from the same category. */
-export function OnTheBenchRail({ product, onNavigate }) {
+export function OnTheBenchRail({ product, onNavigate, backgroundLocation }) {
   const category = product ? getProductPublicCategory(product) : null;
   const currentId = String(product?.id ?? '');
   const [alternatives, setAlternatives] = useState([]);
@@ -277,10 +286,18 @@ export function OnTheBenchRail({ product, onNavigate }) {
         {alternatives.map((alternative) => {
           const name = getStorefrontProductTitle(alternative);
           const price = alternative.salesPrice || alternative.price;
+          const targetPath = getProductPath(alternative);
+          const { state, replace } = buildModalLinkNavigation({
+            targetPath,
+            backgroundLocation,
+            product: alternative,
+          });
           return (
             <Link
               key={alternative.id}
-              to={getProductPath(alternative)}
+              to={targetPath}
+              state={state}
+              replace={replace}
               onClick={onNavigate}
               className="w-[126px] shrink-0"
             >

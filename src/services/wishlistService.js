@@ -6,6 +6,7 @@ import {
   deleteDoc 
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
+import { buildWishlistItemPayload } from '../utils/cartAuthHelpers';
 
 // Get user's wishlist
 export async function getWishlist(userId) {
@@ -22,17 +23,17 @@ export async function getWishlist(userId) {
   }
 }
 
-// Add item to wishlist
+// Add item to wishlist (stores effective sale price)
 export async function addToWishlist(userId, product) {
   try {
-    const itemRef = doc(db, 'users', userId, 'wishlist', product.id);
-    await setDoc(itemRef, {
-      name: product.name,
-      price: product.price,
-      imageUrl: product.imageUrl,
-      category: product.category,
-      addedAt: new Date()
-    });
+    const productId = product.id || product.productId;
+    const itemRef = doc(db, 'users', userId, 'wishlist', productId);
+    const payload = buildWishlistItemPayload(product);
+    await setDoc(itemRef, payload);
+    return {
+      productId,
+      ...payload
+    };
   } catch (error) {
     console.error('Error adding to wishlist:', error);
     throw error;

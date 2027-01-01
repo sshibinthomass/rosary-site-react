@@ -22,6 +22,12 @@ import {
 } from '../config/constants';
 import { CATALOG_REFRESH_EVENT } from '../utils/catalogRefresh';
 import { normalizeCheckoutPincode } from '../utils/checkoutLocation';
+import {
+  clearCheckoutDraft,
+  isPopupCancelledByUser,
+  loadCheckoutDraft,
+  saveCheckoutDraft,
+} from '../utils/cartAuthHelpers';
 import { trackBeginCheckout, trackPurchase } from '../utils/analytics';
 import { getStorefrontProductTitle, getVerifiedStoredItemName } from '../utils/productPresentation';
 import { Link } from 'react-router-dom';
@@ -63,7 +69,7 @@ function readWhatsAppMessageText(whatsappUrl) {
 
 export default function CartPage() {
   const { user, signInWithGoogle } = useAuth();
-  const { cart, removeFromCart, updateQuantity, clearCart, addToCart, isInCart } = useCart();
+  const { cart, loading: cartLoading, removeFromCart, updateQuantity, clearCart, addToCart, isInCart } = useCart();
   const { success, error } = useToast();
   const { settings } = useSettings();
   const promoEnabled = settings.promoCodesEnabled ?? true;
@@ -132,9 +138,15 @@ export default function CartPage() {
   );
   const plantCount = inStockItems.reduce((sum, item) => sum + (item.quantity || 1), 0);
 
+  const initialDraftRef = useRef(undefined);
+  if (initialDraftRef.current === undefined) {
+    initialDraftRef.current = loadCheckoutDraft();
+  }
+  const initialDraft = initialDraftRef.current;
+
   // Promo code state
-  const [promoCode, setPromoCode] = useState('');
-  const [promoInfo, setPromoInfo] = useState(null); // { code, discount, type, value }
+  const [promoCode, setPromoCode] = useState(() => initialDraft?.promoCode || '');
+  const [promoInfo, setPromoInfo] = useState(() => initialDraft?.promoInfo || null); // { code, discount, type, value }
   const [promoError, setPromoError] = useState('');
   const [promoLoading, setPromoLoading] = useState(false);
 
@@ -200,7 +212,7 @@ export default function CartPage() {
     };
   }, []);
 
-  const [showCheckout, setShowCheckout] = useState(false);
+  const [showCheckout, setShowCheckout] = useState(() => Boolean(initialDraft?.showCheckout));
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [savedProfile, setSavedProfile] = useState(null);
   const [editingAddress, setEditingAddress] = useState(false);
@@ -208,17 +220,18 @@ export default function CartPage() {
   const checkoutRef = useRef(null);
   const pincodeLookupRequestRef = useRef(0);
 
-  const [checkoutInfo, setCheckoutInfo] = useState({
+  const [checkoutInfo, setCheckoutInfo] = useState(() => ({
     name: '',
     phone: '',
     whatsapp: '',
     address: '',
     pincode: '',
     district: '',
-    state: ''
-  });
+    state: '',
+    ...(initialDraft?.checkoutInfo || {})
+  }));
 
-  const [sameAsPhone, setSameAsPhone] = useState(false);
+  const [sameAsPhone, setSameAsPhone] = useState(() => Boolean(initialDraft?.sameAsPhone));
   const [signingIn, setSigningIn] = useState(false);
   const [saveDetailsForNextOrder, setSaveDetailsForNextOrder] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -227,6 +240,22 @@ export default function CartPage() {
   const [pendingOrders, setPendingOrders] = useState([]);
   const [pendingOrdersLoading, setPendingOrdersLoading] = useState(false);
   const [openingPendingOrderId, setOpeningPendingOrderId] = useState(null);
+
+  // Persist checkout draft whenever the customer has an active checkout form/promo
+  useEffect(() => {
+    if (checkoutConfirmation) return;
+    const hasDraftContent = showCheckout
+      || Boolean(promoInfo)
+      || Object.values(checkoutInfo).some((value) => String(value || '').trim().length > 0);
+    if (!hasDraftContent) return;
+    saveCheckoutDraft({
+      checkoutInfo,
+      sameAsPhone,
+      showCheckout,
+      promoCode,
+      promoInfo,
+    });
+  }, [checkoutConfirmation, checkoutInfo, sameAsPhone, showCheckout, promoCode, promoInfo]);
 
   const orderMessageText = useMemo(
     () => readWhatsAppMessageText(checkoutConfirmation?.whatsappUrl),
@@ -667,6 +696,30 @@ export default function CartPage() {
     );
   }
 
+  if (cartLoading) {
+    return (
+      <div className="animate-fade-in mx-auto max-w-5xl pb-24" aria-busy="true" aria-label="Loading your cart">
+        <SEO title="Your Cart" description="Review items in your cart and proceed to checkout. Shop plants from Rosary Plant House." noindex />
+        <PageBar title="Your cart" fallbackTo="/shop" />
+        <div className="md:grid md:grid-cols-12 md:items-start md:gap-8">
+          <div className="space-y-3 md:col-span-7">
+            {[0, 1].map((idx) => (
+              <div key={idx} className="flex items-center gap-3 rounded-[28px] bg-[var(--bg-tertiary)] p-3">
+                <div className="h-[78px] w-[78px] shrink-0 animate-pulse rounded-[20px] bg-[var(--bg-sunken)]" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="h-4 w-2/3 animate-pulse rounded-full bg-[var(--bg-sunken)]" />
+                  <div className="h-3 w-1/2 animate-pulse rounded-full bg-[var(--bg-sunken)]" />
+                  <div className="h-7 w-28 animate-pulse rounded-full bg-[var(--bg-sunken)]" />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 h-48 animate-pulse rounded-[28px] bg-[var(--bg-secondary)] md:col-span-5 md:mt-0" />
+        </div>
+      </div>
+    );
+  }
+
   if (cart.length === 0) {
     return (
       <div className="animate-fade-in">
@@ -713,6 +766,7 @@ export default function CartPage() {
           ...prev.filter(order => order.id !== checkoutResult.order.id)
         ]);
       }
+      clearCheckoutDraft();
       await clearCart();
     }
 
@@ -767,12 +821,21 @@ export default function CartPage() {
   };
 
   const handleCheckoutSignIn = async () => {
+    saveCheckoutDraft({
+      checkoutInfo,
+      sameAsPhone,
+      showCheckout: true,
+      promoCode,
+      promoInfo,
+    });
     setSigningIn(true);
     try {
       await signInWithGoogle();
       success('Signed in. Your details will be saved for next time.');
-    } catch {
-      error('Could not sign in. You can still order as a guest.');
+    } catch (signInErr) {
+      if (!isPopupCancelledByUser(signInErr)) {
+        error('Could not sign in. You can still order as a guest.');
+      }
     } finally {
       setSigningIn(false);
     }

@@ -18,6 +18,7 @@ import {
 } from '../utils/productPresentation';
 import { getProductDisplayName, getProductPath } from '../utils/productSeo';
 import { buildRestockAlertMessage, buildWhatsAppLink } from '../utils/nurseryMessages';
+import { isPopupCancelledByUser } from '../utils/cartAuthHelpers';
 
 const isLimitedId = (productId) => typeof productId === 'string' && /^L/i.test(productId);
 
@@ -125,7 +126,7 @@ function WishlistRow({ item, product, onOpen, onAddToCart, onRemove, inCart, out
 }
 
 export default function WishlistPage() {
-  const { wishlist, removeFromWishlist, clearWishlist, addToCart, isInCart } = useCart();
+  const { wishlist, loading: cartLoading, removeFromWishlist, clearWishlist, addToCart, isInCart } = useCart();
   const { user, signInWithGoogle } = useAuth();
   const { success, error } = useToast();
   const location = useLocation();
@@ -133,6 +134,7 @@ export default function WishlistPage() {
   const [productStockMap, setProductStockMap] = useState({});
   const [suggestions, setSuggestions] = useState([]);
   const [addingAll, setAddingAll] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
 
   useEffect(() => {
     if (wishlist.length === 0) return;
@@ -237,6 +239,42 @@ export default function WishlistPage() {
 
   const savedCount = wishlist.length;
 
+  const handleSignIn = async () => {
+    if (signingIn) return;
+    setSigningIn(true);
+    try {
+      await signInWithGoogle();
+      success('Welcome back!');
+    } catch (signInErr) {
+      if (!isPopupCancelledByUser(signInErr)) {
+        error('Failed to sign in. Please try again.');
+      }
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  if (cartLoading) {
+    return (
+      <div className="animate-fade-in" aria-busy="true" aria-label="Loading your wishlist">
+        <SEO title="Your Wishlist" description="Plants you've saved for later. Browse and add to cart from your wishlist." noindex />
+        <PageBar title="Wishlist" fallbackTo="/shop" />
+        <div className="flex flex-col gap-2.5">
+          {[0, 1, 2].map((idx) => (
+            <div key={idx} className="flex items-center gap-[13px] rounded-[24px] bg-[var(--bg-secondary)] p-3">
+              <div className="h-[82px] w-[82px] shrink-0 animate-pulse rounded-[18px] bg-[var(--bg-sunken)]" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="h-4 w-2/3 animate-pulse rounded-full bg-[var(--bg-sunken)]" />
+                <div className="h-3 w-1/3 animate-pulse rounded-full bg-[var(--bg-sunken)]" />
+                <div className="h-7 w-24 animate-pulse rounded-full bg-[var(--bg-sunken)]" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="animate-fade-in">
       <SEO title="Your Wishlist" description="Plants you've saved for later. Browse and add to cart from your wishlist." noindex />
@@ -332,18 +370,12 @@ export default function WishlistPage() {
                 </p>
                 <button
                   type="button"
-                  onClick={async () => {
-                    try {
-                      await signInWithGoogle();
-                      success('Welcome back!');
-                    } catch {
-                      error('Failed to sign in. Please try again.');
-                    }
-                  }}
-                  className="flex min-h-11 w-full items-center justify-center gap-[11px] rounded-full border border-[var(--border-color)] bg-white text-sm font-semibold text-[#201e1d] transition-opacity hover:opacity-90"
+                  onClick={handleSignIn}
+                  disabled={signingIn}
+                  className="flex min-h-11 w-full items-center justify-center gap-[11px] rounded-full border border-[var(--border-color)] bg-white text-sm font-semibold text-[#201e1d] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <GoogleMark className="h-[18px] w-[18px]" />
-                  Continue with Google
+                  {signingIn ? 'Signing in…' : 'Continue with Google'}
                 </button>
               </div>
             </section>

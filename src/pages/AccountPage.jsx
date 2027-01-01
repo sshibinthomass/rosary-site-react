@@ -14,6 +14,7 @@ import { ListRow, PageBar } from '../components/storefront';
 import { NURSERY_HOURS } from '../config/constants';
 import { buildOrderSupportMessage, buildWhatsAppLink } from '../utils/nurseryMessages';
 import { getVerifiedStoredItemName } from '../utils/productPresentation';
+import { isPopupCancelledByUser } from '../utils/cartAuthHelpers';
 
 const ACCOUNT_ICON_PATHS = Object.freeze({
   leaf: (
@@ -145,6 +146,7 @@ export default function AccountPage() {
   const [sameAsPhone, setSameAsPhone] = useState(false);
   const [userOrders, setUserOrders] = useState([]);
   const [reorderBusy, setReorderBusy] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
   const [lookupCode, setLookupCode] = useState('');
 
   // Sync whatsapp when "same as phone" is checked
@@ -269,11 +271,17 @@ export default function AccountPage() {
   };
 
   const handleSignIn = async () => {
+    if (signingIn) return;
+    setSigningIn(true);
     try {
       await signInWithGoogle();
       success('Welcome back!');
-    } catch {
-      error('Failed to sign in. Please try again.');
+    } catch (signInErr) {
+      if (!isPopupCancelledByUser(signInErr)) {
+        error('Failed to sign in. Please try again.');
+      }
+    } finally {
+      setSigningIn(false);
     }
   };
 
@@ -321,10 +329,11 @@ export default function AccountPage() {
     <button
       type="button"
       onClick={handleSignIn}
-      className="flex min-h-12 w-full items-center justify-center gap-[11px] rounded-full border border-[var(--border-color)] bg-white text-[15px] font-semibold text-[#201e1d] transition-opacity hover:opacity-90"
+      disabled={signingIn}
+      className="flex min-h-12 w-full items-center justify-center gap-[11px] rounded-full border border-[var(--border-color)] bg-white text-[15px] font-semibold text-[#201e1d] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
     >
       <GoogleMark className="h-[19px] w-[19px]" />
-      Continue with Google
+      {signingIn ? 'Signing in…' : 'Continue with Google'}
     </button>
   );
 

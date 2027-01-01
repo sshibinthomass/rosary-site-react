@@ -19,6 +19,7 @@ import ProductRelatedLinks from '../components/ProductRelatedLinks';
 import { EmptyState, InCartControls, QuantityStepper, RoundButton, StickyBar } from '../components/storefront';
 import { getStorefrontProductTitle } from '../utils/productPresentation';
 import { trackViewItem } from '../utils/analytics';
+import { resolveProductFetchState } from '../utils/navResilience';
 import {
   buildBreadcrumbStructuredData,
   buildFaqStructuredData,
@@ -50,49 +51,71 @@ export default function ProductPage() {
   const { error } = useToast();
   const { settings } = useSettings();
 
-  const [product, setProduct] = useState(null);
+  const requestedId = productId ? extractProductIdFromParam(productId) : '';
+  const [productRecord, setProductRecord] = useState(null);
+  const [fetchError, setFetchError] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [retryNonce, setRetryNonce] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const touchStartX = useRef(null);
 
   useEffect(() => {
-    if (!productId) return;
+    if (!requestedId) return undefined;
     setLoading(true);
+    setFetchError(null);
     setQuantity(1);
+    setAddedFeedback(false);
     setActiveImageIndex(0);
 
     let cancelled = false;
-    const fetchProduct = async () => {
+    const fetchProduct = async ({ background = false } = {}) => {
       try {
         // Extract just the ID regardless of the trailing SEO slug (e.g "L12-rare-cactus" -> "L12", "55-aloe" -> "55")
-        const cleanId = extractProductIdFromParam(productId);
-
-        const isLimited = typeof cleanId === 'string' && /^L/i.test(cleanId);
+        const isLimited = typeof requestedId === 'string' && /^L/i.test(requestedId);
         const data = isLimited
-          ? await getLimitedById(cleanId)
-          : await getProductById(cleanId);
-        if (!cancelled) setProduct(data);
+          ? await getLimitedById(requestedId)
+          : await getProductById(requestedId);
+        if (!cancelled) {
+          setProductRecord({ id: requestedId, data: data ?? null });
+          setFetchError(null);
+        }
       } catch (err) {
         console.error('Error fetching product:', err);
+        if (!cancelled && !background) {
+          setProductRecord((prev) => (prev && String(prev.id) === String(requestedId) ? prev : null));
+          setFetchError(err);
+        }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled && !background) setLoading(false);
       }
     };
-    fetchProduct();
+    fetchProduct({ background: false });
 
     // Price/stock may change while the page is open (or the app resumes):
     // refetch on catalog refresh so the page never keeps stale values.
     const handleCatalogRefresh = () => {
-      fetchProduct();
+      fetchProduct({ background: true });
     };
     window.addEventListener(CATALOG_REFRESH_EVENT, handleCatalogRefresh);
     return () => {
       cancelled = true;
       window.removeEventListener(CATALOG_REFRESH_EVENT, handleCatalogRefresh);
     };
-  }, [productId]);
+  }, [requestedId, retryNonce]);
+
+  const viewState = resolveProductFetchState({
+    requestedId,
+    record: productRecord,
+    loading,
+    error: fetchError,
+  });
+  const product = viewState.product;
+
+  const handleRetry = useCallback(() => {
+    setRetryNonce((n) => n + 1);
+  }, []);
 
   const viewedProductIdRef = useRef(null);
   useEffect(() => {
@@ -165,7 +188,7 @@ export default function ProductPage() {
     stepImage(delta < 0 ? 1 : -1);
   };
 
-  if (loading) {
+  if (viewState.status === 'loading') {
     return (
       <div className="animate-fade-in mx-auto max-w-3xl">
         <div className="-mx-4 -mt-5 md:-mt-8">
@@ -182,7 +205,26 @@ export default function ProductPage() {
     );
   }
 
-  if (!product) {
+  if (viewState.status === 'error') {
+    return (
+      <div className="animate-fade-in">
+        <EmptyState
+          icon="sprout"
+          title="Couldn't load this plant"
+          description="We had trouble reaching our nursery catalogue. Please check your connection and try again."
+        >
+          <div className="flex flex-wrap justify-center gap-2.5">
+            <button type="button" onClick={handleRetry} className="btn btn-primary">
+              Retry
+            </button>
+            <Link to="/shop" className="btn btn-secondary">Browse Plants</Link>
+          </div>
+        </EmptyState>
+      </div>
+    );
+  }
+
+  if (viewState.status === 'not_found' || !product) {
     return (
       <div className="animate-fade-in">
         <EmptyState

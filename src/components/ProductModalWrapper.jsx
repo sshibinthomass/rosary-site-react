@@ -18,28 +18,45 @@ export default function ProductModalWrapper() {
   const { success, error } = useToast();
   const { settings } = useSettings();
 
-  const initialProduct = location.state?.product;
-  const [product, setProduct] = useState(initialProduct);
+  const cleanId = productId ? extractProductIdFromParam(productId) : '';
+  const backgroundLocation = location.state?.backgroundLocation;
+  const stateProduct = location.state?.product;
+  const matchingStateProduct =
+    stateProduct && cleanId && String(stateProduct.id) === String(cleanId)
+      ? stateProduct
+      : null;
+
+  const [fetchedRecord, setFetchedRecord] = useState(null);
+  const product =
+    fetchedRecord && cleanId && String(fetchedRecord.id) === String(cleanId)
+      ? fetchedRecord.data
+      : matchingStateProduct;
 
   useEffect(() => {
     // If the admin has disabled full descriptions, don't waste data fetching the full object.
-    if (!productId || !settings.showPlantDescription) return;
-    
+    if (!cleanId || !settings.showPlantDescription) return undefined;
+
+    let cancelled = false;
     const fetchFullProduct = async () => {
       try {
-        const cleanId = extractProductIdFromParam(productId);
         const isLimited = typeof cleanId === 'string' && /^L/i.test(cleanId);
         const fullData = isLimited
           ? await getLimitedById(cleanId)
           : await getProductById(cleanId);
-        
-        if (fullData) setProduct(fullData);
+
+        if (!cancelled && fullData) {
+          setFetchedRecord({ id: cleanId, data: fullData });
+        }
       } catch (err) {
         console.error('Failed to fetch full product details in modal', err);
       }
     };
     fetchFullProduct();
-  }, [productId, settings.showPlantDescription]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [cleanId, settings.showPlantDescription]);
 
   const handleClose = () => {
     // If there's no previous history (e.g. opened in a new tab magically), go to home.
@@ -88,6 +105,7 @@ export default function ProductModalWrapper() {
       inCart={isInCart(product.id)}
       inWishlist={isInWishlist(product.id)}
       onToggleWishlist={handleToggleWishlist}
+      backgroundLocation={backgroundLocation}
     />
   );
 }

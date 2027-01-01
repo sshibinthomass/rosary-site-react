@@ -40,10 +40,10 @@ test('uses redirect sign-in directly when window.open is missing or not a functi
   assert.equal(getWebGoogleSignInMethod(throwingWindow), 'redirect');
 });
 
-test('falls back to redirect for Firebase popup error codes', () => {
+test('falls back to redirect only for blocked popup, never for user-closed/cancelled popup', () => {
   assert.equal(shouldFallbackToRedirect({ code: 'auth/popup-blocked', message: 'Popup blocked' }), true);
-  assert.equal(shouldFallbackToRedirect({ code: 'auth/popup-closed-by-user', message: 'Popup closed' }), true);
-  assert.equal(shouldFallbackToRedirect({ code: 'auth/cancelled-popup-request', message: 'Cancelled popup' }), true);
+  assert.equal(shouldFallbackToRedirect({ code: 'auth/popup-closed-by-user', message: 'Popup closed' }), false);
+  assert.equal(shouldFallbackToRedirect({ code: 'auth/cancelled-popup-request', message: 'Cancelled popup' }), false);
 });
 
 test('falls back to redirect for window.open and popup-unavailable TypeErrors', () => {

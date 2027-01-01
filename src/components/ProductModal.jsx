@@ -27,7 +27,16 @@ import {
   getProductRobots,
 } from '../utils/productSeo';
 
-export default function ProductModal({ product, isOpen, onClose, onAddToCart, inCart, inWishlist, onToggleWishlist }) {
+export default function ProductModal({
+  product,
+  isOpen,
+  onClose,
+  onAddToCart,
+  inCart,
+  inWishlist,
+  onToggleWishlist,
+  backgroundLocation,
+}) {
   const modalRef = useRef(null);
   const detailsRef = useRef(null);
   const touchStartX = useRef(null);
@@ -225,7 +234,6 @@ export default function ProductModal({ product, isOpen, onClose, onAddToCart, in
             {category && (
               <Link
                 to={`/category/${encodeURIComponent(category)}`}
-                onClick={onClose}
                 className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-sage-100)] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--color-sage-800)]"
               >
                 {category}
@@ -268,10 +276,10 @@ export default function ProductModal({ product, isOpen, onClose, onAddToCart, in
 
               <ProductCareSignals product={product} showQuickAnswer={settings.showPlantDescription} />
 
-              {!inStock && <OnTheBenchRail product={product} onNavigate={onClose} />}
+              {!inStock && <OnTheBenchRail product={product} backgroundLocation={backgroundLocation} />}
 
-              <RelatedPillRow title="Related plants" links={relatedLinks.plants} onNavigate={onClose} />
-              <RelatedPillRow title="Care guides" links={relatedLinks.careGuides} onNavigate={onClose} />
+              <RelatedPillRow title="Related plants" links={relatedLinks.plants} backgroundLocation={backgroundLocation} />
+              <RelatedPillRow title="Care guides" links={relatedLinks.careGuides} />
 
               {settings.showPlantDescription && <ProductCareDetails product={product} />}
             </div>

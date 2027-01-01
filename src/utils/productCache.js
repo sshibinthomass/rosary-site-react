@@ -41,6 +41,47 @@ export function writeProductCache(storage, cacheKey, data, now = Date.now()) {
   }
 }
 
+function catalogProductSignature(product) {
+  if (!product) return '';
+  return [
+    product.id,
+    product.salesPrice ?? product.price ?? '',
+    product.originalPrice ?? '',
+    product.available ?? '',
+    product.qtyAvailable ?? '',
+    product.inStock ?? '',
+    product.title ?? '',
+  ].join(':');
+}
+
+/**
+ * Applies one freshly fetched product to a cached catalog list.
+ * Unavailable products are removed (the shop query only returns available
+ * ones). Returns the next list and whether price/stock/title changed, so
+ * callers can refresh views that rendered from the stale cache.
+ */
+export function applyFreshProductToCatalogCache(products, freshProduct) {
+  if (!Array.isArray(products) || !freshProduct?.id) {
+    return { products, changed: false };
+  }
+  const id = String(freshProduct.id);
+  const index = products.findIndex((product) => String(product?.id) === id);
+  if (index === -1) return { products, changed: false };
+
+  if (freshProduct.available === false) {
+    return {
+      products: products.filter((_, i) => i !== index),
+      changed: true,
+    };
+  }
+
+  const changed =
+    catalogProductSignature(products[index]) !== catalogProductSignature(freshProduct);
+  const next = products.slice();
+  next[index] = freshProduct;
+  return { products: next, changed };
+}
+
 export function clearProductCacheStorage(storage) {
   if (!storage) return;
 

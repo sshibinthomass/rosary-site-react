@@ -114,3 +114,28 @@ test('single-product SEO lookup falls back to /product-seo-index.json only when 
   assert.equal(result?.careGuide?.plantName, 'Lakshmi Kamal Sempervivum');
   assert.deepEqual(requestedUrls, ['/seo/products/6.json', '/product-seo-index.json']);
 });
+
+test('applyFreshProductToCatalogCache updates stale price/stock and reports change', async () => {
+  const { applyFreshProductToCatalogCache } = await import('../src/utils/productCache.js');
+  const cached = [
+    { id: '1', price: 59, available: true, inStock: true, title: 'A' },
+    { id: '2', price: 79, available: true, inStock: true, title: 'B' },
+  ];
+  const fresh = { id: '1', price: 69, available: true, inStock: false, qtyAvailable: 'NA', title: 'A' };
+  const result = applyFreshProductToCatalogCache(cached, fresh);
+  assert.equal(result.changed, true);
+  assert.equal(result.products[0].price, 69);
+  assert.equal(result.products[0].inStock, false);
+  assert.equal(result.products[1].price, 79);
+
+  const unchanged = applyFreshProductToCatalogCache(result.products, fresh);
+  assert.equal(unchanged.changed, false);
+});
+
+test('applyFreshProductToCatalogCache removes unavailable products', async () => {
+  const { applyFreshProductToCatalogCache } = await import('../src/utils/productCache.js');
+  const cached = [{ id: '1', price: 59, available: true }, { id: '2', price: 79, available: true }];
+  const result = applyFreshProductToCatalogCache(cached, { id: '1', price: 59, available: false });
+  assert.equal(result.changed, true);
+  assert.deepEqual(result.products.map((p) => p.id), ['2']);
+});

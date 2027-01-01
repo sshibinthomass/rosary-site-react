@@ -15,6 +15,7 @@ import { mergeProductWithLocalEnrichment } from '../utils/productSeo.js';
 import { normalizeCatalogProduct } from '../utils/productPresentation.js';
 import {
   PRODUCT_CACHE_PREFIX,
+  applyFreshProductToCatalogCache,
   clearProductCacheStorage,
   readProductCache,
   writeProductCache,
@@ -211,6 +212,26 @@ function setLocalCache(cacheKey, data, now = Date.now()) {
   memoryProductCache.set(cacheKey, { timestamp: now, data: normalized });
   writeProductCache(getProductCacheStorage(), cacheKey, normalized, now);
   return normalized;
+}
+
+/**
+ * Writes one freshly fetched product back into the cached 'All' catalog,
+ * preserving the catalog timestamp (the rest of the list may still be
+ * stale). Dispatches a catalog refresh when price/stock/title changed so
+ * views rendered from the stale cache update without a manual reload.
+ */
+function reconcileCachedCatalogProduct(freshProduct) {
+  const entry = readRawCacheEntry('All');
+  if (!entry || !Array.isArray(entry.data)) return;
+  const { products, changed } = applyFreshProductToCatalogCache(
+    normalizeProductList(entry.data),
+    freshProduct,
+  );
+  memoryProductCache.set('All', { timestamp: entry.timestamp, data: products });
+  writeProductCache(getProductCacheStorage(), 'All', products, entry.timestamp);
+  if (changed && typeof window !== 'undefined') {
+    window.dispatchEvent(createCatalogRefreshEvent('product-reconcile'));
+  }
 }
 
 /**
@@ -417,21 +438,12 @@ export async function getProductById(productId) {
   if (!normalizedId) return null;
 
   try {
-    // Fast path: hydrate from cached catalog + per-product SEO JSON (~3-5 KB)
-    // and reconcile with Firestore in the background.
     const cachedProduct = getCachedProductByIdSync(normalizedId);
-    if (cachedProduct) {
-      const localProduct = await getLocalProductById(normalizedId);
-      // Silently refresh single doc in the background without blocking render
-      getFirebase()
-        .then(({ db }) => getDoc(doc(db, COLLECTION_NAME, normalizedId)))
-        .catch(() => {});
-      return normalizeCatalogProduct(
-        mergeProductWithLocalEnrichment(cachedProduct, localProduct)
-      );
-    }
 
-    // Cold path: fetch per-product SEO JSON and Firestore document in parallel
+    // Always read the Firestore document so price/stock on the product page
+    // are current even for returning visitors with a stale catalog cache.
+    // The cached catalog / local SEO JSON are only fallbacks if that read
+    // fails (e.g. offline).
     const [localResult, docResult] = await Promise.allSettled([
       getLocalProductById(normalizedId),
       getFirebase().then(({ db }) => getDoc(doc(db, COLLECTION_NAME, normalizedId))),
@@ -444,7 +456,15 @@ export async function getProductById(productId) {
         { id: docResult.value.id, ...docResult.value.data() },
         localProduct
       );
-      return normalizeCatalogProduct(merged);
+      const freshProduct = normalizeCatalogProduct(merged);
+      reconcileCachedCatalogProduct(freshProduct);
+      return freshProduct;
+    }
+
+    if (cachedProduct) {
+      return normalizeCatalogProduct(
+        mergeProductWithLocalEnrichment(cachedProduct, localProduct)
+      );
     }
 
     if (localProduct) {

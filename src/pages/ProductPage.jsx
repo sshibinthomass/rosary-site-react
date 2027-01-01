@@ -6,6 +6,7 @@ import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { useSettings } from '../context/SettingsContext';
 import { getProductGalleryImages } from '../utils/productViews';
+import { CATALOG_REFRESH_EVENT } from '../utils/catalogRefresh';
 import { CURRENCY } from '../config/constants';
 import SEO from '../components/SEO';
 import PlantViewThumbnails from '../components/PlantViewThumbnails';
@@ -62,6 +63,7 @@ export default function ProductPage() {
     setQuantity(1);
     setActiveImageIndex(0);
 
+    let cancelled = false;
     const fetchProduct = async () => {
       try {
         // Extract just the ID regardless of the trailing SEO slug (e.g "L12-rare-cactus" -> "L12", "55-aloe" -> "55")
@@ -71,14 +73,25 @@ export default function ProductPage() {
         const data = isLimited
           ? await getLimitedById(cleanId)
           : await getProductById(cleanId);
-        setProduct(data);
+        if (!cancelled) setProduct(data);
       } catch (err) {
         console.error('Error fetching product:', err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     fetchProduct();
+
+    // Price/stock may change while the page is open (or the app resumes):
+    // refetch on catalog refresh so the page never keeps stale values.
+    const handleCatalogRefresh = () => {
+      fetchProduct();
+    };
+    window.addEventListener(CATALOG_REFRESH_EVENT, handleCatalogRefresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(CATALOG_REFRESH_EVENT, handleCatalogRefresh);
+    };
   }, [productId]);
 
   const viewedProductIdRef = useRef(null);

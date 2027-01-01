@@ -30,30 +30,30 @@ test('every manifest entry points to existing compressed extra view files', () =
 test('getProductGalleryImages expands local primary plants with available views in order', () => {
   const full = getProductGalleryImages({ id: '1', imageUrl: 'public/sale_plants/1.jpg' });
   assert.deepEqual(full, [
-    { src: '/sale_plants/1.jpg?v=20270101b', label: 'Best' },
-    { src: '/sale_plants/views/1-front.jpg?v=20270101b', label: 'Front' },
-    { src: '/sale_plants/views/1-top.jpg?v=20270101b', label: 'Top' },
+    { src: '/sale_plants/1.jpg?v=20270101c', label: 'Best' },
+    { src: '/sale_plants/views/1-front.jpg?v=20270101c', label: 'Front' },
+    { src: '/sale_plants/views/1-top.jpg?v=20270101c', label: 'Top' },
   ]);
 
   const frontTop = getProductGalleryImages({ id: '44', imageUrl: '/sale_plants/44.jpg' });
   assert.deepEqual(frontTop, [
-    { src: '/sale_plants/44.jpg?v=20270101b', label: 'Front' },
-    { src: '/sale_plants/views/44-top.jpg?v=20270101b', label: 'Top' },
+    { src: '/sale_plants/44.jpg?v=20270101c', label: 'Front' },
+    { src: '/sale_plants/views/44-top.jpg?v=20270101c', label: 'Top' },
   ]);
 
   for (const id of ['81', '83', '84', '92', '137', '150', '152', '153', '154', '183', '190', '198', '218', '264', '268', '269']) {
     const gallery = getProductGalleryImages({ id, imageUrl: `/sale_plants/${id}.jpg` });
     assert.deepEqual(gallery, [
-      { src: `/sale_plants/${id}.jpg?v=20270101b`, label: 'Best' },
-      { src: `/sale_plants/views/${id}-front.jpg?v=20270101b`, label: 'Front' },
-      { src: `/sale_plants/views/${id}-top.jpg?v=20270101b`, label: 'Top' },
+      { src: `/sale_plants/${id}.jpg?v=20270101c`, label: 'Best' },
+      { src: `/sale_plants/views/${id}-front.jpg?v=20270101c`, label: 'Front' },
+      { src: `/sale_plants/views/${id}-top.jpg?v=20270101c`, label: 'Top' },
     ]);
   }
 });
 
 test('getProductGalleryImages does not append extra views to plants without extras or custom Firebase galleries', () => {
   const oldOnly = getProductGalleryImages({ id: '25', imageUrl: '/sale_plants/25.jpg' });
-  assert.deepEqual(oldOnly, [{ src: '/sale_plants/25.jpg?v=20270101b', label: null }]);
+  assert.deepEqual(oldOnly, [{ src: '/sale_plants/25.jpg?v=20270101c', label: null }]);
 
   const customSingle = getProductGalleryImages({ id: '1', imageUrl: 'https://example.com/custom.jpg' });
   assert.deepEqual(customSingle, [{ src: 'https://example.com/custom.jpg', label: null }]);

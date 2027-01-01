@@ -14,7 +14,7 @@
 // Those URLs are served with a 1-year immutable Cache-Control header, so
 // returning visitors will not refetch a replaced photo at the same URL;
 // the ?v= query makes the browser treat it as a new image.
-export const SALE_PLANT_IMAGE_VERSION = '20270101b';
+export const SALE_PLANT_IMAGE_VERSION = '20270101c';
 
 export function versionSalePlantImageUrl(path) {
   if (typeof path !== 'string' || !path) return path;

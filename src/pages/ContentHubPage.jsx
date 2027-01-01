@@ -31,6 +31,7 @@ import {
   getProductPrice,
 } from '../utils/productSeo';
 import { getStorefrontProductTitle } from '../utils/productPresentation';
+import { resolveImageUrl } from '../utils/imageCompressor';
 
 /** Stable anchor id for a section heading. */
 function getSectionId(heading) {
@@ -59,7 +60,7 @@ function ProductTile({ product }) {
   return (
     <Link to={getProductPath(product)} className="w-[126px] shrink-0">
       <img
-        src={getPrimaryProductImage(product)}
+        src={resolveImageUrl(getPrimaryProductImage(product))}
         alt={title}
         loading="lazy"
         width="126"

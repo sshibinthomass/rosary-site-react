@@ -10,11 +10,30 @@
  *   from the root (e.g. "public/sale_plants/1.jpg" → "/sale_plants/1.jpg").
  * - Everything else is returned as-is.
  */
+// Bump this whenever files under public/sale_plants/ are replaced in place.
+// Those URLs are served with a 1-year immutable Cache-Control header, so
+// returning visitors will not refetch a replaced photo at the same URL;
+// the ?v= query makes the browser treat it as a new image.
+export const SALE_PLANT_IMAGE_VERSION = '20270101';
+
+export function versionSalePlantImageUrl(path) {
+  if (typeof path !== 'string' || !path) return path;
+  const isLocalSalePlant = path.startsWith('/sale_plants/');
+  const isSiteSalePlant = /^https?:\/\/(www\.)?rosaryplanthouse\.com\/sale_plants\//.test(path);
+  if (!isLocalSalePlant && !isSiteSalePlant) return path;
+  if (/[?&]v=/.test(path)) return path;
+  return `${path}${path.includes('?') ? '&' : '?'}v=${SALE_PLANT_IMAGE_VERSION}`;
+}
+
 export function resolveImageUrl(value) {
   if (!value) return '';
-  if (value.startsWith('http://') || value.startsWith('https://')) return value;
-  if (value.startsWith('public/')) return '/' + value.slice('public/'.length);
-  return value;
+  if (value.startsWith('http://') || value.startsWith('https://')) {
+    return versionSalePlantImageUrl(value);
+  }
+  if (value.startsWith('public/')) {
+    return versionSalePlantImageUrl('/' + value.slice('public/'.length));
+  }
+  return versionSalePlantImageUrl(value);
 }
 
 const MAX_WIDTH = 480;

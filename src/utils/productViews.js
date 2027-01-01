@@ -31,7 +31,8 @@ export function getProductGalleryImages(product) {
   const pid = product.id != null ? String(product.id) : '';
   const entry = pid ? plantViews[pid] : null;
   const isLocalPrimary =
-    baseImages.length === 1 && baseImages[0] === `/sale_plants/${pid}.jpg`;
+    baseImages.length === 1 &&
+    baseImages[0].split('?')[0] === `/sale_plants/${pid}.jpg`;
 
   if (!entry || !isLocalPrimary) {
     return baseImages.map((src, index) => ({
@@ -43,7 +44,7 @@ export function getProductGalleryImages(product) {
   return [
     { src: baseImages[0], label: VIEW_LABELS[entry.primary] || 'Best' },
     ...entry.extras.map((view) => ({
-      src: `/sale_plants/views/${pid}-${view}.jpg`,
+      src: resolveImageUrl(`/sale_plants/views/${pid}-${view}.jpg`),
       label: VIEW_LABELS[view] || view,
     })),
   ];

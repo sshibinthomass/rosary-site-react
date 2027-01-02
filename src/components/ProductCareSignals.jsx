@@ -212,7 +212,7 @@ export function RelatedPillRow({ title, links, onNavigate, backgroundLocation })
   );
 }
 
-/** The sage card that replaces the buy bar when a plant is off the bench. */
+/** The sage card that replaces the buy bar when a plant is out of stock. */
 export function SoldOutPanel({ product, title, className = '' }) {
   const restockHref = buildWhatsAppLink(
     buildRestockAlertMessage({ id: product?.id, title: title || getStorefrontProductTitle(product) })
@@ -245,7 +245,7 @@ function isOnTheBench(product) {
   return product?.available !== false && (product?.qtyAvailable !== 'NA' || product?.inStock);
 }
 
-/** "On the bench right now" — in-stock alternatives from the same category. */
+/** "In stock right now" — in-stock alternatives from the same category. */
 export function OnTheBenchRail({ product, onNavigate, backgroundLocation }) {
   const category = product ? getProductPublicCategory(product) : null;
   const currentId = String(product?.id ?? '');
@@ -277,8 +277,8 @@ export function OnTheBenchRail({ product, onNavigate, backgroundLocation }) {
   if (alternatives.length === 0) return null;
 
   return (
-    <section aria-label="Other plants on the bench">
-      <SectionTitle>On the bench right now</SectionTitle>
+    <section aria-label="Other plants in stock">
+      <SectionTitle>In stock right now</SectionTitle>
       <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--text-secondary)]">
         These are ready to travel while this one grows on.
       </p>

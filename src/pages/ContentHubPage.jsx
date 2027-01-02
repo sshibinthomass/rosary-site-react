@@ -415,7 +415,7 @@ export default function ContentHubPage() {
         ) : (
           <div className="rounded-[24px] bg-[var(--bg-secondary)] px-5 py-4">
             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-              Nothing from this guide is on the bench right now. The full catalogue shows what we have today.
+              Nothing from this guide is in stock right now. The full catalogue shows what we have today.
             </p>
             <Link to="/shop" className="mt-3 inline-flex text-sm font-semibold text-[var(--color-accent-700)] hover:underline dark:text-[var(--color-accent-300)]">
               Browse plants

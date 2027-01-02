@@ -252,6 +252,41 @@ export function getBuyNowNavigation({ fromModal = false } = {}) {
 }
 
 /**
+ * Returns the ordered history transitions for "Buy now" so the Cart step
+ * always sits directly beneath the Delivery Details step:
+ * 1. Push/replace into `/cart` with `checkoutStep: 'cart'` (replacing the
+ *    modal entry when invoked from ProductModal over `backgroundLocation`).
+ * 2. Push `/cart` with `checkoutStep: 'details'` on top.
+ *
+ * Pressing browser Back, in-page Go back, or the checkout-header Cart button
+ * then pops to the Cart step with the item intact, and Forward returns to
+ * Delivery Details.
+ */
+export function getBuyNowHistorySteps({ fromModal = false } = {}) {
+  return [
+    {
+      to: '/cart',
+      options: {
+        state: { checkoutStep: 'cart' },
+        replace: Boolean(fromModal),
+      },
+    },
+    getBuyNowNavigation({ fromModal: false }),
+  ];
+}
+
+/**
+ * Executes the Buy Now navigation sequence using a React Router `navigate` fn.
+ */
+export function navigateBuyNow(navigate, { fromModal = false } = {}) {
+  const steps = getBuyNowHistorySteps({ fromModal });
+  for (const step of steps) {
+    navigate(step.to, step.options);
+  }
+  return steps;
+}
+
+/**
  * Checks whether a route path points to a plant detail route (`/plant/...`).
  */
 export function isPlantDetailPath(path) {

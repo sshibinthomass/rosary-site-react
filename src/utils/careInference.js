@@ -309,7 +309,7 @@ export function buildPlantFacts(product = {}) {
 }
 
 const READ_MORE_SECTION_BLURBS = Object.freeze({
-  'plant-profile': 'Habit, mature size and what it looks like on the bench',
+  'plant-profile': 'Habit, mature size and appearance',
   'placement-light': 'Where it wants to sit and how much sun it can take',
   'watering-seasons': 'The watering rhythm through the Indian year',
   'soil-climate': 'Soil, drainage, temperature and humidity',

@@ -342,7 +342,7 @@ export default function WishlistPage() {
         <div className="flex flex-col gap-4">
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
             {savedCount} {savedCount === 1 ? 'plant' : 'plants'} saved. We will tell you when a sold-out
-            one is back on the bench.
+            one is back in stock.
           </p>
 
           <div className="flex flex-col gap-2.5">

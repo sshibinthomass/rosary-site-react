@@ -11,7 +11,7 @@ export function buildWhatsAppLink(message) {
 export function buildRestockAlertMessage({ id, title } = {}) {
   const name = String(title ?? '').trim() || 'this plant';
   const reference = id ? ` (#${id})` : '';
-  return `Hello Rosary Plant House, please tell me when ${name}${reference} is back on the bench.`;
+  return `Hello Rosary Plant House, please tell me when ${name}${reference} is back in stock.`;
 }
 
 /** "Ask the nursery" from the search dead end and the shop helper card. */

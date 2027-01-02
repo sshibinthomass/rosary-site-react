@@ -31,7 +31,7 @@ function dispatchLine(order) {
     return `On the way${place ? ` to ${place}` : ''}. We send the tracking details on WhatsApp as soon as the courier scans it.`;
   }
   if (order.status === 'confirmed') {
-    return 'Packed on the bench and waiting for the next dispatch day. We message you when it leaves the nursery.';
+    return 'Packed at our nursery and waiting for the next dispatch day. We message you when it leaves the nursery.';
   }
   if (order.status === 'delivered') {
     return 'Delivered. Give it a week to settle in before you repot.';

@@ -25,7 +25,7 @@ import { buildProductHelpMessage, buildWhatsAppLink, MULTILINGUAL_HELP_LINE } fr
 import { SITE_POLICY } from '../utils/sitePolicy';
 import { STORE_REVIEWS_SUMMARY } from '../utils/storeReviews';
 import { trackViewItem } from '../utils/analytics';
-import { getBuyNowNavigation, resolveProductFetchState } from '../utils/navResilience';
+import { navigateBuyNow, resolveProductFetchState } from '../utils/navResilience';
 import {
   buildBreadcrumbStructuredData,
   buildFaqStructuredData,
@@ -170,8 +170,7 @@ export default function ProductPage() {
     if (!inCart) {
       await addToCart({ ...product, id: product.id, name: title, price }, quantity);
     }
-    const { to, options } = getBuyNowNavigation({ fromModal: false });
-    navigate(to, options);
+    navigateBuyNow(navigate, { fromModal: false });
   }, [product, title, price, quantity, inStock, inCart, addToCart, navigate]);
 
   const handleToggleWishlist = useCallback(async () => {
@@ -364,7 +363,7 @@ export default function ProductPage() {
 
               {!inStock && (
                 <span className="absolute bottom-10 left-4 z-10 rounded-full bg-[var(--bg-secondary)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-secondary)] md:bottom-4">
-                  Off the bench
+                  Out of stock
                 </span>
               )}
 
@@ -447,7 +446,7 @@ export default function ProductPage() {
 
             {product.isRestocked && inStock && (
               <span className="mt-3 inline-block rounded-full bg-[var(--color-sage-200)] px-3 py-1.5 text-xs font-bold text-[var(--color-sage-800)]">
-                Back on the bench
+                Back in stock
               </span>
             )}
 

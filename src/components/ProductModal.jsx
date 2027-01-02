@@ -23,7 +23,7 @@ import { RelatedPlantsCards } from './ProductRelatedLinks';
 import ProductTrustRows from './ProductTrustRows';
 import { InCartControls, QuantityStepper, RoundButton, WhatsAppButton } from './storefront';
 import { useCart } from '../context/CartContext';
-import { getBuyNowNavigation } from '../utils/navResilience';
+import { navigateBuyNow } from '../utils/navResilience';
 import {
   buildBreadcrumbStructuredData,
   buildFaqStructuredData,
@@ -138,8 +138,7 @@ export default function ProductModal({
     if (!inCart) {
       await onAddToCart({ ...product, id: product.id, name: title, price }, quantity);
     }
-    const { to, options } = getBuyNowNavigation({ fromModal: Boolean(backgroundLocation) });
-    navigate(to, options);
+    navigateBuyNow(navigate, { fromModal: Boolean(backgroundLocation) });
   };
 
   const totalPrice = (price * quantity).toLocaleString('en-IN');
@@ -217,7 +216,7 @@ export default function ProductModal({
 
             {!inStock && (
               <span className="absolute bottom-10 left-4 rounded-full bg-[var(--bg-secondary)] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
-                Off the bench
+                Out of stock
               </span>
             )}
 
@@ -304,7 +303,7 @@ export default function ProductModal({
 
             {product.isRestocked && inStock && (
               <span className="mt-3 inline-block rounded-full bg-[var(--color-sage-200)] px-3 py-1.5 text-xs font-bold text-[var(--color-sage-800)]">
-                Back on the bench
+                Back in stock
               </span>
             )}
 

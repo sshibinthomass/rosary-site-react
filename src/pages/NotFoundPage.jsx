@@ -18,7 +18,7 @@ export default function NotFoundPage() {
       <EmptyState
         icon="sprout"
         tone="sage"
-        title="This one is not on the bench"
+        title="We could not find this page"
         description="The page you were after has moved or never existed. The plants are all still here."
       >
         <div className="flex flex-wrap justify-center gap-2.5">

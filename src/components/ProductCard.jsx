@@ -122,12 +122,12 @@ const ProductCard = memo(function ProductCard({ product, index }) {
         )}
         {!inStock && (
           <span className="absolute left-3.5 top-3.5 rounded-full bg-[var(--bg-secondary)] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
-            Off the bench
+            Out of stock
           </span>
         )}
         {product.isRestocked && inStock && (
           <span className="absolute left-3.5 top-3.5 rounded-full bg-[var(--color-sage-200)] px-2.5 py-1 text-[11px] font-bold text-[var(--color-sage-800)]">
-            Back on the bench
+            Back in stock
           </span>
         )}
 

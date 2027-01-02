@@ -3637,17 +3637,19 @@ function contentHubTopicText(hub = {}) {
   ].filter(Boolean).join(' ').toLowerCase();
 }
 
+const PESTS_TOPIC_SLUGS = new Set(['monsoon-succulent-care']);
+
 function contentHubCoreTopicText(hub = {}) {
   return [
     String(hub.slug || '').replace(/-/g, ' '),
     hub.title,
     hub.h1,
-    hub.metaDescription,
   ].filter(Boolean).join(' ').toLowerCase();
 }
 
 function countTermHits(text, term) {
-  return (text.match(new RegExp(`\\b${term}`, 'g')) || []).length;
+  const boundary = term === 'rot' ? '\\b' : '';
+  return (text.match(new RegExp(`\\b${term}${boundary}`, 'g')) || []).length;
 }
 
 /** The hub's topics, strongest signal first. Empty when nothing matches. */
@@ -3656,8 +3658,9 @@ export function getContentHubTopics(hub = {}) {
   const coreText = contentHubCoreTopicText(hub);
   const matched = GUIDE_TOPICS
     .map((topic) => {
-      // Keep the Pests filter focused on actual pest/rot/disease guides so
-      // delivery/city guides mentioning transit rot in tables do not leak in.
+      // Keep the Pests filter focused on actual pest/rot/fungal/disease/mould guides
+      // (slug/title/H1 only, never metaDescription) so guides mentioning "rot" or
+      // "rotation" in blurbs do not leak in.
       const sourceText = topic.id === 'pests' ? coreText : text;
       return {
         topic,
@@ -3667,6 +3670,13 @@ export function getContentHubTopics(hub = {}) {
     .filter((entry) => entry.score > 0)
     .sort((left, right) => right.score - left.score)
     .map((entry) => entry.topic);
+
+  if (PESTS_TOPIC_SLUGS.has(hub?.slug) && !matched.some((topic) => topic.id === 'pests')) {
+    const pestsTopic = GUIDE_TOPICS.find((topic) => topic.id === 'pests');
+    if (pestsTopic) {
+      matched.push(pestsTopic);
+    }
+  }
 
   if (hub?.topic) {
     const explicit = GUIDE_TOPICS.find((topic) => topic.id === hub.topic);

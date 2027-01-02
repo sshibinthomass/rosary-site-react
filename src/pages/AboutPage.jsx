@@ -20,7 +20,7 @@ const quotedReview = reviewsData.find((review) => review.author === QUOTED_REVIE
   || reviewsData[0];
 
 const visitWhatsAppLink = buildWhatsAppLink(
-  'Hello Rosary Plant House, I would like to visit the nursery. When is someone at the bench?'
+  'Hello Rosary Plant House, I would like to visit the nursery. When is someone available?'
 );
 
 const STATS = [
@@ -32,7 +32,7 @@ const STATS = [
 
 const STEPS = [
   {
-    title: 'Propagated on our benches',
+    title: 'Propagated at our nursery',
     body: 'From leaves and offsets of our own mother plants, in Nilgiris weather.',
   },
   {
@@ -50,7 +50,7 @@ export default function AboutPage() {
     <div className="animate-fade-in mx-auto max-w-2xl pb-8">
       <SEO
         title="About Us | Nilgiris Farm-Direct Online Plant Store"
-        description="Women-led nursery in Coonoor, The Nilgiris — growing succulents, cacti and indoor plants bench-direct and shipping bare-root across Kerala, Tamil Nadu, Karnataka and major Indian cities."
+        description="Women-led nursery in Coonoor, The Nilgiris — growing succulents, cacti and indoor plants nursery-direct and shipping bare-root across Kerala, Tamil Nadu, Karnataka and major Indian cities."
         canonicalUrl="https://rosaryplanthouse.com/about"
       />
 
@@ -68,11 +68,11 @@ export default function AboutPage() {
       <p className="mt-6 text-base leading-[1.7] text-[var(--text-secondary)]">
         Rosary Plant House is a women-led family nursery in Coonoor, right at the Tamil
         Nadu–Kerala–Karnataka tri-junction in The Nilgiris. Every plant we sell comes directly from
-        our own benches — we grow it, we propagate it, we pack it bare-root. Nothing is bought in
+        our own nursery — we grow it, we propagate it, we pack it bare-root. Nothing is bought in
         from a wholesaler and resold.
       </p>
       <p className="mt-4 text-base leading-[1.7] text-[var(--text-secondary)]">
-        From that tri-junction bench, we dispatch every Monday and Wednesday after prior-day
+        From that tri-junction nursery, we dispatch every Monday and Wednesday after prior-day
         payment — reaching Tamil Nadu and Bengaluru in 1–2 days, Kerala, Karnataka and South India
         in 2–3 days, and major Indian cities in 4–5 days. That is also why we can tell you how a
         plant behaves in an Indian home: we have watched it grow through our own monsoons.
@@ -115,7 +115,7 @@ export default function AboutPage() {
           {NURSERY_ADDRESS_LINES[0]}
         </p>
         <p className="mb-4 text-sm leading-relaxed text-[var(--text-secondary)]">
-          {NURSERY_ADDRESS_LINES[1]}. Message before you visit so someone is at the bench.
+          {NURSERY_ADDRESS_LINES[1]}. Message before you visit so someone is available.
         </p>
         <div className="flex flex-wrap gap-2.5">
           <a

@@ -50,7 +50,7 @@ test('shop smart search placeholder does not mention retired suggestion labels',
 
 test('shop page does not render retired smart search suggestion chips', () => {
   assert.doesNotMatch(shopPageSource, /aria-label="Smart search suggestions"/);
-  assert.match(shopPageSource, /const SEARCH_PLACEHOLDER = 'Search plants — e\.g\. Jade';/);
+  assert.match(shopPageSource, /SEARCH_PLACEHOLDER/);
   assert.doesNotMatch(shopPageSource, /placeholder="Search plants by name, category, cactus, indoor, under 100\.\.\."/);
   assert.doesNotMatch(shopPageSource, />\s*indoor\s*</i);
   assert.doesNotMatch(shopPageSource, />\s*hanging\s*</i);
@@ -73,7 +73,7 @@ test('shop search shows five verified example queries below the input', () => {
 });
 
 test('shop search uses static placeholder instead of typewriter animation', () => {
-  assert.match(shopPageSource, /const SEARCH_PLACEHOLDER = 'Search plants — e\.g\. Jade';/);
+  assert.match(shopPageSource, /SEARCH_PLACEHOLDER/);
   assert.match(shopPageSource, /placeholder=\{SEARCH_PLACEHOLDER\}/);
   assert.doesNotMatch(shopPageSource, /TYPEWRITER_HINT_DELAYS/);
   assert.doesNotMatch(shopPageSource, /animatedSearchPlaceholder/);

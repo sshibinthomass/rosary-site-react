@@ -15,7 +15,15 @@ import {
 } from '../src/utils/pincodeCheck.js';
 import { filterProductsForShopSearch } from '../src/utils/shopSearch.js';
 import { getNextStoryIndex, getPrevStoryIndex } from '../src/utils/storyNavigation.js';
-import { CONTENT_HUBS, getContentHubTopics } from '../src/utils/contentHubs.js';
+import {
+  CONTENT_HUBS,
+  getContentHubBySlug,
+  getContentHubTableProducts,
+  getContentHubTopics,
+  GUIDE_TOPICS,
+} from '../src/utils/contentHubs.js';
+import { getBuyNowNavigation } from '../src/utils/navResilience.js';
+import { SEARCH_PLACEHOLDER } from '../src/config/constants.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, '..');
@@ -73,17 +81,33 @@ test('pincode check validates 6-digit Indian pincodes without inventing ETA or c
   }
 });
 
-test('buy now flow adds to cart and navigates straight to checkout step', () => {
+test('buy now flow adds to cart and navigates straight to checkout step without modal close race', () => {
   const productPage = read('src', 'pages', 'ProductPage.jsx');
   const productModal = read('src', 'components', 'ProductModal.jsx');
+  const loginPopup = read('src', 'components', 'LoginPopup.jsx');
+
+  assert.deepEqual(getBuyNowNavigation({ fromModal: false }), {
+    to: '/cart',
+    options: { state: { checkoutStep: 'details' }, replace: false },
+  });
+  assert.deepEqual(getBuyNowNavigation({ fromModal: true }), {
+    to: '/cart',
+    options: { state: { checkoutStep: 'details' }, replace: true },
+  });
 
   assert.match(productPage, /handleBuyNow/);
-  assert.match(productPage, /navigate\('\/cart', \{ state: \{ checkoutStep: 'details' \} \}\)/);
+  assert.match(productPage, /getBuyNowNavigation\(\{ fromModal: false \}\)/);
   assert.match(productPage, /Buy now/);
 
   assert.match(productModal, /handleBuyNow/);
-  assert.match(productModal, /navigate\('\/cart', \{ state: \{ checkoutStep: 'details' \} \}\)/);
+  assert.match(productModal, /getBuyNowNavigation\(\{ fromModal: Boolean\(backgroundLocation\) \}\)/);
   assert.match(productModal, /Buy now/);
+  const modalBuyNowBlock = productModal.match(/const handleBuyNow = async \(\) => \{[\s\S]*?\n {2}\};/)?.[0] || '';
+  assert.ok(modalBuyNowBlock.length > 0, 'expected handleBuyNow block in ProductModal');
+  assert.doesNotMatch(modalBuyNowBlock, /onClose\?\.\(\)|navigate\(-1\)/);
+
+  // Dismissing the sign-in popup as guest must never navigate away from checkout details.
+  assert.doesNotMatch(loginPopup, /useNavigate|navigate\(/);
 });
 
 test('shop and product pages expose clear failure states with Retry and WhatsApp help', () => {
@@ -151,22 +175,72 @@ test('story navigation advances strictly by one and guards against double-advanc
   assert.match(instaPage, /closest\('button, a'\)/);
 });
 
-test('guides pests filter returns pest/rot guides, uses URL filters, and renders priced plant tables', () => {
+test('guides pests filter returns pest/rot/disease guides only, other topics filter, and priced table includes up to 8 in-stock plants', () => {
   const pestGuides = CONTENT_HUBS.filter((hub) =>
     getContentHubTopics(hub).some((topic) => topic.id === 'pests')
   ).map((hub) => hub.slug);
 
   assert.ok(pestGuides.includes('root-rot-succulent-care'), 'expected root-rot-succulent-care in pests filter');
   assert.ok(pestGuides.includes('monsoon-succulent-care'), 'expected monsoon-succulent-care in pests filter');
+  assert.ok(pestGuides.length < CONTENT_HUBS.length, 'pests filter must narrow the list');
+  assert.equal(pestGuides.includes('plant-delivery-mumbai'), false, 'delivery guides must not leak into pests filter');
+  assert.equal(pestGuides.includes('plant-delivery-delhi-ncr'), false, 'delivery guides must not leak into pests filter');
+  assert.equal(pestGuides.includes('online-plant-store-kerala'), false, 'regional store guides must not leak into pests filter');
+
+  // Every configured topic must filter to a strict subset of guides.
+  for (const topic of GUIDE_TOPICS) {
+    const matched = CONTENT_HUBS.filter((hub) =>
+      getContentHubTopics(hub).some((entry) => entry.id === topic.id)
+    );
+    assert.ok(matched.length > 0 && matched.length < CONTENT_HUBS.length, `expected topic "${topic.id}" to filter guides`);
+  }
 
   const guidesPage = read('src', 'pages', 'GuidesPage.jsx');
   assert.match(guidesPage, /useSearchParams/);
   assert.match(guidesPage, /searchParams\.get\('topic'\)/);
+  assert.match(guidesPage, /replace: false/);
 
   const hubPage = read('src', 'pages', 'ContentHubPage.jsx');
   assert.match(hubPage, /Plant #ID/);
   assert.match(hubPage, /Recommended plants with live catalogue prices/);
+  assert.match(hubPage, /getContentHubTableProducts/);
   assert.match(hubPage, /View plant/);
+
+  const budgetHub = getContentHubBySlug('best-succulents-under-99-india');
+  const sampleCatalog = Array.from({ length: 10 }, (_, idx) => ({
+    id: String(idx + 1),
+    title: `Succulent ${idx + 1}`,
+    category: 'Succulent',
+    salesPrice: 49 + idx * 5,
+    available: true,
+    qtyAvailable: '10',
+    seoStatus: idx === 0 ? 'published' : 'needs_review',
+    identityVerified: idx === 0,
+  }));
+  const tableRows = getContentHubTableProducts(budgetHub, sampleCatalog, { limit: 8 });
+  assert.equal(tableRows.length, 8, 'priced guide table should fill up to 8 matching in-stock plants');
+  assert.ok(tableRows.every((item) => item.salesPrice <= 99));
+});
+
+test('home and shop avoid bench jargon, use shared static search placeholder, and keep modal header non-overlapping', () => {
+  const homePage = read('src', 'pages', 'HomePage.jsx');
+  const shopPage = read('src', 'pages', 'ShopPage.jsx');
+  const productModal = read('src', 'components', 'ProductModal.jsx');
+  const productPage = read('src', 'pages', 'ProductPage.jsx');
+
+  assert.equal(SEARCH_PLACEHOLDER, 'Search plants — e.g. Jade');
+  assert.match(homePage, /placeholder=\{SEARCH_PLACEHOLDER\}/);
+  assert.match(shopPage, /placeholder=\{SEARCH_PLACEHOLDER\}/);
+  assert.doesNotMatch(homePage, /TYPEWRITER_HINT_DELAYS|animatedSearchHint|typewriterHint/);
+  assert.doesNotMatch(homePage, /Nilgiris bench|Coonoor benches/i);
+  assert.doesNotMatch(shopPage, /from our own bench|plants on the bench today|outside our bench|This bench is empty/i);
+
+  // Related plants render as cards on both direct product page and modal.
+  assert.match(productPage, /<ProductRelatedLinks\s+product=\{product\}\s*\/>/);
+  assert.match(productModal, /<RelatedPlantsCards\s+product=\{product\}/);
+
+  // Modal top controls sit in a shrink-0 bar above the scroll viewport so price is never overlapped.
+  assert.match(productModal, /shrink-0 items-center justify-between[\s\S]*?ref=\{detailsRef\} className="flex-1 overflow-y-auto"/);
 });
 
 test('Batch 4 polish: wording, icons, badges, announcement height, and cart helpers', () => {

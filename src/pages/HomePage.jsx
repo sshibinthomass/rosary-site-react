@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon';
 import SEO from '../components/SEO';
 import { DeepPanel, EmptyState, NumberedStep, QuantityStepper, SectionHeading } from '../components/storefront';
-import { CATEGORIES, CURRENCY } from '../config/constants';
+import { CATEGORIES, CURRENCY, SEARCH_PLACEHOLDER } from '../config/constants';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import reviewsData from '../data/reviews.json' with { type: 'json' };
@@ -32,15 +32,6 @@ const CATEGORY_IMAGES = Object.freeze({
 const HOME_HERO_IMAGE = '/home/hero-natural-nursery-1200.webp';
 const HOME_HERO_SEO_IMAGE = '/home/hero-natural-nursery.jpg';
 const BROWSE_ALL_IMAGE = '/home/browse-every-plant-natural-900.webp';
-
-const SEARCH_HINT_EXAMPLES = Object.freeze([
-  'low water',
-  'low light',
-  'flowering',
-  'cactus',
-  'under 60',
-]);
-const TYPEWRITER_HINT_DELAYS = Object.freeze({ type: 80, hold: 1000, delete: 40, next: 240 });
 
 /**
  * The catalogue lives in Firestore, so the home page cannot count the matches
@@ -303,13 +294,6 @@ export default function HomePage() {
   const [benchProducts, setBenchProducts] = useState([]);
   const [benchLoading, setBenchLoading] = useState(true);
   const [activeReviewIndex, setActiveReviewIndex] = useState(0);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [typewriterHint, setTypewriterHint] = useState({ index: 0, charCount: 0, deleting: false });
-
-  const activeHintExample = SEARCH_HINT_EXAMPLES[typewriterHint.index] || SEARCH_HINT_EXAMPLES[0];
-  const animatedSearchHint = prefersReducedMotion
-    ? `Try ${SEARCH_HINT_EXAMPLES[0]}`
-    : `Try ${activeHintExample.slice(0, typewriterHint.charCount)}|`;
 
   // The search lives here, but the results live on /shop. Hand the typed query
   // over on submit rather than sending everyone who taps the field to the shop.
@@ -318,58 +302,6 @@ export default function HomePage() {
     const query = searchQuery.trim();
     navigate(query ? `/shop?q=${encodeURIComponent(query)}` : '/shop');
   };
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
-
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updateMotionPreference = () => setPrefersReducedMotion(motionQuery.matches);
-    updateMotionPreference();
-
-    if (typeof motionQuery.addEventListener === 'function') {
-      motionQuery.addEventListener('change', updateMotionPreference);
-      return () => motionQuery.removeEventListener('change', updateMotionPreference);
-    }
-
-    motionQuery.addListener(updateMotionPreference);
-    return () => motionQuery.removeListener(updateMotionPreference);
-  }, []);
-
-  useEffect(() => {
-    // The hint is a placeholder, so it is invisible — and pointless — once someone types.
-    if (typeof window === 'undefined' || prefersReducedMotion || searchQuery) return undefined;
-
-    const delay = typewriterHint.deleting
-      ? typewriterHint.charCount === 0
-        ? TYPEWRITER_HINT_DELAYS.next
-        : TYPEWRITER_HINT_DELAYS.delete
-      : typewriterHint.charCount >= activeHintExample.length
-        ? TYPEWRITER_HINT_DELAYS.hold
-        : TYPEWRITER_HINT_DELAYS.type;
-
-    const timeoutId = window.setTimeout(() => {
-      setTypewriterHint((previousHint) => {
-        const previousExample = SEARCH_HINT_EXAMPLES[previousHint.index] || SEARCH_HINT_EXAMPLES[0];
-
-        if (!previousHint.deleting && previousHint.charCount < previousExample.length) {
-          return { ...previousHint, charCount: previousHint.charCount + 1 };
-        }
-        if (!previousHint.deleting) {
-          return { ...previousHint, deleting: true };
-        }
-        if (previousHint.charCount > 0) {
-          return { ...previousHint, charCount: previousHint.charCount - 1 };
-        }
-        return {
-          index: (previousHint.index + 1) % SEARCH_HINT_EXAMPLES.length,
-          charCount: 0,
-          deleting: false,
-        };
-      });
-    }, delay);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [activeHintExample.length, prefersReducedMotion, searchQuery, typewriterHint]);
 
   useEffect(() => {
     let cancelled = false;
@@ -438,7 +370,7 @@ export default function HomePage() {
             type="search"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder={animatedSearchHint}
+            placeholder={SEARCH_PLACEHOLDER}
             aria-label="Search plants"
             className="min-w-0 flex-1 bg-transparent text-base text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)] md:text-sm"
           />
@@ -450,7 +382,7 @@ export default function HomePage() {
         <div className="relative h-[280px] overflow-hidden rounded-[28px] sm:h-[360px] md:h-[400px]">
           <img
             src={HOME_HERO_IMAGE}
-            alt="Succulent benches at the Rosary Plant House nursery in Coonoor"
+            alt="Succulent plants at the Rosary Plant House nursery in Coonoor"
             className="washed h-full w-full object-cover"
             loading="eager"
             fetchPriority="high"
@@ -464,10 +396,10 @@ export default function HomePage() {
           </span>
           <div className="absolute inset-x-4 bottom-9 text-[#f9f4ed] sm:inset-x-5 sm:bottom-12">
             <p className="mb-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-sage-200)] sm:mb-2">
-              Nilgiris Bench &middot; South India &amp; All-India Delivery
+              Coonoor Nursery &middot; South India &amp; All-India Delivery
             </p>
             <h1 id="home-hero-title" className="font-display text-[26px] leading-[1.08] sm:text-[33px]">
-              Farm-direct succulents &amp; indoor plants, shipped from our Nilgiris bench
+              Farm-direct succulents &amp; indoor plants, shipped from our Coonoor nursery
             </h1>
           </div>
         </div>
@@ -476,7 +408,7 @@ export default function HomePage() {
           <div className="rounded-[28px] bg-[var(--bg-secondary)] p-4 shadow-[0_3px_10px_rgba(46,43,37,0.16)] sm:p-5">
             <p className="sr-only">Bringing Nature's Finest Succulents &amp; Plants to You</p>
             <p className="text-[14px] leading-snug text-[var(--text-secondary)] sm:text-[15px] sm:leading-relaxed">
-              Grown by hand on our Coonoor benches and packed bare-root the morning they ship. Reaching Tamil Nadu &amp; Bengaluru in 1–2 days, Kerala &amp; South India in 2–3 days, and major Indian cities in 4–5 days.
+              Grown by hand at our Coonoor nursery and packed bare-root the morning they ship. Reaching Tamil Nadu &amp; Bengaluru in 1–2 days, Kerala &amp; South India in 2–3 days, and major Indian cities in 4–5 days.
             </p>
             <div className="mt-3 flex flex-wrap gap-2 sm:mt-4 sm:gap-2.5">
               <Link
@@ -612,7 +544,7 @@ export default function HomePage() {
         ) : (
           <EmptyState
             icon="sprout"
-            title="The bench is being restocked"
+            title="The nursery is being restocked"
             description="Nothing is loaded here right now. The full catalogue is still one tap away."
           >
             <Link

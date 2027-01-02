@@ -235,6 +235,23 @@ export async function unregisterServiceWorkersAndClearCaches({
 }
 
 /**
+ * Computes navigation target and options for the "Buy now" button.
+ *
+ * When invoked from inside ProductModal, `replace: true` replaces the modal
+ * route entry with `/cart` without calling `navigate(-1)`, avoiding the race
+ * where `navigate(-1)` overrides `/cart` and sends the user back to `/shop`.
+ */
+export function getBuyNowNavigation({ fromModal = false } = {}) {
+  return {
+    to: '/cart',
+    options: {
+      state: { checkoutStep: 'details' },
+      replace: Boolean(fromModal),
+    },
+  };
+}
+
+/**
  * Checks whether a route path points to a plant detail route (`/plant/...`).
  */
 export function isPlantDetailPath(path) {

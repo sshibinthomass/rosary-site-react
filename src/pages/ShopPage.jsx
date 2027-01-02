@@ -4,7 +4,7 @@ import ProductCard from '../components/ProductCard';
 import SEO from '../components/SEO';
 import Icon from '../components/Icon';
 import { ChipRail, EmptyState, PhotoBanner, StickyBar, WhatsAppButton } from '../components/storefront';
-import { CATEGORIES, CURRENCY, DELIVERY_STRIP_TEXT, FREE_PLANT_THRESHOLD } from '../config/constants';
+import { CATEGORIES, CURRENCY, DELIVERY_STRIP_TEXT, FREE_PLANT_THRESHOLD, SEARCH_PLACEHOLDER } from '../config/constants';
 import { useCart } from '../context/CartContext';
 import { CATALOG_REFRESH_EVENT } from '../utils/catalogRefresh';
 import { buildPlantAdviceMessage, buildWhatsAppLink } from '../utils/nurseryMessages';
@@ -27,7 +27,6 @@ const SMART_SEARCH_EXAMPLES = Object.freeze([
   'cactus',
   'under 60',
 ]);
-const SEARCH_PLACEHOLDER = 'Search plants — e.g. Jade';
 const SHOP_CATEGORY_BACKGROUNDS = Object.freeze({
   'All': '/shop/category-backgrounds/all.jpg',
   'Limited': '/shop/category-backgrounds/limited.jpg',
@@ -611,7 +610,7 @@ export default function ShopPage() {
     return lowest === null || price < lowest ? price : lowest;
   }, null), [stockedProducts]);
   const bandDescription = benchCount > 0 && benchLowestPrice !== null
-    ? `${benchCount} plants on the bench today. All from ${CURRENCY}${benchLowestPrice.toLocaleString('en-IN')}.`
+    ? `${benchCount} plants in stock today. All from ${CURRENCY}${benchLowestPrice.toLocaleString('en-IN')}.`
     : shopDescription;
 
   // Reset visible count when the visible set changes.
@@ -670,7 +669,7 @@ export default function ShopPage() {
         <div className="overflow-hidden rounded-[28px] bg-[var(--bg-tertiary)]" style={shopHeroStyle}>
           <PhotoBanner
             src={shopHeroBackground}
-            alt={isCategoryPage ? `${selectedCategory} plants on the Rosary Plant House bench` : 'Plants on the Rosary Plant House bench'}
+            alt={isCategoryPage ? `${selectedCategory} plants at Rosary Plant House nursery` : 'Plants at Rosary Plant House nursery'}
             height="h-[190px]"
           >
             <h1
@@ -689,7 +688,7 @@ export default function ShopPage() {
           <p className="mt-3 text-[13px] text-[var(--text-secondary)]">
             Browsing{' '}
             <strong className="font-extrabold text-[var(--color-forest)]">{selectedCategory}</strong>{' '}
-            plants &mdash; every one lifted from our own bench.
+            plants &mdash; grown at our Coonoor nursery.
           </p>
         )}
 
@@ -859,7 +858,7 @@ export default function ShopPage() {
                 No plant called &ldquo;{searchQuery.trim()}&rdquo;
               </h2>
               <p className="mb-7 max-w-[320px] text-[15px] leading-relaxed text-[var(--text-secondary)]">
-                We grow succulents and cacti, so tropical foliage is outside our bench. Try a name, a care need or a budget.
+                We grow succulents and cacti, so tropical foliage is outside our range. Try a name, a care need or a budget.
               </p>
 
               <div className="w-full max-w-md text-left">
@@ -886,7 +885,7 @@ export default function ShopPage() {
                   Looking for something specific?
                 </p>
                 <p className="mb-4 text-[13px] leading-relaxed text-[var(--panel-deep-muted)]">
-                  Ask us. If we do not grow it we will say so, and sometimes we have it on the bench before it reaches the site.
+                  Ask us. If we do not grow it we will say so, and sometimes we have it at the nursery before it reaches the site.
                 </p>
                 <WhatsAppButton href={buildWhatsAppLink(buildPlantAdviceMessage({ query: searchQuery.trim() }))}>
                   Ask the nursery
@@ -906,8 +905,8 @@ export default function ShopPage() {
           ) : (
             <EmptyState
               icon="sprout"
-              title="This bench is empty"
-              description="Everything here is off the bench right now. Browse the whole nursery, or check back in a few days."
+              title="Nothing in stock here"
+              description="Everything here is out of stock right now. Browse the whole nursery, or check back in a few days."
             >
               <Link to="/shop" className="btn btn-accent !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]">Browse all plants</Link>
             </EmptyState>

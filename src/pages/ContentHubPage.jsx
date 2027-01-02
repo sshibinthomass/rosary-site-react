@@ -22,6 +22,7 @@ import {
   getContentHubImageWebp,
   getContentHubPath,
   getContentHubProducts,
+  getContentHubTableProducts,
   getContentHubTopicLabel,
   getRelatedContentHubs,
   estimateContentHubReadMinutes,
@@ -114,6 +115,10 @@ export default function ContentHubPage() {
 
   const matchedProducts = useMemo(() => (
     hub ? getContentHubProducts(hub, products, { limit: 8 }) : []
+  ), [hub, products]);
+
+  const tableProducts = useMemo(() => (
+    hub ? getContentHubTableProducts(hub, products, { limit: 8 }) : []
   ), [hub, products]);
 
   const schemaData = useMemo(() => (
@@ -361,10 +366,10 @@ export default function ContentHubPage() {
               </div>
             ))}
           </div>
-        ) : matchedProducts.length > 0 ? (
+        ) : tableProducts.length > 0 ? (
           <>
             <div className="no-scrollbar -mx-1 flex gap-3 overflow-x-auto px-1 pb-1">
-              {matchedProducts.map((product) => (
+              {tableProducts.map((product) => (
                 <ProductTile key={product.id} product={product} />
               ))}
             </div>
@@ -382,7 +387,7 @@ export default function ContentHubPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-color)] text-[var(--text-secondary)]">
-                  {matchedProducts.map((product) => {
+                  {tableProducts.map((product) => {
                     const price = getProductPrice(product);
                     const title = getStorefrontProductTitle(product);
                     return (

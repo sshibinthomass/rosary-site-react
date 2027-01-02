@@ -25,7 +25,7 @@ import { buildProductHelpMessage, buildWhatsAppLink, MULTILINGUAL_HELP_LINE } fr
 import { SITE_POLICY } from '../utils/sitePolicy';
 import { STORE_REVIEWS_SUMMARY } from '../utils/storeReviews';
 import { trackViewItem } from '../utils/analytics';
-import { resolveProductFetchState } from '../utils/navResilience';
+import { getBuyNowNavigation, resolveProductFetchState } from '../utils/navResilience';
 import {
   buildBreadcrumbStructuredData,
   buildFaqStructuredData,
@@ -170,7 +170,8 @@ export default function ProductPage() {
     if (!inCart) {
       await addToCart({ ...product, id: product.id, name: title, price }, quantity);
     }
-    navigate('/cart', { state: { checkoutStep: 'details' } });
+    const { to, options } = getBuyNowNavigation({ fromModal: false });
+    navigate(to, options);
   }, [product, title, price, quantity, inStock, inCart, addToCart, navigate]);
 
   const handleToggleWishlist = useCallback(async () => {

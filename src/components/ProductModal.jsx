@@ -19,9 +19,11 @@ import ProductCareSignals, {
   SoldOutPanel,
 } from './ProductCareSignals';
 import ProductCareDetails from './ProductCareDetails';
+import { RelatedPlantsCards } from './ProductRelatedLinks';
 import ProductTrustRows from './ProductTrustRows';
 import { InCartControls, QuantityStepper, RoundButton, WhatsAppButton } from './storefront';
 import { useCart } from '../context/CartContext';
+import { getBuyNowNavigation } from '../utils/navResilience';
 import {
   buildBreadcrumbStructuredData,
   buildFaqStructuredData,
@@ -136,8 +138,8 @@ export default function ProductModal({
     if (!inCart) {
       await onAddToCart({ ...product, id: product.id, name: title, price }, quantity);
     }
-    onClose?.();
-    navigate('/cart', { state: { checkoutStep: 'details' } });
+    const { to, options } = getBuyNowNavigation({ fromModal: Boolean(backgroundLocation) });
+    navigate(to, options);
   };
 
   const totalPrice = (price * quantity).toLocaleString('en-IN');
@@ -180,29 +182,28 @@ export default function ProductModal({
         className="relative flex h-full w-full max-w-none flex-col overflow-hidden bg-[var(--bg-primary)] animate-slide-up shadow-[var(--shadow-lifted)] md:h-[88vh] md:max-h-[860px] md:max-w-2xl md:rounded-[28px]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Floating back & wishlist controls (stay pinned while scrolling) */}
-        <div className="pointer-events-none absolute inset-x-4 top-[calc(0.875rem+env(safe-area-inset-top,0px))] z-30 flex items-center justify-between md:top-3.5">
-          <div className="pointer-events-auto">
-            <RoundButton
-              icon="chevron-left"
-              label="Close"
-              tone="surface"
-              size="lg"
-              onClick={onClose}
-              className="!bg-[var(--bg-tertiary)]/90 border border-[var(--border-color)] shadow-[var(--shadow-medium)] backdrop-blur-md"
-            />
-          </div>
-          <div className="pointer-events-auto">
-            <RoundButton
-              icon="heart"
-              label={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
-              tone="surface"
-              size="lg"
-              filled={inWishlist}
-              onClick={() => onToggleWishlist && onToggleWishlist(product)}
-              className={`!bg-[var(--bg-tertiary)]/90 border border-[var(--border-color)] shadow-[var(--shadow-medium)] backdrop-blur-md ${inWishlist ? '!text-[var(--color-accent-700)] dark:!text-[var(--color-accent-400)]' : ''}`}
-            />
-          </div>
+        {/* Pinned modal top bar outside scroll container so buttons never overlap price/content */}
+        <div className="z-30 flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-color)] bg-[var(--bg-primary)]/95 px-4 py-2.5 pt-[calc(0.625rem+env(safe-area-inset-top,0px))] backdrop-blur-md md:pt-2.5">
+          <RoundButton
+            icon="chevron-left"
+            label="Close"
+            tone="surface"
+            size="lg"
+            onClick={onClose}
+            className="shrink-0 !bg-[var(--bg-tertiary)] border border-[var(--border-color)]"
+          />
+          <p className="min-w-0 flex-1 truncate text-center font-display text-sm text-[var(--text-primary)]">
+            {title}
+          </p>
+          <RoundButton
+            icon="heart"
+            label={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
+            tone="surface"
+            size="lg"
+            filled={inWishlist}
+            onClick={() => onToggleWishlist && onToggleWishlist(product)}
+            className={`shrink-0 !bg-[var(--bg-tertiary)] border border-[var(--border-color)] ${inWishlist ? '!text-[var(--color-accent-700)] dark:!text-[var(--color-accent-400)]' : ''}`}
+          />
         </div>
 
         <div ref={detailsRef} className="flex-1 overflow-y-auto">
@@ -329,7 +330,7 @@ export default function ProductModal({
 
               {!inStock && <OnTheBenchRail product={product} backgroundLocation={backgroundLocation} />}
 
-              <RelatedPillRow title="Related plants" links={relatedLinks.plants} backgroundLocation={backgroundLocation} />
+              <RelatedPlantsCards product={product} backgroundLocation={backgroundLocation} />
               <RelatedPillRow title="Care guides" links={relatedLinks.careGuides} />
 
               {settings.showPlantDescription && <ProductCareDetails product={product} />}

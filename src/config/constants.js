@@ -58,6 +58,7 @@ export const PLACE_OPTIONS = ['Top', 'Down', 'Both'];
 
 // Complimentary plant threshold shown in the announcement bar and cart progress
 export const FREE_PLANT_THRESHOLD = 1000;
+export const SEARCH_PLACEHOLDER = 'Search plants — e.g. Jade';
 
 // Shared delivery & payment copy (Batch 1 trust fixes)
 export const DELIVERY_RANGE_LABEL = '₹60–₹200 total for up to 12 plants';

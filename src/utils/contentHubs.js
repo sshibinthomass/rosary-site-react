@@ -6,6 +6,7 @@ import {
   getProductDisplayName,
   getProductPath,
   getProductPublicCategory,
+  isAvailableForPublicSale,
   isSeoIndexable,
 } from './productSeo.js';
 import { getStorefrontIdentityOverride } from './productPresentation.js';
@@ -3374,13 +3375,28 @@ function parseProductPriceForHub(product = {}) {
   return Number.isFinite(cleaned) && cleaned > 0 ? cleaned : null;
 }
 
+export function resolveContentHubMaxPrice(hub = {}) {
+  const explicit = hub?.productFilters?.maxPrice;
+  if (explicit !== undefined && explicit !== null && String(explicit).trim() !== '') {
+    const parsed = Number(explicit);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+  const slugMatch = String(hub?.slug || '').match(/\bunder-(\d+)\b/i);
+  if (slugMatch) {
+    const parsed = Number(slugMatch[1]);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+  return null;
+}
+
 export function scoreProductForContentHub(hub = {}, product = {}) {
   const override = getStorefrontIdentityOverride(product);
   const filters = hub.productFilters || {};
+  const maxPrice = resolveContentHubMaxPrice(hub);
 
-  if (filters.maxPrice !== undefined && filters.maxPrice !== null) {
+  if (maxPrice !== null) {
     const price = parseProductPriceForHub(product);
-    if (price === null || price > filters.maxPrice) {
+    if (price === null || price > maxPrice) {
       return 0;
     }
   }
@@ -3420,6 +3436,58 @@ export function getContentHubProducts(hub = {}, products = [], { limit = 12 } = 
     .sort((a, b) => b.score - a.score || numericProductId(a.product) - numericProductId(b.product))
     .slice(0, limit)
     .map((entry) => entry.product);
+}
+
+/**
+ * Selects up to `limit` in-stock plants with real prices for a guide's
+ * visible recommended strip and priced table. Unlike `getContentHubProducts`
+ * (used for strict SEO ItemList schema), this includes all publicly available
+ * in-stock plants so budget guides like `best-succulents-under-99-india` show
+ * a full, useful priced table instead of only 1 indexed plant.
+ */
+export function getContentHubTableProducts(hub = {}, products = [], { limit = 8 } = {}) {
+  const maxPrice = resolveContentHubMaxPrice(hub);
+  const inStock = (Array.isArray(products) ? products : []).filter((product) => {
+    if (!isAvailableForPublicSale(product)) return false;
+    const price = parseProductPriceForHub(product);
+    if (price === null) return false;
+    if (maxPrice !== null && price > maxPrice) return false;
+    return true;
+  });
+
+  const ranked = inStock
+    .map((product) => ({
+      product,
+      indexable: isSeoIndexable(product) ? 1 : 0,
+      score: scoreProductForContentHub(hub, product),
+    }))
+    .filter((entry) => entry.score > 0)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.indexable - a.indexable ||
+        numericProductId(a.product) - numericProductId(b.product)
+    )
+    .map((entry) => entry.product);
+
+  const selected = ranked.slice(0, limit);
+  if (selected.length < limit && maxPrice !== null) {
+    const seenIds = new Set(selected.map((item) => String(item.id)));
+    const extras = inStock
+      .filter((item) => !seenIds.has(String(item.id)))
+      .sort(
+        (a, b) =>
+          (isSeoIndexable(b) ? 1 : 0) - (isSeoIndexable(a) ? 1 : 0) ||
+          numericProductId(a) - numericProductId(b)
+      );
+    for (const extra of extras) {
+      if (selected.length >= limit) break;
+      selected.push(extra);
+      seenIds.add(String(extra.id));
+    }
+  }
+
+  return selected;
 }
 
 export function buildContentHubSchemaItems(hub = {}, { baseUrl = PRODUCT_SEO_SITE.url, products = [] } = {}) {
@@ -3569,6 +3637,15 @@ function contentHubTopicText(hub = {}) {
   ].filter(Boolean).join(' ').toLowerCase();
 }
 
+function contentHubCoreTopicText(hub = {}) {
+  return [
+    String(hub.slug || '').replace(/-/g, ' '),
+    hub.title,
+    hub.h1,
+    hub.metaDescription,
+  ].filter(Boolean).join(' ').toLowerCase();
+}
+
 function countTermHits(text, term) {
   return (text.match(new RegExp(`\\b${term}`, 'g')) || []).length;
 }
@@ -3576,11 +3653,17 @@ function countTermHits(text, term) {
 /** The hub's topics, strongest signal first. Empty when nothing matches. */
 export function getContentHubTopics(hub = {}) {
   const text = contentHubTopicText(hub);
+  const coreText = contentHubCoreTopicText(hub);
   const matched = GUIDE_TOPICS
-    .map((topic) => ({
-      topic,
-      score: topic.terms.reduce((total, term) => total + countTermHits(text, term), 0),
-    }))
+    .map((topic) => {
+      // Keep the Pests filter focused on actual pest/rot/disease guides so
+      // delivery/city guides mentioning transit rot in tables do not leak in.
+      const sourceText = topic.id === 'pests' ? coreText : text;
+      return {
+        topic,
+        score: topic.terms.reduce((total, term) => total + countTermHits(sourceText, term), 0),
+      };
+    })
     .filter((entry) => entry.score > 0)
     .sort((left, right) => right.score - left.score)
     .map((entry) => entry.topic);

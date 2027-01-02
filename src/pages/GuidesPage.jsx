@@ -101,7 +101,7 @@ function GuideRow({ entry }) {
 export default function GuidesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get('q') || '';
-  const topic = searchParams.get('topic') || 'all';
+  const topic = (searchParams.get('topic') || 'all').trim().toLowerCase() || 'all';
 
   const setQuery = (nextQuery) => {
     setSearchParams((prev) => {

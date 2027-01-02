@@ -150,7 +150,7 @@ export default function LoginPopup() {
               Coonoor &middot; The Nilgiris
             </p>
             <p className="mt-2 font-display text-[25px] leading-tight text-[#f9f4ed]">
-              Grown on our own bench
+              Grown at our Coonoor nursery
             </p>
           </div>
         </div>

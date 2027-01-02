@@ -11,15 +11,25 @@ const LOGIN_IMAGE = '/home/hero-natural-nursery-1200.webp';
 const SESSION_SEEN_KEY = 'rph_login_popup_session_seen';
 const FOCUSABLE_SELECTOR = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+// In-memory backup so once-per-session holds across all routes and cart
+// emptying even if sessionStorage is unavailable or cleared mid-visit.
+let sessionSeenInMemory = false;
+
 function wasSeenThisSession() {
+  if (sessionSeenInMemory) return true;
   try {
-    return window.sessionStorage.getItem(SESSION_SEEN_KEY) === '1';
-  } catch {
+    if (window.sessionStorage.getItem(SESSION_SEEN_KEY) === '1') {
+      sessionSeenInMemory = true;
+      return true;
+    }
     return false;
+  } catch {
+    return sessionSeenInMemory;
   }
 }
 
 function markSeenThisSession() {
+  sessionSeenInMemory = true;
   try {
     window.sessionStorage.setItem(SESSION_SEEN_KEY, '1');
   } catch {
@@ -35,12 +45,14 @@ export default function LoginPopup() {
   const [dismissed, setDismissed] = useState(() => wasSeenThisSession());
   const [signingIn, setSigningIn] = useState(false);
   const dialogRef = useRef(null);
+  const seenRef = useRef(wasSeenThisSession());
 
   useEffect(() => {
-    if (dismissed || user || loading) return undefined;
+    if (dismissed || seenRef.current || user || loading) return undefined;
 
     const handleCartAdded = () => {
-      if (wasSeenThisSession()) return;
+      if (seenRef.current || wasSeenThisSession()) return;
+      seenRef.current = true;
       markSeenThisSession();
       setTriggered(true);
     };
@@ -52,6 +64,7 @@ export default function LoginPopup() {
   const visible = triggered && !dismissed && !loading && !user && !pathname.startsWith('/order/');
 
   const handleClose = useCallback(() => {
+    seenRef.current = true;
     setDismissed(true);
     markSeenThisSession();
   }, []);

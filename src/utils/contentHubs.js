@@ -3588,11 +3588,11 @@ export function buildContentHubSchemaItems(hub = {}, { baseUrl = PRODUCT_SEO_SIT
  * topic in the list and another on its own page.
  */
 export const GUIDE_TOPICS = Object.freeze([
-  { id: 'watering', label: 'Watering', terms: ['water', 'soak'] },
+  { id: 'watering', label: 'Watering', terms: ['water', 'soak', 'overwater'] },
   { id: 'monsoon', label: 'Monsoon', terms: ['monsoon', 'rain', 'humid'] },
   { id: 'pests', label: 'Pests', terms: ['pest', 'mealybug', 'fungus', 'fungal', 'insect', 'root rot', 'rot', 'mould', 'mold', 'disease'] },
   { id: 'beginners', label: 'Beginners', terms: ['beginner', 'low maintenance', 'easy', 'simple'] },
-  { id: 'buying', label: 'Buying', terms: ['buy', 'ordering', 'price', 'choos', 'store', 'gift', 'return gift'] },
+  { id: 'buying', label: 'Buying', terms: ['buy', 'buying', 'ordering', 'price', 'choos', 'store', 'gift', 'return gift', 'under', 'budget'] },
   {
     id: 'delivery',
     label: 'Delivery & Cities',
@@ -3616,26 +3616,11 @@ export const GUIDE_TOPICS = Object.freeze([
       'kolkata',
       'kochi',
       'coimbatore',
+      'coonoor',
+      'ooty',
     ],
   },
 ]);
-
-function contentHubTopicText(hub = {}) {
-  return [
-    String(hub.slug || '').replace(/-/g, ' '),
-    hub.title,
-    hub.h1,
-    hub.metaDescription,
-    hub.answer,
-    ...(hub.sections || []).flatMap((section) => [
-      section.heading,
-      section.table?.caption,
-      ...(section.table?.headers || []),
-      ...((section.table?.rows || []).flat()),
-    ]),
-    ...(hub.productFilters?.keywords || []),
-  ].filter(Boolean).join(' ').toLowerCase();
-}
 
 const PESTS_TOPIC_SLUGS = new Set(['monsoon-succulent-care']);
 
@@ -3654,19 +3639,15 @@ function countTermHits(text, term) {
 
 /** The hub's topics, strongest signal first. Empty when nothing matches. */
 export function getContentHubTopics(hub = {}) {
-  const text = contentHubTopicText(hub);
   const coreText = contentHubCoreTopicText(hub);
   const matched = GUIDE_TOPICS
-    .map((topic) => {
-      // Keep the Pests filter focused on actual pest/rot/fungal/disease/mould guides
-      // (slug/title/H1 only, never metaDescription) so guides mentioning "rot" or
-      // "rotation" in blurbs do not leak in.
-      const sourceText = topic.id === 'pests' ? coreText : text;
-      return {
-        topic,
-        score: topic.terms.reduce((total, term) => total + countTermHits(sourceText, term), 0),
-      };
-    })
+    .map((topic) => ({
+      topic,
+      // Match every topic strictly against slug, title and H1 so casual
+      // mentions in metaDescription, intros, tables or keywords never leak
+      // unrelated guides into a topic filter.
+      score: topic.terms.reduce((total, term) => total + countTermHits(coreText, term), 0),
+    }))
     .filter((entry) => entry.score > 0)
     .sort((left, right) => right.score - left.score)
     .map((entry) => entry.topic);

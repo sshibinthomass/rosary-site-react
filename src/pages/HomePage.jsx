@@ -220,9 +220,15 @@ function BenchTile({ product, index }) {
         >
           {name}
         </Link>
-        <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
-          #{product.id} &middot; {category}
+        <p className="mt-1 text-[11px] leading-snug text-[var(--text-secondary)]">
+          Plant #{product.id} &middot; {category} &middot; Bare-root, no pot
         </p>
+        {STORE_REVIEWS_SUMMARY.validCount > 0 && (
+          <p className="mt-0.5 flex items-center gap-1 text-[11px] leading-tight text-[var(--text-secondary)]" aria-label={`Store rating ${STORE_REVIEWS_SUMMARY.badgeLabel}`}>
+            <Icon name="star" filled className="h-3 w-3 shrink-0 text-[var(--color-accent-600)] dark:text-[var(--color-accent-400)]" />
+            <span>{STORE_REVIEWS_SUMMARY.badgeLabel}</span>
+          </p>
+        )}
 
         <div className="mt-2.5 grid grid-cols-3 gap-1.5">
           {BENCH_CARE_TILES.map((tile) => (

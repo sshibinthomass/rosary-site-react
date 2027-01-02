@@ -52,14 +52,30 @@ const GUIDE_ENTRIES = CONTENT_HUBS.map((hub) => {
     topicIds: topics.map((topic) => topic.id),
     topicLabel: topics[0]?.label || 'Care guide',
     minutes: estimateContentHubReadMinutes(hub),
+    slugText: String(hub.slug || '').replace(/-/g, ' ').toLowerCase(),
+    titleText: String(hub.title || '').toLowerCase(),
+    h1Text: String(hub.h1 || '').toLowerCase(),
     searchText: [
       hub.title,
+      hub.h1,
       hub.metaDescription,
       hub.intro,
       ...(hub.sections || []).map((section) => section.heading),
-    ].join(' ').toLowerCase(),
+    ].filter(Boolean).join(' ').toLowerCase(),
   };
 });
+
+export function getGuideSearchRank(entry, query) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return 0;
+  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const wordRegex = new RegExp(`\\b${escaped}\\b`);
+  if (entry.titleText.startsWith(q)) return 0;
+  if (wordRegex.test(entry.titleText) || wordRegex.test(entry.slugText)) return 1;
+  if (entry.titleText.includes(q) || entry.slugText.includes(q)) return 2;
+  if (wordRegex.test(entry.h1Text) || entry.h1Text.includes(q)) return 3;
+  return 4;
+}
 
 const TOPIC_CHIPS = [
   { id: 'all', label: 'All' },
@@ -124,11 +140,18 @@ export default function GuidesPage() {
   const trimmedQuery = query.trim().toLowerCase();
   const isFiltered = trimmedQuery !== '' || topic !== 'all';
 
-  const results = useMemo(() => GUIDE_ENTRIES.filter((entry) => {
-    if (topic !== 'all' && !entry.topicIds.includes(topic)) return false;
-    if (!trimmedQuery) return true;
-    return entry.searchText.includes(trimmedQuery);
-  }), [topic, trimmedQuery]);
+  const results = useMemo(() => {
+    const filtered = GUIDE_ENTRIES.filter((entry) => {
+      if (topic !== 'all' && !entry.topicIds.includes(topic)) return false;
+      if (!trimmedQuery) return true;
+      return entry.searchText.includes(trimmedQuery);
+    });
+    if (!trimmedQuery) return filtered;
+    return filtered
+      .map((entry, index) => ({ entry, index, rank: getGuideSearchRank(entry, trimmedQuery) }))
+      .sort((a, b) => (a.rank - b.rank) || (a.index - b.index))
+      .map((item) => item.entry);
+  }, [topic, trimmedQuery]);
 
   const featured = isFiltered ? null : results[0];
   const rows = isFiltered ? results : results.slice(1);

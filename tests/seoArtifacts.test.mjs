@@ -637,7 +637,7 @@ test('static FAQ content reuses the verified policy facts', () => {
   assert.match(html, /Cash on delivery is not available/);
   assert.match(html, /Video is preferred; photos are also accepted/);
   assert.match(html, /refund can be processed if the customer needs it/);
-  assert.doesNotMatch(html, /COD yet|all major part of the Country|customer's next order/);
+  assert.doesNotMatch(html, /COD yet|all major part of the Country|customer next order/);
 });
 
 test('static category pages expose category-specific titles, CTR price hooks, links, and ItemList schema', () => {

@@ -396,8 +396,8 @@ export default function ProductPage() {
           </div>
 
           {/* Primary details & desktop buy box */}
-          <div className="relative -mt-7 rounded-t-[28px] bg-[var(--bg-primary)] px-5 pt-6 md:col-span-6 md:mt-0 md:rounded-none md:bg-transparent md:px-0 md:pt-1">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="relative -mt-7 scroll-mt-[128px] rounded-t-[28px] bg-[var(--bg-primary)] px-5 pt-6 md:col-span-6 md:mt-0 md:scroll-mt-24 md:rounded-none md:bg-transparent md:px-0 md:pt-1">
+            <div className="flex scroll-mt-[128px] flex-wrap items-center gap-2 md:scroll-mt-24">
               <Link
                 to={`/category/${encodeURIComponent(publicCategory)}`}
                 className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-sage-100)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--color-sage-800)]"

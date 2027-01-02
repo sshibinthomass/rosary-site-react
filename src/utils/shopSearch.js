@@ -967,19 +967,28 @@ export function getShopSearchMatchScore(product = {}, rawQuery = '') {
     return parsed.remainingTerms.every((term) => identityText.includes(term)) ? 0 : 1;
   }
 
-  // Fuzzy fallback: every remaining term must match identity tokens (exact or close edit distance).
-  // This catches typos like "echeverai" -> "Echeveria" without letting stale multi-word names
-  // accidentally match generic words inside care descriptions.
+  // Fuzzy fallback: every remaining term must match identity tokens (exact or close edit distance),
+  // or for long botanical/genus-like terms (>= 7 letters) match careText tokens (e.g. parentage
+  // "Pachyphytum oviferum x Echeveria cante") at a slightly lower rank. Numeric terms remain exact-only.
+  const careTokens = careText ? careText.split(' ').filter(Boolean) : [];
   let worstScore = 0;
   for (const term of parsed.remainingTerms) {
     if (identityText.includes(term)) {
       continue;
     }
     const fuzzyDistance = bestTermFuzzyDistance(term, identityTokens);
-    if (fuzzyDistance === null) {
-      return null;
+    if (fuzzyDistance !== null) {
+      worstScore = Math.max(worstScore, fuzzyDistance + 1);
+      continue;
     }
-    worstScore = Math.max(worstScore, fuzzyDistance + 1);
+    if (term.length >= 7 && /^[a-z]+$/.test(term)) {
+      const careFuzzyDistance = bestTermFuzzyDistance(term, careTokens);
+      if (careFuzzyDistance !== null) {
+        worstScore = Math.max(worstScore, careFuzzyDistance + 2);
+        continue;
+      }
+    }
+    return null;
   }
 
   return worstScore;

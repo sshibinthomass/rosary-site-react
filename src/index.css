@@ -479,6 +479,11 @@ h1, h2, h3, h4 {
     border-color: var(--color-terracotta);
   }
 
+  .chip:not(.chip-active) {
+    background: transparent;
+    color: var(--text-primary);
+  }
+
   .chip-active {
     background: var(--color-terracotta);
     border-color: var(--color-terracotta);

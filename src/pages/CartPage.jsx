@@ -327,7 +327,11 @@ export default function CartPage() {
       return;
     }
     if (checkoutConfirmation) return;
-    setShowCheckout(location.state?.checkoutStep === 'details');
+    const nextShowCheckout = location.state?.checkoutStep === 'details';
+    setShowCheckout(nextShowCheckout);
+    if (!nextShowCheckout && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   }, [location.key, location.state?.checkoutStep, checkoutConfirmation]);
 
   // Persist checkout draft whenever the customer has an active checkout form/promo
@@ -970,6 +974,9 @@ export default function CartPage() {
       navigate(-1);
     } else {
       setShowCheckout(false);
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
     }
   };
 
@@ -1643,18 +1650,33 @@ export default function CartPage() {
             </div>
           </div>
 
-          <div className="mt-3 flex items-start gap-3 rounded-[28px] bg-[var(--color-sage-200)] px-5 py-[18px]">
-            <Icon name="gift" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[var(--color-sage-700)]" />
-            <p className="text-[13px] leading-relaxed text-[var(--color-sage-900)]">
-              {hasFreePlant ? (
-                'Your free plant is included.'
-              ) : (
-                <>
-                  Add <span className="font-bold">{CURRENCY}{freePlantRemaining.toLocaleString('en-IN')}</span>
-                  {' '}more and we drop in a free plant.
-                </>
-              )}
-            </p>
+          <div className="mt-3 rounded-[28px] bg-[var(--color-sage-200)] px-5 py-[18px]">
+            <div className="flex items-start gap-3">
+              <Icon name="gift" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[var(--color-sage-700)]" />
+              <p className="text-[13px] leading-relaxed text-[var(--color-sage-900)]">
+                {hasFreePlant ? (
+                  'Your free plant is included.'
+                ) : (
+                  <>
+                    Add <span className="font-bold">{CURRENCY}{freePlantRemaining.toLocaleString('en-IN')}</span>
+                    {' '}more and we drop in a free plant.
+                  </>
+                )}
+              </p>
+            </div>
+            <div
+              className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--color-sage-100)]"
+              role="progressbar"
+              aria-label="Free plant progress"
+              aria-valuemin={0}
+              aria-valuemax={FREE_PLANT_THRESHOLD}
+              aria-valuenow={Math.min(plantsTotal, FREE_PLANT_THRESHOLD)}
+            >
+              <div
+                className="h-full rounded-full bg-[var(--color-sage-700)] transition-[width] duration-300"
+                style={{ width: `${Math.min(100, Math.round((plantsTotal / FREE_PLANT_THRESHOLD) * 100))}%` }}
+              />
+            </div>
           </div>
 
           <p className="mt-4 text-[13px] leading-relaxed text-[var(--text-secondary)]">

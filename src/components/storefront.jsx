@@ -133,8 +133,12 @@ export function ChipRail({ options, value, values, onChange, className = '', ari
           <button
             key={id}
             type="button"
-            onClick={() => onChange(id)}
+            onClick={(event) => {
+              onChange(id);
+              if (event.detail > 0) event.currentTarget.blur();
+            }}
             aria-pressed={selected}
+            data-active={selected ? 'true' : 'false'}
             className={`chip shrink-0 ${selected ? 'chip-active' : ''}`}
           >
             {label}

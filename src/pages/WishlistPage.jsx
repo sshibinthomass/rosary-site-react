@@ -365,7 +365,7 @@ export default function WishlistPage() {
               <h2 className="mb-3 font-display text-xl text-[var(--text-primary)]">Guest wishlist</h2>
               <div className="rounded-[24px] bg-[var(--bg-secondary)] px-5 py-[18px]">
                 <p className="mb-3.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  Saved on this phone only. Sign in and it follows you to any device, with restock alerts
+                  Saved on this device only. Sign in and it follows you to any device, with restock alerts
                   attached.
                 </p>
                 <button

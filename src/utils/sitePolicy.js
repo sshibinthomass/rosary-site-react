@@ -26,7 +26,7 @@ export const SITE_POLICY = Object.freeze({
   },
   damageSupport: {
     proof: 'Video is preferred; photos are also accepted.',
-    replacement: 'Transit-damaged plants are preferably replaced along with the customer next order when reported on the delivery day or the following day.',
+    replacement: 'Transit-damaged plants are preferably replaced along with a customer\'s next order when reported on the delivery day or the following day.',
     refund: 'Replacement is preferred first, but a refund can be processed if the customer needs it.',
     exclusions: 'Damage after delivery because of customer care conditions is not covered. High transit risk plants are not replaceable.',
   },

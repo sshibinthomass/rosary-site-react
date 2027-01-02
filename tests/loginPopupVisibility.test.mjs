@@ -10,10 +10,14 @@ const loginPopupSource = fs.readFileSync(
   'utf8'
 );
 
-test('dismissing the sign-in sheet persists in sessionStorage for the current session', () => {
+test('dismissing the sign-in sheet persists in sessionStorage with in-memory fallback across routes', () => {
   assert.match(loginPopupSource, /const SESSION_SEEN_KEY = 'rph_login_popup_session_seen';/);
+  assert.match(loginPopupSource, /let sessionSeenInMemory = false;/);
+  assert.match(loginPopupSource, /if \(sessionSeenInMemory\) return true;/);
   assert.match(loginPopupSource, /window\.sessionStorage\.getItem\(SESSION_SEEN_KEY\)/);
   assert.match(loginPopupSource, /window\.sessionStorage\.setItem\(SESSION_SEEN_KEY, '1'\)/);
+  assert.match(loginPopupSource, /seenRef\.current/);
+  assert.match(loginPopupSource, /if \(seenRef\.current \|\| wasSeenThisSession\(\)\) return;/);
 });
 
 test('sign-in sheet is triggered only after adding a plant to cart (no timer or scroll gate)', () => {

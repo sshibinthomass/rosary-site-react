@@ -796,3 +796,27 @@ test('shop search never matches admin-only internal names for override or non-ov
   assert.equal(matchesShopSearch(nonOverride, 'fiddle'), true);
   assert.equal(matchesShopSearch(nonOverride, 'ficus'), true);
 });
+
+test('typo search "echeverai" matches all exact "Echeveria" plants while ranking exact first and keeping numeric exact-only', async () => {
+  const fs = await import('node:fs');
+  const {
+    filterProductsForShopSearch,
+    getShopSearchMatchScore,
+  } = await import('../src/utils/shopSearch.js');
+  const data = JSON.parse(fs.readFileSync(new URL('../src/data/products.json', import.meta.url), 'utf8'));
+  const products = data.products || data;
+
+  const exact = filterProductsForShopSearch(products, 'Echeveria');
+  const typo = filterProductsForShopSearch(products, 'echeverai');
+
+  assert.ok(exact.length > 0, 'expected exact Echeveria results');
+  assert.equal(typo.length, exact.length, 'typo "echeverai" must not miss any exact "Echeveria" match');
+
+  const firstTypoScore = getShopSearchMatchScore(typo[0], 'echeverai');
+  const lastTypoScore = getShopSearchMatchScore(typo[typo.length - 1], 'echeverai');
+  assert.ok(firstTypoScore <= lastTypoScore, 'closer identity fuzzy matches must rank ahead of careText matches');
+
+  // Numeric exact-only preserved (no fuzzy distance for digits).
+  const numericMiss = filterProductsForShopSearch(products, '99999');
+  assert.equal(numericMiss.length, 0);
+});

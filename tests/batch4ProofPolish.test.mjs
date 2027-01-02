@@ -70,7 +70,7 @@ test('pincode check validates 6-digit Indian pincodes without inventing ETA or c
   const valid = checkIndianPincode('643101');
   assert.equal(valid.valid, true);
   assert.equal(valid.pincode, '643101');
-  assert.equal(valid.message, PINCODE_VALID_MESSAGE);
+  assert.match(valid.message, /Delivering to 643101/);
   assert.match(valid.message, /₹60–₹200 total for up to 12 plants/);
   assert.match(valid.message, /confirmed on WhatsApp/i);
 
@@ -243,23 +243,33 @@ test('guides pests filter returns pest/rot/disease guides only, other topics fil
     getContentHubTopics(hub).some((topic) => topic.id === 'pests')
   ).map((hub) => hub.slug);
 
-  assert.ok(pestGuides.includes('root-rot-succulent-care'), 'expected root-rot-succulent-care in pests filter');
-  assert.ok(pestGuides.includes('monsoon-succulent-care'), 'expected monsoon-succulent-care in pests filter');
-  assert.ok(pestGuides.length < CONTENT_HUBS.length, 'pests filter must narrow the list');
+  assert.deepEqual(
+    [...pestGuides].sort(),
+    ['monsoon-succulent-care', 'root-rot-succulent-care'],
+    'pests filter must contain exactly Monsoon + Root Rot guides'
+  );
   assert.equal(pestGuides.includes('succulent-sunlight-leggy-growth'), false, 'Sunlight/Leggy guide must not leak into pests filter');
   assert.equal(pestGuides.includes('snake-plant-care-india'), false, 'Snake Plant guide must not leak into pests filter');
   assert.equal(pestGuides.includes('plant-delivery-mumbai'), false, 'delivery guides must not leak into pests filter');
   assert.equal(pestGuides.includes('plant-delivery-delhi-ncr'), false, 'delivery guides must not leak into pests filter');
   assert.equal(pestGuides.includes('online-plant-store-kerala'), false, 'regional store guides must not leak into pests filter');
 
-  // metaDescription mentions of rot/fungal/pests/rotation must NOT trigger the Pests topic.
-  const metaOnlyTopics = getContentHubTopics({
+  // Every topic must match slug/title/H1 only, never metaDescription blurbs.
+  const metaOnlyWatering = getContentHubTopics({
     slug: 'window-light-guide',
     title: 'Window Light Guide for Indoor Plants',
     h1: 'Window light guide',
-    metaDescription: 'Includes pot rotation, root rot tips, fungal notes, mould warnings and pest checks.',
+    metaDescription: 'Includes watering schedule, monsoon care, beginner tips, buy online and delivery in Bangalore.',
   }).map((topic) => topic.id);
-  assert.equal(metaOnlyTopics.includes('pests'), false, 'metaDescription alone must not trigger pests topic');
+  assert.deepEqual(metaOnlyWatering, [], 'metaDescription alone must not trigger any topic');
+
+  const wateringGuides = CONTENT_HUBS.filter((hub) =>
+    getContentHubTopics(hub).some((topic) => topic.id === 'watering')
+  ).map((hub) => hub.slug);
+  assert.ok(wateringGuides.includes('succulent-watering-guide-india'), 'expected watering guide in watering filter');
+  assert.equal(wateringGuides.includes('plant-delivery-bangalore'), false, 'delivery guide must not leak into watering filter');
+  assert.equal(wateringGuides.includes('succulents-in-india'), false, 'general guide must not leak into watering filter');
+  assert.ok(wateringGuides.length <= 10, `expected watering filter to be focused, got ${wateringGuides.length}`);
 
   const corePestTopics = getContentHubTopics({
     slug: 'succulent-mould-fix',
@@ -281,6 +291,8 @@ test('guides pests filter returns pest/rot/disease guides only, other topics fil
   assert.match(guidesPage, /useSearchParams/);
   assert.match(guidesPage, /searchParams\.get\('topic'\)/);
   assert.match(guidesPage, /replace: false/);
+  assert.match(guidesPage, /getGuideSearchRank/);
+  assert.match(guidesPage, /entry\.titleText\.startsWith\(q\)/);
 
   const hubPage = read('src', 'pages', 'ContentHubPage.jsx');
   assert.match(hubPage, /Plant #ID/);

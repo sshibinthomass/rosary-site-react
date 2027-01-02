@@ -20,6 +20,6 @@ export function checkIndianPincode(rawInput) {
   return {
     valid: true,
     pincode: digits,
-    message: PINCODE_VALID_MESSAGE,
+    message: `Delivering to ${digits} — ${DELIVERY_RANGE_LABEL}, confirmed on WhatsApp`,
   };
 }

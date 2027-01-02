@@ -359,7 +359,11 @@ test('guide topic classification and reading-time estimator include regional ter
     faqs: [],
   };
 
-  assert.equal(getContentHubTopicLabel(hubFixture), 'Delivery & Cities');
+  assert.equal(getContentHubTopicLabel(hubFixture), 'Care guide');
+  assert.equal(
+    getContentHubTopicLabel({ ...hubFixture, title: 'Kerala Delivery Guide' }),
+    'Delivery & Cities'
+  );
   assert.ok(estimateContentHubReadMinutes(hubFixture) >= 5, 'table cells should contribute to estimated read minutes');
 });
 

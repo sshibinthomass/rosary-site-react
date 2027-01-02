@@ -199,5 +199,5 @@ test('customer FAQ sections reuse the approved policy source of truth', () => {
   assert.ok(text.includes(SITE_POLICY.payment.cod));
   assert.match(text, /Video is preferred; photos are also accepted/);
   assert.match(text, /refund can be processed if the customer needs it/);
-  assert.doesNotMatch(text, /COD yet|all major part of the Country|customer's next order/);
+  assert.doesNotMatch(text, /COD yet|all major part of the Country|customer next order/);
 });

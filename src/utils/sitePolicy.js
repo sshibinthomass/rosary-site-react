@@ -10,7 +10,8 @@ export const SITE_POLICY = Object.freeze({
     dispatchTiming: 'Plants are dispatched after payment on the nearest Monday or Wednesday when payment is completed by the previous day.',
     packaging: 'Plants are sent bare-rooted and packed with tissue, cotton, and cocopeat depending on the plant.',
     courier: 'DTDC is the default courier. Speed Post or Professional Courier can be considered on request, with delay risk handled by the customer.',
-    deliveryCharge: 'Delivery charges are extra and depend on the customer location.',
+    deliveryCharge: 'Delivery is ₹60–₹200 total for up to 12 plants, confirmed on WhatsApp before payment.',
+    freePlantOffer: 'Free plant on orders over ₹1,000.',
     deliveryEtaFromDispatch: [
       { area: 'Bangalore', eta: '1-2 days from dispatch' },
       { area: 'Tamil Nadu', eta: '1-2 days from dispatch' },
@@ -34,6 +35,10 @@ export const SITE_POLICY = Object.freeze({
     phone: '+91 79040 50237',
     whatsAppUrl: 'https://wa.me/917904050237',
     whatsAppHours: 'Every day, 9 AM to 9 PM',
+    nurseryHours: '9 AM–6 PM daily incl. Sunday (call-and-come other times)',
+    address: '117, Samayapuram Alwarpet, Coonoor, The Nilgiris, Tamil Nadu 643101, India',
+    streetAddress: '117, Samayapuram Alwarpet',
+    postalCode: '643101',
     email: 'rosaryplanthouse@gmail.com',
   },
 });

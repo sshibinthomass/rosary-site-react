@@ -138,6 +138,17 @@ export function buildAggregateRatingSummary(reviews = reviewsData) {
   };
 }
 
+export function computeCatalogPriceRange(products = []) {
+  if (!Array.isArray(products) || products.length === 0) return null;
+  const prices = products
+    .map((product) => Number(product?.salesPrice ?? product?.price))
+    .filter((price) => Number.isFinite(price) && price > 0);
+  if (prices.length === 0) return null;
+  const min = Math.min(...prices);
+  const max = Math.max(...prices);
+  return { min, max, label: min === max ? `₹${min}` : `₹${min} - ₹${max}` };
+}
+
 /**
  * Builds the Organization/OnlineStore JSON-LD schema.
  *
@@ -145,8 +156,9 @@ export function buildAggregateRatingSummary(reviews = reviewsData) {
  * dedicated reviews page) to avoid emitting duplicate or site-wide AggregateRating
  * markup that triggers Search Console "Review has multiple aggregate ratings".
  */
-export function buildOrganizationSchema({ includeAggregateRating = false, reviews = reviewsData } = {}) {
+export function buildOrganizationSchema({ includeAggregateRating = false, reviews = reviewsData, products = [] } = {}) {
   const aggregateRating = includeAggregateRating ? buildAggregateRatingSummary(reviews) : null;
+  const computedPriceRange = computeCatalogPriceRange(products);
 
   return {
     '@context': 'https://schema.org',
@@ -161,24 +173,24 @@ export function buildOrganizationSchema({ includeAggregateRating = false, review
       url: `${SITE_URL}/apple-touch-icon.png`,
     },
     image: `${SITE_URL}/og-image.jpg`,
-    priceRange: '₹49 - ₹999',
+    ...(computedPriceRange ? { priceRange: computedPriceRange.label } : {}),
     currenciesAccepted: 'INR',
     paymentAccepted: SITE_POLICY.payment.methods.join(', '),
     openingHoursSpecification: {
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: WEEK_DAYS,
       opens: '09:00',
-      closes: '21:00',
+      closes: '18:00',
     },
     hasMap: 'https://maps.app.goo.gl/h5ziUGAuvC4FZZqn8',
     telephone: '+91 7904050237',
     email: SITE_POLICY.support.email,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Samayapuram, Alwarpet',
+      streetAddress: SITE_POLICY.support.streetAddress,
       addressLocality: 'Coonoor',
       addressRegion: 'Tamil Nadu',
-      postalCode: '643102',
+      postalCode: SITE_POLICY.support.postalCode,
       addressCountry: 'IN',
     },
     geo: {

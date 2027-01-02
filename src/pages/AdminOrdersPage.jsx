@@ -231,7 +231,7 @@ export default function AdminOrdersPage() {
                     <div>The Nilgiris,</div>
                     <div>Tamil Nadu</div>
                     <br />
-                    <div><span class="field-label">Pincode :</span> 643102</div>
+                    <div><span class="field-label">Pincode :</span> 643101</div>
                     <div><span class="field-label">Phone :</span> 7904050237</div>
                   </div>
                 </div>

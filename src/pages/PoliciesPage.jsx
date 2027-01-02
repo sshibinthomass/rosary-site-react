@@ -33,8 +33,9 @@ const POLICY_CARDS = [
       { label: 'Courier', value: SITE_POLICY.shipping.courier },
       {
         label: 'Charge',
-        value: `${SITE_POLICY.shipping.deliveryCharge} Typically ₹60–₹200 total for up to 12 plants depending on location & parcel weight.`,
+        value: SITE_POLICY.shipping.deliveryCharge,
       },
+      { label: 'Free plant', value: SITE_POLICY.shipping.freePlantOffer },
       { label: 'Service area', value: SITE_POLICY.shipping.serviceArea },
     ],
   },

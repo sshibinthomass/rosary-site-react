@@ -88,8 +88,8 @@ test('admin print and PDF flows escape HTML, remove inline print scripts, fix pi
   const adminOrders = await readRepoFile('src/pages/AdminOrdersPage.jsx');
   assert.doesNotMatch(adminOrders, /api\.qrserver\.com/);
   assert.match(adminOrders, /generateQrCodeDataUri/);
-  assert.doesNotMatch(adminOrders, /643101/);
-  assert.match(adminOrders, /Pincode :<\/span>\s*643102/);
+  assert.doesNotMatch(adminOrders, /643102/);
+  assert.match(adminOrders, /Pincode :<\/span>\s*643101/);
 });
 
 // 4. Zero-dependency QR Code SVG generator

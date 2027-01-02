@@ -10,11 +10,11 @@ const lifecycleSource = await readFile(
 test('app lifecycle retries queued checkout diagnostics without exposing failures', () => {
   assert.match(
     lifecycleSource,
-    /import\s+\{\s*flushCheckoutAttemptOutbox\s*\}\s+from\s+['"]\.\.\/services\/checkoutAttemptService['"];/,
+    /import\('\.\.\/services\/checkoutAttemptService'\)/,
   );
   assert.match(
     lifecycleSource,
-    /const flushCheckoutDiagnostics = \(\) => \{\s*try \{\s*void flushCheckoutAttemptOutbox\(window\.localStorage\)\.catch\([\s\S]*?\);\s*\} catch \(error\) \{\s*console\.warn\('Checkout diagnostic retry warning:', error\);\s*\}/,
+    /const flushCheckoutDiagnostics = \(\) => \{\s*try \{[\s\S]*?flushCheckoutAttemptOutbox\(storage\)[\s\S]*?\} catch \(error\) \{\s*console\.warn\('Checkout diagnostic retry warning:', error\);\s*\}/,
   );
   assert.match(lifecycleSource, /flushCheckoutDiagnostics\(\);\s*refreshCatalog\('app-open'\);/);
   assert.match(

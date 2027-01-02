@@ -355,12 +355,31 @@ function buildOfferShippingDetailsSchema() {
   };
 }
 
+function shortenProductMetaTitle(title, maxLength = 60) {
+  const clean = compactText(title);
+  if (clean.length <= maxLength) return clean;
+  const withoutBrand = compactText(clean.replace(/\s*\|\s*Rosary Plant House$/i, ''));
+  if (withoutBrand.length <= maxLength) return withoutBrand;
+  const withoutSuffix = compactText(withoutBrand.replace(/\s+(?:Bare-Root\s+Succulent|Care\s+Guide|Online)$/i, ''));
+  if (withoutSuffix.length <= maxLength) return withoutSuffix;
+  const withoutBuy = compactText(withoutSuffix.replace(/^Buy\s+/i, ''));
+  if (withoutBuy.length <= maxLength) return withoutBuy;
+  const sliced = withoutBuy.slice(0, maxLength);
+  const lastSpace = sliced.lastIndexOf(' ');
+  return (lastSpace > Math.floor(maxLength * 0.6) ? sliced.slice(0, lastSpace) : sliced)
+    .replace(/[:;,.\-–—|&\s(]+$/, '')
+    .trim();
+}
+
 export function getProductMetaTitle(product = {}) {
   if (isAvailableForPublicSale(product) && getProductPrice(product) !== null) {
-    return `Buy ${getProductDisplayName(product)} Online`;
+    return shortenProductMetaTitle(`Buy ${getProductDisplayName(product)} Online`, 60);
   }
 
-  return product.seo?.metaTitle || product.seo?.h1 || getProductDisplayName(product);
+  return shortenProductMetaTitle(
+    product.seo?.metaTitle || product.seo?.h1 || getProductDisplayName(product),
+    60
+  );
 }
 
 function truncateSeoText(text, maxLength = 155) {

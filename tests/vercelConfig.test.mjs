@@ -133,9 +133,8 @@ test('Vercel config enforces Mumbai region, security headers, safe asset caching
   assert.ok(config.headers.some((entry) => entry.source === '/assets/(.*)\\.(js|css|webp|jpg|jpeg|png|svg|woff2)'));
 
   const redirects = new Map(config.redirects.map((entry) => [entry.source, entry]));
-  assert.deepEqual(redirects.get('/category/cactus'), { source: '/category/cactus', destination: '/category/Cactus', permanent: true });
+  assert.equal(redirects.has('/category/cactus'), false);
   assert.deepEqual(redirects.get('/category/Limited'), { source: '/category/Limited', destination: '/shop?category=Limited', permanent: true });
-  assert.deepEqual(redirects.get('/category/limited'), { source: '/category/limited', destination: '/shop?category=Limited', permanent: true });
   assert.deepEqual(redirects.get('/shop/'), { source: '/shop/', destination: '/shop', permanent: true });
   assert.deepEqual(redirects.get('/guides/'), { source: '/guides/', destination: '/guides', permanent: true });
   assert.deepEqual(redirects.get('/category/:cat/'), { source: '/category/:cat/', destination: '/category/:cat', permanent: true });

@@ -8,10 +8,11 @@ import {
   INSTAGRAM_URL,
   NURSERY_ADDRESS_LINES,
   NURSERY_EMAIL,
-  NURSERY_HOURS,
   NURSERY_MAP_URL,
   NURSERY_PHONE_DISPLAY,
   NURSERY_PHONE_TEL,
+  NURSERY_VISIT_HOURS,
+  WHATSAPP_SUPPORT_HOURS,
   YOUTUBE_URL,
 } from '../config/constants';
 import {
@@ -42,16 +43,17 @@ const contactSchema = {
   "email": "rosaryplanthouse@gmail.com",
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "Samayapuram, Alwarpet",
+    "streetAddress": "117, Samayapuram Alwarpet",
     "addressLocality": "Coonoor, The Nilgiris",
     "addressRegion": "Tamil Nadu",
+    "postalCode": "643101",
     "addressCountry": "IN"
   },
   "openingHoursSpecification": {
     "@type": "OpeningHoursSpecification",
     "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
     "opens": "09:00",
-    "closes": "21:00"
+    "closes": "18:00"
   },
   "contactPoint": {
     "@type": "ContactPoint",
@@ -99,7 +101,7 @@ export default function ContactPage() {
         Talk to the nursery
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-        The same people who grow the plants answer the messages. Every day, 9 AM to 9 PM.
+        The same people who grow the plants answer the messages. WhatsApp support: {WHATSAPP_SUPPORT_HOURS}. Nursery visits: {NURSERY_VISIT_HOURS}.
       </p>
 
       <div className="mt-5 rounded-[28px] bg-[#7a8a5e] p-5">
@@ -128,7 +130,7 @@ export default function ContactPage() {
         <ListRow
           icon="phone"
           title="Call us"
-          subtitle={<><LinkedDetail>{NURSERY_PHONE_DISPLAY}</LinkedDetail> · {NURSERY_HOURS}</>}
+          subtitle={<><LinkedDetail>{NURSERY_PHONE_DISPLAY}</LinkedDetail> · WhatsApp support: {WHATSAPP_SUPPORT_HOURS}</>}
           href={`tel:${NURSERY_PHONE_TEL}`}
         />
         <ListRow

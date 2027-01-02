@@ -11,7 +11,6 @@ import {
 } from '../components/storefront';
 import { useToast } from '../context/ToastContext';
 import { buildPlantHelpMessage, buildWhatsAppLink } from '../utils/nurseryMessages';
-import { getProducts } from '../services/productService';
 import {
   GUIDES_INDEX_PATH,
   buildContentHubSchemaItems,
@@ -19,6 +18,8 @@ import {
   getContentHubCanonicalUrl,
   getContentHubImage,
   getContentHubImageAlt,
+  getContentHubImageSrcSet,
+  getContentHubImageWebp,
   getContentHubPath,
   getContentHubProducts,
   getContentHubTopicLabel,
@@ -93,6 +94,7 @@ export default function ContentHubPage() {
 
     async function loadProducts() {
       try {
+        const { getProducts } = await import('../services/productService');
         const data = await getProducts(null);
         if (active) setProducts(data || []);
       } catch (error) {
@@ -219,12 +221,14 @@ export default function ContentHubPage() {
 
         <div className="mt-4 overflow-hidden rounded-[28px]">
           <img
-            src={guideImage}
+            src={getContentHubImageWebp(hub, 800)}
+            srcSet={getContentHubImageSrcSet(hub) || undefined}
+            sizes="(max-width: 768px) 100vw, 768px"
             alt={guideImageAlt}
             loading="eager"
             fetchPriority="high"
             width="1200"
-            height="630"
+            height="800"
             className="washed h-[210px] w-full object-cover"
           />
         </div>

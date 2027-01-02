@@ -463,7 +463,7 @@ test('static policies page includes crawlable policy content and merchant schema
 
 test('static public pages replace the SPA shell with route-specific crawlable HTML', () => {
   const pages = [
-    ['home', /<title>Best Online Plant Store in South India \| Succulents, Cacti &amp; Indoor Plants from ₹49 \| Rosary Plant House<\/title>/, /<img src="\/home\/hero-natural-nursery-1200\.webp" alt="Rosary Plant House natural nursery collection" width="1200" height="600" \/>[\s\S]*<a href="\/shop"><img src="\/home\/browse-every-plant-natural-900\.webp" alt="Browse all plants at Rosary Plant House" width="900" height="507" \/>Shop all plants<\/a>/],
+    ['home', /<title>Best Online Plant Store in South India \| Succulents, Cacti &amp; Indoor Plants from ₹25 \| Rosary Plant House<\/title>/, /<img src="\/home\/hero-natural-nursery-1200\.webp" alt="Rosary Plant House natural nursery collection" width="1200" height="600" \/>[\s\S]*<a href="\/shop"><img src="\/home\/browse-every-plant-natural-900\.webp" alt="Browse all plants at Rosary Plant House" width="900" height="507" \/>Shop all plants<\/a>/],
     ['shop', /<title>Shop Succulents, Cacti and Indoor Plants \| Rosary Plant House<\/title>/, /<main class="seo-shop-page"/],
     ['faq', /<title>Help &amp; FAQ \| Rosary Plant House<\/title>/, /All over South India \(Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh\) and major cities across India/],
     ['contact', /<title>Contact Rosary Plant House \| Rosary Plant House<\/title>/, /WhatsApp support: Every day, 9 AM to 9 PM/],
@@ -1192,13 +1192,13 @@ test('artifact generator enhancements add identifier_exists, clean sitemap/llms,
   const rawAbout = buildStaticPublicPageHtml({ indexHtml: appShellHtml, page: 'about', baseUrl: 'https://rosaryplanthouse.com' });
   const enrichedAbout = enrichStaticPublicHtml(rawAbout, { page: 'about' });
   assert.doesNotMatch(enrichedAbout, /About Rosary Plant House \| Rosary Plant House/);
-  assert.match(enrichedAbout, /643102/);
+  assert.match(enrichedAbout, /643101/);
   assert.match(enrichedAbout, /href="\/shop"/);
 
   const rawContact = buildStaticPublicPageHtml({ indexHtml: appShellHtml, page: 'contact', baseUrl: 'https://rosaryplanthouse.com' });
   const enrichedContact = enrichStaticPublicHtml(rawContact, { page: 'contact' });
   assert.doesNotMatch(enrichedContact, /Contact Rosary Plant House \| Rosary Plant House/);
-  assert.match(enrichedContact, /643102/);
+  assert.match(enrichedContact, /643101/);
   assert.match(enrichedContact, /href="\/guides"/);
 
   assert.equal(ensureImageDimensions('<img src="/x.jpg" alt="x" />'), '<img src="/x.jpg" alt="x" width="800" height="800" />');

@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
-import { flushCheckoutAttemptOutbox } from '../services/checkoutAttemptService';
 import {
   createCatalogRefreshController,
   getRefreshReasonsForAppState,
 } from '../utils/catalogRefresh';
+import { CHECKOUT_OUTBOX_KEY } from '../utils/checkoutAttemptOutbox';
 
 function getSafeLocalStorage() {
   try {
@@ -34,9 +34,16 @@ export default function AppLifecycle() {
 
     const flushCheckoutDiagnostics = () => {
       try {
-        void flushCheckoutAttemptOutbox(window.localStorage).catch((error) => {
-          console.warn('Checkout diagnostic retry warning:', error);
-        });
+        // Skip loading checkoutAttemptService (and Firestore) when no outbox items exist.
+        const storage = getSafeLocalStorage();
+        const hasPendingOutbox = Boolean(storage?.getItem(CHECKOUT_OUTBOX_KEY));
+        if (!hasPendingOutbox) return;
+
+        void import('../services/checkoutAttemptService')
+          .then(({ flushCheckoutAttemptOutbox }) => flushCheckoutAttemptOutbox(storage))
+          .catch((error) => {
+            console.warn('Checkout diagnostic retry warning:', error);
+          });
       } catch (error) {
         console.warn('Checkout diagnostic retry warning:', error);
       }

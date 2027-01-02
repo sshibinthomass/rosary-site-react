@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { storage } from '../config/firebase';
+import { storage } from '../config/firebaseStorage';
 import { useToast } from '../context/ToastContext';
 import { CURRENCY } from '../config/constants';
 import { compressImage } from '../utils/imageCompressor';

@@ -94,18 +94,20 @@ test('organization schema includes regional South India states, metro cities, sh
     url: 'https://rosaryplanthouse.com/apple-touch-icon.png',
   });
   assert.equal(schema.image, 'https://rosaryplanthouse.com/og-image.jpg');
-  assert.equal(schema.priceRange, '₹49 - ₹999');
+  assert.equal(schema.priceRange, undefined);
   assert.equal(schema.currenciesAccepted, 'INR');
   assert.match(schema.paymentAccepted, /GPay/);
   assert.equal(schema.openingHoursSpecification['@type'], 'OpeningHoursSpecification');
+  assert.equal(schema.openingHoursSpecification.opens, '09:00');
+  assert.equal(schema.openingHoursSpecification.closes, '18:00');
   assert.equal(schema.hasMap, 'https://maps.app.goo.gl/h5ziUGAuvC4FZZqn8');
   assert.equal(schema.telephone, '+91 7904050237');
   assert.deepEqual(schema.address, {
     '@type': 'PostalAddress',
-    streetAddress: 'Samayapuram, Alwarpet',
+    streetAddress: '117, Samayapuram Alwarpet',
     addressLocality: 'Coonoor',
     addressRegion: 'Tamil Nadu',
-    postalCode: '643102',
+    postalCode: '643101',
     addressCountry: 'IN',
   });
   assert.deepEqual(schema.geo, {

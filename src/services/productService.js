@@ -10,7 +10,6 @@ import {
   where,
   limit
 } from 'firebase/firestore';
-import { ref, deleteObject } from 'firebase/storage';
 import { mergeProductWithLocalEnrichment } from '../utils/productSeo.js';
 import { normalizeCatalogProduct } from '../utils/productPresentation.js';
 import {
@@ -557,7 +556,10 @@ export async function deleteStorageImages(imageUrls = []) {
   const urls = Array.isArray(imageUrls) ? imageUrls : [imageUrls];
   const storageUrls = urls.filter(isFirebaseStorageUrl);
   if (storageUrls.length === 0) return;
-  const { storage } = await getFirebase();
+  const [{ storage }, { ref, deleteObject }] = await Promise.all([
+    import('../config/firebaseStorage.js'),
+    import('firebase/storage'),
+  ]);
   await Promise.all(
     storageUrls.map(async (url) => {
       try {

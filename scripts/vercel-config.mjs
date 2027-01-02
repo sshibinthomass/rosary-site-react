@@ -1,4 +1,3 @@
-import { CATEGORIES } from '../src/config/constants.js';
 import { getProductPath, isSeoIndexable } from '../src/utils/productSeo.js';
 import legacySlugRedirects from '../src/data/legacySlugRedirects.json' with { type: 'json' };
 
@@ -65,12 +64,12 @@ const TRAILING_SLASH_REDIRECTS = [
   ['/guides/:slug/', '/guides/:slug'],
 ];
 
+// Vercel redirects match paths case-insensitively, so redirecting
+// `/category/succulent` -> `/category/Succulent` creates a 308 self-loop on
+// `/category/Succulent` itself. Only redirect non-canonical targets that map
+// to a different path (like Limited -> /shop?category=Limited).
 const CATEGORY_CASE_REDIRECTS = [
-  ...CATEGORIES
-    .filter((category) => category.toLowerCase() !== category)
-    .map((category) => [`/category/${category.toLowerCase()}`, `/category/${category}`]),
   ['/category/Limited', '/shop?category=Limited'],
-  ['/category/limited', '/shop?category=Limited'],
 ];
 
 const HTML_REDIRECTS = [
@@ -171,6 +170,14 @@ export function buildVercelConfig(products) {
       {
         source: '/sale_plants/(.*)\\.(webp|jpg|jpeg|png)',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
+        source: '/home/(.*)\\.(webp|jpg|jpeg|png)',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }],
+      },
+      {
+        source: '/guides/(.*)\\.(webp|jpg|jpeg|png)',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }],
       },
       ...PRIVATE_ROUTES.map((source) => ({
         source,

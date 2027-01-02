@@ -15,7 +15,7 @@ import {
 } from '../services/promoService';
 import { CURRENCY } from '../config/constants';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
-import { storage } from '../config/firebase';
+import { storage } from '../config/firebaseStorage';
 import { compressImage } from '../utils/imageCompressor';
 
 function ToggleRow({ label, description, value, onChange, disabled }) {

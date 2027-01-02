@@ -7,7 +7,6 @@ import { CATEGORIES, CURRENCY } from '../config/constants';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import reviewsData from '../data/reviews.json' with { type: 'json' };
-import { getLatestProducts } from '../services/productService';
 import { SPOT_ENTRIES } from '../utils/careInference';
 import { resolveImageUrl } from '../utils/imageCompressor';
 import { getStorefrontProductTitle } from '../utils/productPresentation';
@@ -84,7 +83,7 @@ const TRAVEL_STEPS = Object.freeze([
   },
   {
     title: 'Couriered to your door',
-    body: 'DTDC by default, or Speed Post and Professional Courier on request. Tamil Nadu and Bengaluru 1–2 days, Kerala, Karnataka and South India 2–3, major Indian cities 4–5. Damaged in transit? Send a video on the delivery day and we replace it.',
+    body: 'DTDC by default, or Speed Post and Professional Courier on request. Tamil Nadu and Bengaluru 1–2 days, Kerala, Karnataka and South India 2–3, major Indian cities 4–5. Damaged in transit? Report it on the delivery day or the following day (video preferred; photos accepted) and we preferably replace it with your next order.',
   },
 ]);
 
@@ -370,20 +369,32 @@ export default function HomePage() {
 
   useEffect(() => {
     let cancelled = false;
+    const loadBenchProducts = () => {
+      import('../services/productService')
+        .then(({ getLatestProducts }) => getLatestProducts(6))
+        .then((latest) => {
+          if (!cancelled) setBenchProducts(latest || []);
+        })
+        .catch(() => {
+          if (!cancelled) setBenchProducts([]);
+        })
+        .finally(() => {
+          if (!cancelled) setBenchLoading(false);
+        });
+    };
 
-    getLatestProducts(6)
-      .then((latest) => {
-        if (!cancelled) setBenchProducts(latest || []);
-      })
-      .catch(() => {
-        if (!cancelled) setBenchProducts([]);
-      })
-      .finally(() => {
-        if (!cancelled) setBenchLoading(false);
-      });
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(loadBenchProducts, { timeout: 2500 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(idleId);
+      };
+    }
 
+    const timeoutId = window.setTimeout(loadBenchProducts, 100);
     return () => {
       cancelled = true;
+      window.clearTimeout(timeoutId);
     };
   }, []);
 

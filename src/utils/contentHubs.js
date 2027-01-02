@@ -877,7 +877,7 @@ const RAW_CONTENT_HUBS = [
       {
         heading: 'Visiting Coonoor & ordering from Ooty or across India',
         body: [
-          'Rosary Plant House is located at Samayapuram, Alwarpet, Coonoor, The Nilgiris, Tamil Nadu 643102 — convenient for anyone comparing plant nurseries around Coonoor and Ooty.',
+          'Rosary Plant House is located at 117, Samayapuram Alwarpet, Coonoor, The Nilgiris, Tamil Nadu 643101 — convenient for anyone comparing plant nurseries around Coonoor and Ooty.',
           'If you cannot carry plants home during your Nilgiris trip, order directly online. Paid orders are packed safely for live transit and dispatched on Monday and Wednesday (when payment is completed by the previous day), reaching Tamil Nadu and Bangalore in roughly 1–2 days from dispatch, South India in 2–3 days and major North Indian cities in 4–5 days.',
         ],
       },
@@ -892,7 +892,7 @@ const RAW_CONTENT_HUBS = [
     faqs: [
       {
         question: 'Is Rosary Plant House near Ooty?',
-        answer: 'Yes. Rosary Plant House is located in Samayapuram, Alwarpet, Coonoor, The Nilgiris, Tamil Nadu 643102 — a short drive from Ooty in the Nilgiri hills.',
+        answer: 'Yes. Rosary Plant House is located at 117, Samayapuram Alwarpet, Coonoor, The Nilgiris, Tamil Nadu 643101 — a short drive from Ooty in the Nilgiri hills.',
       },
       {
         question: 'Can I order Nilgiris nursery plants online instead of carrying them from Ooty?',
@@ -1071,7 +1071,7 @@ const RAW_CONTENT_HUBS = [
       {
         heading: '1–2 day intra-state dispatch across Chennai, Coimbatore, Madurai & Trichy',
         body: [
-          'Because Rosary Plant House grows and packs right in Samayapuram, Alwarpet, Coonoor (643102), intra-state Tamil Nadu parcels spend minimal hours on the road. Orders paid by Sunday or Tuesday leave on Monday or Wednesday via DTDC (with Speed Post or Professional Courier available on request at customer delay risk), reaching Coimbatore and the Kongu belt in 1–2 days and Chennai, Madurai, Trichy, Salem, Vellore, and Tirunelveli within 1–2 days.',
+          'Because Rosary Plant House grows and packs right at 117, Samayapuram Alwarpet, Coonoor (643101), intra-state Tamil Nadu parcels spend minimal hours on the road. Orders paid by Sunday or Tuesday leave on Monday or Wednesday via DTDC (with Speed Post or Professional Courier available on request at customer delay risk), reaching Coimbatore and the Kongu belt in 1–2 days and Chennai, Madurai, Trichy, Salem, Vellore, and Tirunelveli within 1–2 days.',
           'Plants travel bare-rooted in tissue, cotton, and cocopeat (no pot included unless mentioned) to prevent cracked planters and wet-soil rot. Payments are accepted via GPay, PayTM, PhonePe, and net banking; cash on delivery is not available.',
         ],
       },
@@ -3050,6 +3050,20 @@ export const GUIDES_INDEX_PATH = '/guides';
 
 export function getContentHubImage(hub = {}) {
   return hub.image || GUIDE_IMAGE_ASSETS.group;
+}
+
+export function getContentHubImageWebp(hub = {}, width = null) {
+  const image = getContentHubImage(hub);
+  if (!/^\/guides\/guide-[a-z0-9-]+\.jpg$/i.test(image)) return image;
+  return width ? image.replace(/\.jpg$/i, `-${width}.webp`) : image.replace(/\.jpg$/i, '.webp');
+}
+
+export function getContentHubImageSrcSet(hub = {}) {
+  const image = getContentHubImage(hub);
+  if (!/^\/guides\/guide-[a-z0-9-]+\.jpg$/i.test(image)) return '';
+  return [400, 800, 1200]
+    .map((width) => `${getContentHubImageWebp(hub, width)} ${width}w`)
+    .join(', ');
 }
 
 export function getContentHubImageAlt(hub = {}) {

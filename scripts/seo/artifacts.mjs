@@ -30,6 +30,7 @@ import {
   buildOrganizationSchema,
   buildPolicyFaqSchema,
   buildWebsiteSchema,
+  computeCatalogPriceRange,
 } from '../../src/utils/siteSeo.js';
 import {
   CONTENT_HUBS,
@@ -53,6 +54,7 @@ const SITE_NAME = PRODUCT_SEO_SITE.name;
 const INDEX_ROBOTS = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1';
 const NOINDEX_ROBOTS = 'noindex,follow';
 export const PUBLIC_STATIC_PAGE_KEYS = Object.freeze(['home', 'shop', 'faq', 'contact', 'about', 'reviews', 'insta-reviews']);
+export const NOINDEX_APP_PAGE_KEYS = Object.freeze(['cart', 'wishlist', 'account']);
 
 const FIREBASE_OWNED_SEO_INDEX_FIELDS = new Set([
   'available',
@@ -552,10 +554,14 @@ ${CATEGORIES.map((category) => `- ${category}: ${publicBase}/category/${encodeUR
 
 - Service area: ${SITE_POLICY.shipping.serviceArea}.
 - Dispatch days: ${SITE_POLICY.shipping.dispatchDays}.
+- Delivery charge: ${SITE_POLICY.shipping.deliveryCharge} ${SITE_POLICY.shipping.freePlantOffer}
+- Packaging: ${SITE_POLICY.shipping.packaging} Pots are not included unless the listing says so.
 - Delivery ETA from dispatch: ${SITE_POLICY.shipping.deliveryEtaFromDispatch.map((item) => `${item.area} ${item.eta}`).join('; ')}.
 - Payment: ${SITE_POLICY.payment.methods.join(', ')}. ${SITE_POLICY.payment.cod}
 - Damage support: ${SITE_POLICY.damageSupport.replacement} ${SITE_POLICY.damageSupport.proof} ${SITE_POLICY.damageSupport.refund}
-- Support: ${SITE_POLICY.support.whatsAppHours} on WhatsApp at ${SITE_POLICY.support.phone}.
+- Nursery address: ${SITE_POLICY.support.address}.
+- Nursery hours (in-person visits): ${SITE_POLICY.support.nurseryHours}.
+- WhatsApp support hours: ${SITE_POLICY.support.whatsAppHours} at ${SITE_POLICY.support.phone}.
 
 ## Care & City Delivery Guides (${CONTENT_HUBS.length})
 
@@ -614,6 +620,12 @@ Farm-direct online plant store and nursery in Coonoor & Ooty (The Nilgiris), Tam
 - Sitemap: ${publicBase}/sitemap.xml
 - Merchant feed: ${publicBase}/google-merchant-feed.tsv
 - Policies: ${publicBase}${SITE_POLICY.path}
+- Nursery address: ${SITE_POLICY.support.address}
+- Nursery hours (in-person visits): ${SITE_POLICY.support.nurseryHours}
+- WhatsApp support hours: ${SITE_POLICY.support.whatsAppHours} (${SITE_POLICY.support.phone})
+- Delivery: ${SITE_POLICY.shipping.deliveryCharge} ${SITE_POLICY.shipping.freePlantOffer}
+- Payment: ${SITE_POLICY.payment.methods.join(', ')}. ${SITE_POLICY.payment.cod}
+- Packaging: ${SITE_POLICY.shipping.packaging} Pots are not included unless the listing says so.
 
 ## Care & City Delivery Guides (${CONTENT_HUBS.length})
 
@@ -953,10 +965,10 @@ function buildReviewSchema(reviews = [], baseUrl = DEFAULT_BASE_URL) {
     telephone: '+91 7904050237',
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Samayapuram, Alwarpet',
+      streetAddress: SITE_POLICY.support.streetAddress,
       addressLocality: 'Coonoor',
       addressRegion: 'Tamil Nadu',
-      postalCode: '643102',
+      postalCode: SITE_POLICY.support.postalCode,
       addressCountry: 'IN',
     },
     ...(aggregateRating ? { aggregateRating } : {}),
@@ -1005,13 +1017,15 @@ function renderReviews(reviews = []) {
 
 function getPublicPageConfig(page, { baseUrl, products = [], reviews = [] }) {
   const image = getAbsoluteImageUrl(DEFAULT_SEO_IMAGE_PATH, baseUrl);
-  const commonSchema = [buildOrganizationSchema(), buildWebsiteSchema()];
+  const commonSchema = [buildOrganizationSchema({ products }), buildWebsiteSchema()];
+  const priceRange = computeCatalogPriceRange(products);
+  const startingPrice = priceRange ? priceRange.min : 25;
 
   const configs = {
     home: {
       path: '/',
-      title: `Best Online Plant Store in South India | Succulents, Cacti & Indoor Plants from ₹49 | ${SITE_NAME}`,
-      description: 'Farm-direct online plant store in Coonoor & Ooty (The Nilgiris) shipping bare-root succulents, cacti, and indoor plants from ₹49 across Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh & major Indian cities.',
+      title: `Best Online Plant Store in South India | Succulents, Cacti & Indoor Plants from ₹${startingPrice} | ${SITE_NAME}`,
+      description: `Farm-direct online plant store in Coonoor & Ooty (The Nilgiris) shipping bare-root succulents, cacti, and indoor plants from ₹${startingPrice} across Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh & major Indian cities.`,
       body: `<main class="seo-home-page">
   <h1>Best online plant store in South India — farm-direct succulents, cacti &amp; indoor plants</h1>
   <img src="/home/hero-natural-nursery-1200.webp" alt="Rosary Plant House natural nursery collection" width="1200" height="600" />
@@ -1125,7 +1139,9 @@ function getPublicPageConfig(page, { baseUrl, products = [], reviews = [] }) {
   </section>
   <section>
     <h2>Coonoor nursery location</h2>
-    <p>Rosary Plant House is located at Samayapuram, Alwarpet, Coonoor, The Nilgiris, Tamil Nadu.</p>
+    <p>Rosary Plant House is located at ${escapeHtml(SITE_POLICY.support.address)}.</p>
+    <p><strong>Nursery hours:</strong> ${escapeHtml(SITE_POLICY.support.nurseryHours)}.</p>
+    <p><strong>WhatsApp support:</strong> ${escapeHtml(SITE_POLICY.support.whatsAppHours)} at ${escapeHtml(SITE_POLICY.support.phone)}.</p>
   </section>
 </main>`,
       schemaItems: commonSchema,
@@ -1869,13 +1885,52 @@ export function buildStaticNotFoundHtml({ indexHtml, baseUrl = DEFAULT_BASE_URL 
   });
 }
 
-export function buildStaticPolicyHtml({ indexHtml, baseUrl = DEFAULT_BASE_URL }) {
+export function buildStaticNoindexAppPageHtml({ indexHtml, page, baseUrl = DEFAULT_BASE_URL }) {
+  const publicBase = baseUrl.replace(/\/$/, '');
+  const metaByPage = {
+    cart: {
+      title: `Your Cart | ${SITE_NAME}`,
+      description: `Review your selected plants before confirming your order on WhatsApp with ${SITE_NAME}.`,
+      heading: 'Your Cart',
+    },
+    wishlist: {
+      title: `Your Wishlist | ${SITE_NAME}`,
+      description: `Saved plants in your ${SITE_NAME} wishlist.`,
+      heading: 'Your Wishlist',
+    },
+    account: {
+      title: `Your Account | ${SITE_NAME}`,
+      description: `Manage your ${SITE_NAME} account and orders.`,
+      heading: 'Your Account',
+    },
+  };
+  const info = metaByPage[page] || {
+    title: `${page} | ${SITE_NAME}`,
+    description: `${SITE_NAME} account page.`,
+    heading: page,
+  };
+  const canonicalUrl = `${publicBase}/${page}`;
+  const image = getAbsoluteImageUrl(DEFAULT_SEO_IMAGE_PATH, publicBase);
+
+  return injectStaticHtml({
+    indexHtml,
+    title: info.title,
+    description: info.description,
+    canonicalUrl,
+    image,
+    robots: 'noindex, nofollow',
+    schemaItems: [],
+    body: `<main class="seo-app-page"><h1>${escapeHtml(info.heading)}</h1><p>${escapeHtml(info.description)}</p><p><a href="/shop">Browse plants</a></p></main>`,
+  });
+}
+
+export function buildStaticPolicyHtml({ indexHtml, baseUrl = DEFAULT_BASE_URL, products = [] }) {
   const publicBase = baseUrl.replace(/\/$/, '');
   const canonicalUrl = `${publicBase}${SITE_POLICY.path}`;
   const title = `Shipping, Returns and Plant Delivery Policies | ${SITE_NAME}`;
   const description = 'Shipping, delivery ETA, replacement, refund, payment and WhatsApp support policies for Rosary Plant House live plant orders.';
   const image = getAbsoluteImageUrl(DEFAULT_SEO_IMAGE_PATH, publicBase);
-  const schemaItems = [buildOrganizationSchema(), buildWebsiteSchema(), buildPolicyFaqSchema()];
+  const schemaItems = [buildOrganizationSchema({ products }), buildWebsiteSchema(), buildPolicyFaqSchema()];
 
   const headTags = `
     <title>${escapeHtml(title)}</title>
@@ -1902,7 +1957,9 @@ export function buildStaticPolicyHtml({ indexHtml, baseUrl = DEFAULT_BASE_URL })
 export function buildStaticProductHtml({ indexHtml, product, baseUrl = DEFAULT_BASE_URL }) {
   const publicBase = baseUrl.replace(/\/$/, '');
   const canonicalUrl = getProductCanonicalUrl(product, publicBase);
-  const title = `${getProductMetaTitle(product)} | ${SITE_NAME}`;
+  const metaTitle = getProductMetaTitle(product);
+  const withBrandTitle = `${metaTitle} | ${SITE_NAME}`;
+  const title = withBrandTitle.length <= 60 ? withBrandTitle : metaTitle;
   const description = getProductMetaDescription(product);
   const image = absoluteUrl(getPrimaryProductImage(product), publicBase);
   const robots = getProductRobots(product);

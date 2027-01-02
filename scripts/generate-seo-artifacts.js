@@ -17,6 +17,7 @@ import {
   buildStaticCategoryHtml,
   buildStaticContentHubHtml,
   buildStaticGuidesIndexHtml,
+  buildStaticNoindexAppPageHtml,
   buildStaticNotFoundHtml,
   buildStaticPolicyHtml,
   buildStaticPublicPageHtml,
@@ -25,6 +26,7 @@ import {
   hasMerchantFeedProductRows,
   mergeFirebaseStorefrontData,
   mergeMerchantFeedStorefrontData,
+  NOINDEX_APP_PAGE_KEYS,
   parseMerchantFeedTsv,
   PUBLIC_STATIC_PAGE_KEYS,
   stripFirebaseOwnedFieldsForSeoIndex,
@@ -39,7 +41,7 @@ import { CATEGORIES } from '../src/config/constants.js';
 import { CONTENT_HUBS, GUIDE_IMAGE_ASSETS } from '../src/utils/contentHubs.js';
 
 const HOME_TITLE = 'Rosary Plant House | Succulents & Plants Online India';
-const HOME_DESCRIPTION = 'Buy bare-root succulents, cacti & indoor plants from ₹49, grown at our Coonoor nursery in The Nilgiris with safe live plant delivery across India.';
+const HOME_DESCRIPTION = 'Buy bare-root succulents, cacti & indoor plants from ₹25, grown at our Coonoor nursery in The Nilgiris with safe live plant delivery across India.';
 
 function escapeHtmlAttr(value) {
   return String(value ?? '')
@@ -194,29 +196,33 @@ export function enrichStaticPublicHtml(html, { page } = {}) {
   <p>Rosary Plant House is a women-led, farm-direct nursery in Coonoor, The Nilgiris, Tamil Nadu, specializing in hardy succulents, cacti, indoor plants, and balcony plants shipped bare-root across South India and major Indian cities.</p>
   <section>
     <h2>Our Nursery Story</h2>
-    <p>Grown in the cool Nilgiris climate and packed bare-root with tissue, cotton, and cocopeat, our plants travel safely across Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh, and major metros with practical care guidance for Indian weather.</p>
+    <p>Grown in the cool Nilgiris climate and packed bare-root with tissue, cotton, and cocopeat (no pot included unless the listing says so), our plants travel safely across Kerala, Tamil Nadu, Karnataka, Telangana, Andhra Pradesh, and major metros with practical care guidance for Indian weather.</p>
+    <p>${SITE_POLICY.shipping.deliveryCharge} ${SITE_POLICY.shipping.freePlantOffer} Payment is via ${SITE_POLICY.payment.methods.join(', ')}. ${SITE_POLICY.payment.cod}</p>
   </section>
   <section>
     <h2>Nursery Address &amp; Contact (NAP)</h2>
-    <p><strong>Rosary Plant House</strong> — Samayapuram, Alwarpet, Coonoor, The Nilgiris, Tamil Nadu 643102, India.</p>
-    <p>Phone / WhatsApp: <a href="${SITE_POLICY.support.whatsAppUrl}">${SITE_POLICY.support.phone}</a> · Email: <a href="mailto:${SITE_POLICY.support.email}">${SITE_POLICY.support.email}</a> · Hours: ${SITE_POLICY.support.whatsAppHours}.</p>
+    <p><strong>Rosary Plant House</strong> — ${SITE_POLICY.support.address}.</p>
+    <p><strong>Nursery hours:</strong> ${SITE_POLICY.support.nurseryHours}.</p>
+    <p><strong>Phone / WhatsApp support:</strong> <a href="${SITE_POLICY.support.whatsAppUrl}">${SITE_POLICY.support.phone}</a> (${SITE_POLICY.support.whatsAppHours}) · Email: <a href="mailto:${SITE_POLICY.support.email}">${SITE_POLICY.support.email}</a>.</p>
   </section>
 </main>`;
     updated = updated.replace(/<main class="seo-about-page">[\s\S]*?<\/main>/i, enrichedAboutBody);
   } else if (page === 'contact') {
     updated = replaceMetaAndTitle(updated, {
       title: 'Contact Rosary Plant House | Coonoor Nursery',
-      description: 'Contact Rosary Plant House in Coonoor, The Nilgiris on WhatsApp (+91 79040 50237), email, or Google Maps. Support open every day, 9 AM to 9 PM.',
+      description: 'Contact Rosary Plant House in Coonoor, The Nilgiris on WhatsApp (+91 79040 50237) or Google Maps. Nursery 9 AM–6 PM; WhatsApp support 9 AM–9 PM daily.',
     });
     const enrichedContactBody = `<main class="seo-contact-page">
   <nav aria-label="Primary"><a href="/">Home</a> · <a href="/shop">Shop Plants</a> · <a href="/about">About</a> · <a href="/guides">Care Guides</a> · <a href="/faq">FAQ</a> · <a href="/policies">Policies</a></nav>
   <h1>Contact Rosary Plant House</h1>
-  <p>Reach our Coonoor nursery team for plant recommendations, bulk or return-gift enquiries, and live plant delivery support.</p>
+  <p>Reach our Coonoor nursery team for plant recommendations, order confirmation, delivery charges, and live plant care support. ${SITE_POLICY.shipping.deliveryCharge} ${SITE_POLICY.shipping.freePlantOffer}</p>
   <section>
     <h2>Nursery Details (NAP)</h2>
     <p><strong>Name:</strong> Rosary Plant House</p>
-    <p><strong>Address:</strong> Samayapuram, Alwarpet, Coonoor, The Nilgiris, Tamil Nadu 643102, India</p>
-    <p><strong>Phone / WhatsApp:</strong> <a href="${SITE_POLICY.support.whatsAppUrl}">${SITE_POLICY.support.phone}</a> (${SITE_POLICY.support.whatsAppHours})</p>
+    <p><strong>Address:</strong> ${SITE_POLICY.support.address}</p>
+    <p><strong>Nursery hours (in-person visits):</strong> ${SITE_POLICY.support.nurseryHours}</p>
+    <p><strong>Phone / WhatsApp support:</strong> <a href="${SITE_POLICY.support.whatsAppUrl}">${SITE_POLICY.support.phone}</a> (${SITE_POLICY.support.whatsAppHours})</p>
+    <p><strong>Payment:</strong> ${SITE_POLICY.payment.methods.join(', ')}. ${SITE_POLICY.payment.cod}</p>
     <p><strong>Email:</strong> <a href="mailto:${SITE_POLICY.support.email}">${SITE_POLICY.support.email}</a></p>
     <p><strong>Directions:</strong> <a href="https://maps.app.goo.gl/h5ziUGAuvC4FZZqn8">View Coonoor nursery on Google Maps</a></p>
   </section>
@@ -452,7 +458,17 @@ async function writeStaticPublicPage({ indexHtml, page, artifactProducts, review
 }
 
 async function copyGuideImageAssetsToDist() {
-  const imagePaths = new Set(Object.values(GUIDE_IMAGE_ASSETS));
+  const imagePaths = new Set();
+  for (const publicPath of Object.values(GUIDE_IMAGE_ASSETS)) {
+    if (!publicPath) continue;
+    imagePaths.add(publicPath);
+    if (/^\/guides\/guide-[a-z0-9-]+\.jpg$/i.test(publicPath)) {
+      imagePaths.add(publicPath.replace(/\.jpg$/i, '.webp'));
+      for (const width of [400, 800, 1200]) {
+        imagePaths.add(publicPath.replace(/\.jpg$/i, `-${width}.webp`));
+      }
+    }
+  }
 
   for (const publicPath of imagePaths) {
     const relativePath = String(publicPath || '').replace(/^\//, '');
@@ -461,7 +477,18 @@ async function copyGuideImageAssetsToDist() {
     const sourcePath = path.join(publicDir, relativePath);
     const destinationPath = path.join(distDir, relativePath);
     await fs.mkdir(path.dirname(destinationPath), { recursive: true });
-    await fs.copyFile(sourcePath, destinationPath);
+    const webpMatch = relativePath.match(/^(guides\/guide-[a-z0-9-]+?)(?:-(400|800|1200))?\.webp$/i);
+    if (webpMatch) {
+      // Generate WebP variants at build time from the committed JPG so binary
+      // derivatives do not need to be committed to the repo.
+      const jpgPath = path.join(publicDir, `${webpMatch[1]}.jpg`);
+      const { default: sharp } = await import('sharp');
+      let pipeline = sharp(jpgPath);
+      if (webpMatch[2]) pipeline = pipeline.resize({ width: Number(webpMatch[2]), withoutEnlargement: true });
+      await pipeline.webp({ quality: 78 }).toFile(destinationPath);
+    } else {
+      await fs.copyFile(sourcePath, destinationPath);
+    }
   }
 }
 
@@ -471,7 +498,7 @@ async function writeDistArtifacts({ artifactProducts, seoIndexProducts, reviews,
   const plantRoot = path.join(distDir, 'plant');
   const categoryRoot = path.join(distDir, 'category');
   const guideRoot = path.join(distDir, 'guides');
-  const policyHtml = buildStaticPolicyHtml({ indexHtml, baseUrl: BASE_URL });
+  const policyHtml = buildStaticPolicyHtml({ indexHtml, baseUrl: BASE_URL, products: artifactProducts });
   const notFoundHtml = buildStaticNotFoundHtml({ indexHtml, baseUrl: BASE_URL });
 
   await fs.writeFile(path.join(distDir, 'sitemap.xml'), cleanSitemapXml(buildSitemapXml(artifactProducts, { baseUrl: BASE_URL, lastmod })), 'utf8');
@@ -484,6 +511,12 @@ async function writeDistArtifacts({ artifactProducts, seoIndexProducts, reviews,
   await fs.writeFile(path.join(distDir, '404.html'), notFoundHtml, 'utf8');
   for (const page of PUBLIC_STATIC_PAGE_KEYS) {
     await writeStaticPublicPage({ indexHtml, page, artifactProducts, reviews });
+  }
+  for (const page of NOINDEX_APP_PAGE_KEYS) {
+    const appPageHtml = buildStaticNoindexAppPageHtml({ indexHtml, page, baseUrl: BASE_URL });
+    await fs.mkdir(path.join(distDir, page), { recursive: true });
+    await fs.writeFile(path.join(distDir, page, 'index.html'), appPageHtml, 'utf8');
+    await fs.writeFile(path.join(distDir, `${page}.html`), appPageHtml, 'utf8');
   }
   await fs.mkdir(path.join(distDir, 'policies'), { recursive: true });
   await fs.writeFile(path.join(distDir, 'policies', 'index.html'), policyHtml, 'utf8');

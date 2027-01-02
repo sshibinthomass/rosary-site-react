@@ -15,6 +15,8 @@ import {
   getContentHubCanonicalUrl,
   getContentHubImage,
   getContentHubImageAlt,
+  getContentHubImageSrcSet,
+  getContentHubImageWebp,
   getContentHubPath,
   getGuidesIndexCanonicalUrl,
   GUIDE_TOPICS,
@@ -75,7 +77,9 @@ function GuideRow({ entry }) {
       className="flex items-center gap-3.5 rounded-[24px] bg-[var(--bg-secondary)] p-3 transition-colors hover:bg-[var(--bg-tertiary)]"
     >
       <img
-        src={getContentHubImage(hub)}
+        src={getContentHubImageWebp(hub, 400)}
+        srcSet={getContentHubImageSrcSet(hub) || undefined}
+        sizes="78px"
         alt={getContentHubImageAlt(hub)}
         loading="lazy"
         width="78"
@@ -173,12 +177,14 @@ export default function GuidesPage() {
             <Link to={getContentHubPath(featured.hub)} className="mt-4 block">
               <div className="relative h-[240px] overflow-hidden rounded-[28px] sm:h-[260px]">
                 <img
-                  src={getContentHubImage(featured.hub)}
+                  src={getContentHubImageWebp(featured.hub, 800)}
+                  srcSet={getContentHubImageSrcSet(featured.hub) || undefined}
+                  sizes="(max-width: 768px) 100vw, 768px"
                   alt={getContentHubImageAlt(featured.hub)}
                   loading="eager"
                   fetchPriority="high"
                   width="1200"
-                  height="630"
+                  height="800"
                   className="washed h-full w-full object-cover"
                 />
                 <div

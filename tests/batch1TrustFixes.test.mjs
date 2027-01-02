@@ -99,7 +99,9 @@ test('footer Delivery and Damage links land on PoliciesPage anchors with scroll 
   assert.match(policies, /id:\s*'delivery'/);
   assert.match(policies, /anchorId:\s*'damage'/);
   assert.match(policies, /scroll-mt-24/);
-  assert.match(policies, /₹60–₹200/);
+  const sitePolicy = read('src', 'utils', 'sitePolicy.js');
+  assert.match(policies, /SITE_POLICY\.shipping\.deliveryCharge/);
+  assert.match(sitePolicy, /₹60–₹200/);
   assert.doesNotMatch(policies, /₹60–₹150/);
   assert.match(scrollToTop, /if \(hash\)/);
   assert.match(scrollToTop, /scrollIntoView/);

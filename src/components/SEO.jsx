@@ -32,7 +32,7 @@ export default function SEO({
   const fullTitle = title
     ? (/rosary plant house/i.test(title) ? title : `${title} | ${siteTitle}`)
     : siteTitle;
-  const defaultDesc = 'Buy bare-root succulents, cacti & indoor plants from ₹49, grown at our Coonoor nursery in The Nilgiris with safe live plant delivery across India.';
+  const defaultDesc = 'Buy bare-root succulents, cacti & indoor plants from ₹25, grown at our Coonoor nursery in The Nilgiris with safe live plant delivery across India.';
   const finalDesc = description || defaultDesc;
   const defaultImage = DEFAULT_SEO_IMAGE_PATH;
   const finalImage = getAbsoluteImageUrl(image || defaultImage, PRODUCT_SEO_SITE.url);

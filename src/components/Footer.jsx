@@ -6,9 +6,10 @@ import {
   INSTAGRAM_URL,
   NURSERY_ADDRESS_LINES,
   NURSERY_EMAIL,
-  NURSERY_HOURS,
   NURSERY_MAP_URL,
   NURSERY_PHONE_DISPLAY,
+  NURSERY_VISIT_HOURS,
+  WHATSAPP_SUPPORT_HOURS,
   YOUTUBE_URL,
 } from '../config/constants';
 import { buildWhatsAppLink } from '../utils/nurseryMessages';
@@ -104,7 +105,7 @@ export default function Footer() {
               </a>
             </p>
             <p className="mt-3 text-[13px] leading-relaxed text-[var(--text-secondary)]">
-              WhatsApp{' '}
+              WhatsApp support{' '}
               <a
                 href={buildWhatsAppLink('Hello Rosary Plant House, I have a question.')}
                 target="_blank"
@@ -113,7 +114,9 @@ export default function Footer() {
               >
                 {NURSERY_PHONE_DISPLAY}
               </a>
-              , {NURSERY_HOURS.toLowerCase()}
+              , {WHATSAPP_SUPPORT_HOURS.toLowerCase()}
+              <br />
+              Nursery hours: {NURSERY_VISIT_HOURS}
               <br />
               <a
                 href={`mailto:${NURSERY_EMAIL}`}

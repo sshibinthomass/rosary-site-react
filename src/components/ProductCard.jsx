@@ -131,7 +131,7 @@ const ProductCard = memo(function ProductCard({ product, index }) {
         <button
           onClick={handleToggleWishlist}
           className={`
-            absolute bottom-3.5 right-3.5 z-20 flex h-[42px] w-[42px] items-center justify-center rounded-full
+            absolute bottom-2 right-2 md:bottom-3.5 md:right-3.5 z-20 flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full
             shadow-[var(--shadow-soft)] transition-all duration-200
             ${heartAnim ? 'animate-heart-pop' : ''}
             ${inWishlist
@@ -146,48 +146,52 @@ const ProductCard = memo(function ProductCard({ product, index }) {
       </div>
 
       {/* Content */}
-      <div className="flex flex-1 flex-col gap-3.5 px-5 pb-5 pt-4">
+      <div className="flex flex-1 flex-col gap-2 px-3 pb-3 pt-2.5 md:gap-3.5 md:px-5 md:pb-5 md:pt-4">
         {/* Identity and price */}
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-1.5 md:flex-row md:items-start md:justify-between md:gap-3">
           <div className="min-w-0">
+            <p className="text-[11px] leading-snug text-[var(--text-secondary)] md:hidden">
+              {[`Plant #${plantId}`, product.size, 'Bare-root no pot'].filter(Boolean).join(' · ')}
+            </p>
             <Link
               to={productPath}
               state={productLinkState}
-              className="font-display text-[20px] leading-tight text-[var(--text-primary)] transition-colors hover:text-[var(--color-accent-700)] dark:hover:text-[var(--color-accent-300)]"
+              className="line-clamp-2 font-display text-[15px] leading-tight text-[var(--text-primary)] transition-colors hover:text-[var(--color-accent-700)] dark:hover:text-[var(--color-accent-300)] md:line-clamp-none md:text-[20px]"
             >
               {name}
             </Link>
-            <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+            <p className="mt-1 hidden text-[13px] text-[var(--text-secondary)] md:block">
               {[`Plant #${plantId}`, product.size, 'Bare-root, no pot'].filter(Boolean).join(' · ')}
             </p>
           </div>
-          <span className="flex shrink-0 items-center gap-2">
+          <span className="flex shrink-0 items-center gap-1.5 md:gap-2">
             {hasDiscount && (
-              <span className="text-[13px] text-[var(--text-secondary)] line-through">
+              <span className="text-[12px] text-[var(--text-secondary)] line-through md:text-[13px]">
                 {CURRENCY}{originalPrice?.toLocaleString('en-IN')}
               </span>
             )}
-            <span className="rounded-full bg-[var(--color-terracotta)] px-3.5 py-1.5 font-display text-[17px] text-[#f5ead8] dark:text-[#201e1d]">
+            <span className="rounded-full bg-[var(--color-terracotta)] px-2.5 py-1 font-display text-[14px] text-[#f5ead8] dark:text-[#201e1d] md:px-3.5 md:py-1.5 md:text-[17px]">
               {CURRENCY}{price?.toLocaleString('en-IN')}
             </span>
           </span>
         </div>
 
         {/* Purchase controls */}
-        <div className="mt-auto flex items-center gap-2.5">
+        <div className="mt-auto flex items-center gap-2 md:gap-2.5">
           {!inStock ? (
             <a
               href={restockHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-sage w-full gap-2"
+              className="btn btn-sage min-h-[44px] w-full gap-1.5 px-2.5 text-[13px] md:gap-2 md:px-6 md:text-[0.9375rem]"
             >
-              <Icon name="bell" className="h-4 w-4" />
-              Tell me when it is back
+              <Icon name="bell" className="h-4 w-4 shrink-0" />
+              <span className="md:hidden">Notify me</span>
+              <span className="hidden md:inline">Tell me when it is back</span>
             </a>
           ) : inCart ? (
             <InCartControls
-              className="h-[46px]"
+              className="min-h-[46px]"
               quantity={cartQuantity}
               total={cartLineTotal}
               onDecrease={() => handleCartQuantity(cartQuantity - 1)}
@@ -198,13 +202,14 @@ const ProductCard = memo(function ProductCard({ product, index }) {
           ) : (
             <>
               <QuantityStepper
+                className="hidden md:flex"
                 value={quantity}
                 onDecrease={() => setQuantity(Math.max(1, quantity - 1))}
                 onIncrease={() => setQuantity(quantity + 1)}
               />
               <button
                 onClick={handleAddToCart}
-                className="btn btn-ink h-[46px] flex-1"
+                className="btn btn-ink h-[46px] min-h-[44px] flex-1 px-2.5 text-[13px] md:px-6 md:text-[0.9375rem]"
               >
                 Add to cart
               </button>

@@ -131,7 +131,7 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   title={social.name}
                   aria-label={social.name}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-secondary)] text-[var(--text-secondary)] transition-all hover:scale-110 hover:text-[var(--text-primary)]"
+                  className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[var(--bg-secondary)] text-[var(--text-secondary)] transition-all hover:scale-110 hover:text-[var(--text-primary)]"
                 >
                   <Icon name={social.icon} filled className="h-[17px] w-[17px]" />
                 </a>
@@ -146,12 +146,12 @@ export default function Footer() {
                 <p className="mb-2.5 text-xs font-bold uppercase tracking-[0.1em] text-[var(--text-secondary)]">
                   {column.heading}
                 </p>
-                <div className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-0.5">
                   {column.links.map((link) => (
                     <NavLink
                       key={link.label}
                       to={link.path}
-                      className="text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--color-accent-700)] dark:hover:text-[var(--color-accent-300)]"
+                      className="inline-flex min-h-[44px] items-center text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--color-accent-700)] dark:hover:text-[var(--color-accent-300)]"
                     >
                       {link.label}
                     </NavLink>
@@ -167,12 +167,12 @@ export default function Footer() {
           <p className="text-xs text-[var(--text-secondary)]">
             &copy; {new Date().getFullYear()} Rosary Plant House. All rights reserved.
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-1.5">
             {footerLinks.map((link) => (
               <NavLink
                 key={link.path}
                 to={link.path}
-                className="text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                className="inline-flex min-h-[44px] items-center px-2 text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
               >
                 {link.label}
               </NavLink>

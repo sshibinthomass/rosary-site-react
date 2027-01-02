@@ -12,6 +12,7 @@ export function buildWhatsAppCheckoutMessage(
   const {
     name = 'Customer',
     address = '',
+    landmark = '',
     phone = '',
     whatsapp = '',
     pincode = '',
@@ -37,7 +38,13 @@ export function buildWhatsAppCheckoutMessage(
     })
     .join(',');
 
+  const trimmedLandmark = String(landmark || '').trim();
   let fullAddress = address;
+  if (trimmedLandmark && !/^landmark\s*:/im.test(fullAddress)) {
+    fullAddress = fullAddress
+      ? `${fullAddress}\nLandmark: ${trimmedLandmark}`
+      : `Landmark: ${trimmedLandmark}`;
+  }
   if (district || state || pincode) {
     const parts = [district, state, pincode].filter(Boolean).join(', ');
     if (parts) fullAddress += `\n${parts}`;

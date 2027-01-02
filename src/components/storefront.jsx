@@ -120,14 +120,15 @@ export function PageBar({ title, trailing, fallbackTo = '/', asHeading = true, c
   );
 }
 
-/** Horizontally scrolling chip rail. */
-export function ChipRail({ options, value, onChange, className = '', ariaLabel }) {
+/** Horizontally scrolling chip rail (single-select via `value`, or multi-select via `values`). */
+export function ChipRail({ options, value, values, onChange, className = '', ariaLabel }) {
+  const isMulti = Array.isArray(values);
   return (
     <div className={`no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-1 ${className}`} role="group" aria-label={ariaLabel}>
       {options.map((option) => {
         const id = option.id ?? option;
         const label = option.label ?? option;
-        const selected = id === value;
+        const selected = isMulti ? values.includes(id) : id === value;
         return (
           <button
             key={id}
@@ -248,12 +249,12 @@ export function StickyBar({ children, className = '' }) {
 
 /** Pill quantity stepper. */
 export function QuantityStepper({ value, onDecrease, onIncrease, min = 1, size = 'md', className = '' }) {
-  const height = size === 'sm' ? 'h-9' : 'h-11';
-  const button = size === 'sm' ? 'h-7 w-7' : 'h-8 w-8';
+  const height = size === 'sm' ? 'min-h-[44px]' : 'min-h-[44px]';
+  const button = 'h-[44px] w-[44px]';
   const disabled = value <= min;
 
   return (
-    <div className={`flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-color)] px-1.5 ${height} ${className}`}>
+    <div className={`flex shrink-0 items-center rounded-full border border-[var(--border-color)] ${height} ${className}`}>
       <button
         type="button"
         onClick={onDecrease}
@@ -263,7 +264,7 @@ export function QuantityStepper({ value, onDecrease, onIncrease, min = 1, size =
       >
         <Icon name="minus" className="h-4 w-4" />
       </button>
-      <span className="min-w-[22px] text-center font-display text-base text-[var(--text-primary)]">{value}</span>
+      <span className="min-w-[20px] text-center font-display text-base text-[var(--text-primary)]">{value}</span>
       <button
         type="button"
         onClick={onIncrease}
@@ -282,23 +283,23 @@ export function QuantityStepper({ value, onDecrease, onIncrease, min = 1, size =
  */
 export function InCartControls({ quantity, total, onDecrease, onIncrease, onRemove, removeLabel = 'Remove from cart', className = '' }) {
   return (
-    <div className={`flex w-full items-center gap-2 rounded-full bg-[var(--color-sage-200)] px-1.5 ${className}`}>
+    <div className={`flex w-full flex-wrap items-center justify-between gap-1 rounded-[22px] bg-[var(--color-sage-200)] p-1 md:flex-nowrap md:gap-1.5 md:rounded-full md:px-1 md:py-0 ${className}`}>
       <QuantityStepper
         size="sm"
         value={quantity}
         min={0}
         onDecrease={onDecrease}
         onIncrease={onIncrease}
-        className="border-transparent bg-[var(--bg-secondary)]"
+        className="w-full justify-between border-transparent bg-[var(--bg-secondary)] md:w-auto md:justify-start"
       />
-      <span className="min-w-0 flex-1 truncate text-center font-display text-[15px] text-[var(--color-sage-800)]">
+      <span className="min-w-0 flex-1 truncate pl-2 text-left font-display text-[13px] text-[var(--color-sage-800)] md:pl-0 md:text-center md:text-[15px]">
         In cart &middot; {CURRENCY}{total.toLocaleString('en-IN')}
       </span>
       <button
         type="button"
         onClick={onRemove}
         aria-label={removeLabel}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-secondary)] text-[var(--color-sage-800)] transition-colors hover:text-[var(--color-accent-700)]"
+        className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-[var(--bg-secondary)] text-[var(--color-sage-800)] transition-colors hover:text-[var(--color-accent-700)]"
       >
         <Icon name="x" className="h-4 w-4" />
       </button>

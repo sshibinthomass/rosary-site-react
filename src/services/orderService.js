@@ -88,7 +88,15 @@ export async function createOrder(orderData) {
         name: orderData.customerInfo.name || '',
         phone: orderData.customerInfo.phone || '',
         whatsapp: orderData.customerInfo.whatsapp || '',
-        address: orderData.customerInfo.address || '',
+        address: (() => {
+          const baseAddress = String(orderData.customerInfo.address || '').trim();
+          const trimmedLandmark = String(orderData.customerInfo.landmark || '').trim();
+          if (!trimmedLandmark) return baseAddress;
+          if (/^landmark\s*:/im.test(baseAddress)) return baseAddress;
+          return baseAddress
+            ? `${baseAddress}\nLandmark: ${trimmedLandmark}`
+            : `Landmark: ${trimmedLandmark}`;
+        })(),
         pincode: orderData.customerInfo.pincode || '',
         district: orderData.customerInfo.district || '',
         state: orderData.customerInfo.state || ''

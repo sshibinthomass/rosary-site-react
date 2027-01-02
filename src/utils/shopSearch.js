@@ -860,6 +860,126 @@ export function parseShopSearchIntent(rawQuery = '') {
   };
 }
 
+function damerauLevenshteinDistance(a, b, maxDistance = 2) {
+  if (a === b) return 0;
+  const lenA = a.length;
+  const lenB = b.length;
+  if (Math.abs(lenA - lenB) > maxDistance) return maxDistance + 1;
+
+  const matrix = Array.from({ length: lenA + 1 }, () => new Array(lenB + 1).fill(0));
+  for (let i = 0; i <= lenA; i += 1) matrix[i][0] = i;
+  for (let j = 0; j <= lenB; j += 1) matrix[0][j] = j;
+
+  for (let i = 1; i <= lenA; i += 1) {
+    let rowMin = maxDistance + 1;
+    for (let j = 1; j <= lenB; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let val = Math.min(
+        matrix[i - 1][j] + 1,
+        matrix[i][j - 1] + 1,
+        matrix[i - 1][j - 1] + cost
+      );
+      if (
+        i > 1 &&
+        j > 1 &&
+        a[i - 1] === b[j - 2] &&
+        a[i - 2] === b[j - 1]
+      ) {
+        val = Math.min(val, matrix[i - 2][j - 2] + 1);
+      }
+      matrix[i][j] = val;
+      if (val < rowMin) rowMin = val;
+    }
+    if (rowMin > maxDistance) return maxDistance + 1;
+  }
+
+  return matrix[lenA][lenB];
+}
+
+function maxFuzzyDistanceForTerm(term) {
+  if (!term || !/^[a-z]+$/.test(term)) return 0;
+  if (term.length >= 7) return 2;
+  if (term.length >= 4) return 1;
+  return 0;
+}
+
+function bestTermFuzzyDistance(term, identityTokens) {
+  const maxDist = maxFuzzyDistanceForTerm(term);
+  if (maxDist === 0) return null;
+
+  let best = null;
+  for (const token of identityTokens) {
+    if (!token || token.length < 4 || !/^[a-z]+$/.test(token)) continue;
+    const dist = damerauLevenshteinDistance(term, token, maxDist);
+    if (dist <= maxDist && (best === null || dist < best)) {
+      best = dist;
+      if (best === 1 && maxDist === 1) break;
+    }
+  }
+  return best;
+}
+
+/**
+ * Match and rank a product against a shop search query.
+ * Lower score is better:
+ *   0 = exact identity match (id/name/botanical/category)
+ *   1 = exact substring/care/intent match
+ *   2 = close fuzzy match (edit distance 1, e.g. swapped/missing/extra letter)
+ *   3 = wider fuzzy match (edit distance 2 on long terms)
+ * Returns null if the product does not match.
+ */
+export function getShopSearchMatchScore(product = {}, rawQuery = '') {
+  const parsed = parseShopSearchIntent(rawQuery);
+  if (!parsed.normalizedQuery) return 0;
+
+  const price = getProductPrice(product);
+  if (parsed.maxPrice !== null && (price === null || price > parsed.maxPrice)) {
+    return null;
+  }
+
+  const identityText = buildShopIdentitySearchText(product);
+  const careText = buildShopCareSearchText(product);
+  const searchText = normalizeSearchText(`${identityText} ${careText}`);
+  const identityTokens = identityText.split(' ').filter(Boolean);
+
+  for (const intentId of parsed.intentIds) {
+    const definition = INTENT_DEFINITIONS.find((item) => item.id === intentId);
+    if (definition && !definition.matches(product, identityText)) return null;
+  }
+
+  if (parsed.remainingTerms.length === 0) {
+    return 0;
+  }
+
+  const normalizedId = normalizeSearchText(product.id);
+  const exactIdMatch = parsed.remainingTerms.every((term) => term === normalizedId);
+  if (exactIdMatch) return 0;
+
+  if (identityText.includes(parsed.normalizedQuery)) return 0;
+
+  // Exact full-text match across identity + care fields preserves all existing strict search behaviour.
+  if (parsed.remainingTerms.every((term) => searchText.includes(term))) {
+    return parsed.remainingTerms.every((term) => identityText.includes(term)) ? 0 : 1;
+  }
+
+  // Fuzzy fallback: every remaining term must match identity tokens (exact or close edit distance).
+  // This catches typos like "echeverai" -> "Echeveria" without letting stale multi-word names
+  // accidentally match generic words inside care descriptions.
+  let worstScore = 0;
+  for (const term of parsed.remainingTerms) {
+    if (identityText.includes(term)) {
+      continue;
+    }
+    const fuzzyDistance = bestTermFuzzyDistance(term, identityTokens);
+    if (fuzzyDistance === null) {
+      return null;
+    }
+    worstScore = Math.max(worstScore, fuzzyDistance + 1);
+  }
+
+  return worstScore;
+}
+
 export function matchesShopSearch(product = {}, rawQuery = '') {
   const parsed = parseShopSearchIntent(rawQuery);
   if (!parsed.normalizedQuery) return true;
@@ -896,5 +1016,16 @@ export function matchesShopSearch(product = {}, rawQuery = '') {
 }
 
 export function filterProductsForShopSearch(products = [], rawQuery = '') {
-  return products.filter((product) => matchesShopSearch(product, rawQuery));
+  const normalizedQuery = normalizeSearchText(rawQuery);
+  if (!normalizedQuery) return products;
+
+  return products
+    .map((product, index) => ({
+      product,
+      index,
+      score: getShopSearchMatchScore(product, rawQuery),
+    }))
+    .filter((entry) => entry.score !== null)
+    .sort((a, b) => (a.score - b.score) || (a.index - b.index))
+    .map((entry) => entry.product);
 }

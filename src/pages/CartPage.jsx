@@ -32,7 +32,7 @@ import {
 } from '../utils/cartAuthHelpers';
 import { trackBeginCheckout, trackPurchase } from '../utils/analytics';
 import { getStorefrontProductTitle, getVerifiedStoredItemName } from '../utils/productPresentation';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import ProductModal from '../components/ProductModal';
 import SEO from '../components/SEO';
 import Icon, { GoogleMark } from '../components/Icon';
@@ -74,6 +74,8 @@ export default function CartPage() {
   const { cart, loading: cartLoading, removeFromCart, updateQuantity, clearCart, addToCart, isInCart } = useCart();
   const { success, error } = useToast();
   const { settings } = useSettings();
+  const location = useLocation();
+  const navigate = useNavigate();
   const promoEnabled = settings.promoCodesEnabled ?? true;
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [productStockMap, setProductStockMap] = useState({});
@@ -214,7 +216,10 @@ export default function CartPage() {
     };
   }, []);
 
-  const [showCheckout, setShowCheckout] = useState(() => Boolean(initialDraft?.showCheckout));
+  const [showCheckout, setShowCheckout] = useState(
+    () => location.state?.checkoutStep === 'details' || Boolean(initialDraft?.showCheckout)
+  );
+  const hasSyncedCheckoutHistoryRef = useRef(false);
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [savedProfile, setSavedProfile] = useState(null);
   const [editingAddress, setEditingAddress] = useState(false);
@@ -227,6 +232,7 @@ export default function CartPage() {
     phone: '',
     whatsapp: '',
     address: '',
+    landmark: '',
     pincode: '',
     district: '',
     state: '',
@@ -242,6 +248,16 @@ export default function CartPage() {
   const [pendingOrders, setPendingOrders] = useState([]);
   const [pendingOrdersLoading, setPendingOrdersLoading] = useState(false);
   const [openingPendingOrderId, setOpeningPendingOrderId] = useState(null);
+
+  // Keep checkout step synchronized with browser Back/Forward history after mount.
+  useEffect(() => {
+    if (!hasSyncedCheckoutHistoryRef.current) {
+      hasSyncedCheckoutHistoryRef.current = true;
+      return;
+    }
+    if (checkoutConfirmation) return;
+    setShowCheckout(location.state?.checkoutStep === 'details');
+  }, [location.key, location.state?.checkoutStep, checkoutConfirmation]);
 
   // Persist checkout draft whenever the customer has an active checkout form/promo
   useEffect(() => {
@@ -311,6 +327,7 @@ export default function CartPage() {
           phone: profile?.phone || '',
           whatsapp: profile?.whatsapp || '',
           address: profile?.address || '',
+          landmark: profile?.landmark || '',
           pincode: profile?.pincode || '',
           district: profile?.district || '',
           state: profile?.state || ''
@@ -789,6 +806,7 @@ export default function CartPage() {
             phone: checkoutInfo.phone,
             whatsapp: checkoutInfo.whatsapp,
             address: checkoutInfo.address,
+            landmark: checkoutInfo.landmark,
             pincode: checkoutInfo.pincode,
             district: checkoutInfo.district,
             state: checkoutInfo.state
@@ -860,6 +878,25 @@ export default function CartPage() {
     }
   };
 
+  const handleContinueToCheckout = () => {
+    trackBeginCheckout(inStockItems, plantsTotal);
+    setShowCheckout(true);
+    navigate(`${location.pathname}${location.search}`, {
+      state: { ...(location.state || {}), checkoutStep: 'details' },
+    });
+    setTimeout(() => {
+      checkoutRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  };
+
+  const handleBackToCart = () => {
+    if (location.state?.checkoutStep === 'details') {
+      navigate(-1);
+    } else {
+      setShowCheckout(false);
+    }
+  };
+
   const showSavedAddressCard = Boolean(user && savedProfile && !editingAddress);
 
   const checkoutOrderSummaryCard = (
@@ -926,7 +963,7 @@ export default function CartPage() {
 
   const fieldLabel = 'mb-1.5 block text-xs font-bold uppercase tracking-[0.07em] text-[var(--text-secondary)]';
   const pillField = 'w-full rounded-full border border-[var(--border-color)] bg-[var(--bg-tertiary)] px-[18px] text-base md:text-sm text-[var(--text-primary)] outline-none transition-colors min-h-11 placeholder:text-[var(--text-muted)] focus:border-[var(--color-terracotta)] disabled:cursor-not-allowed disabled:border-transparent disabled:bg-[var(--bg-sunken)] disabled:text-[var(--text-muted)]';
-  const readOnlyField = 'w-full rounded-full bg-[var(--bg-sunken)] px-3.5 text-base md:text-[13px] text-[var(--text-primary)] outline-none min-h-11';
+  const readOnlyField = 'w-full rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3.5 text-base md:text-[13px] text-[var(--text-primary)] outline-none min-h-11 placeholder:text-[var(--text-muted)]';
 
   /* ------------------------------------------------------------------ */
   /* Screen B — Delivery details                                         */
@@ -938,8 +975,8 @@ export default function CartPage() {
         trailing={
           <button
             type="button"
-            onClick={() => setShowCheckout(false)}
-            className="shrink-0 text-sm font-semibold text-[var(--color-accent-700)] hover:underline"
+            onClick={handleBackToCart}
+            className="min-h-11 shrink-0 px-2 text-sm font-semibold text-[var(--color-accent-700)] hover:underline"
           >
             Cart
           </button>
@@ -976,6 +1013,12 @@ export default function CartPage() {
                 </p>
                 <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--color-sage-900)]">
                   {savedProfile.address}
+                  {savedProfile.landmark && (
+                    <>
+                      <br />
+                      Landmark: {savedProfile.landmark}
+                    </>
+                  )}
                   <br />
                   {[savedProfile.district, savedProfile.state, savedProfile.pincode]
                     .filter(Boolean)
@@ -1050,6 +1093,7 @@ export default function CartPage() {
             <input
               id="checkout-name"
               type="text"
+              autoComplete="name"
               value={checkoutInfo.name}
               onChange={(e) => setCheckoutInfo(prev => ({ ...prev, name: e.target.value }))}
               className={pillField}
@@ -1057,12 +1101,14 @@ export default function CartPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className={fieldLabel} htmlFor="checkout-phone">Phone</label>
               <input
                 id="checkout-phone"
                 type="tel"
+                inputMode="tel"
+                autoComplete="tel"
                 value={checkoutInfo.phone}
                 onChange={(e) => setCheckoutInfo(prev => ({ ...prev, phone: e.target.value }))}
                 className={pillField}
@@ -1074,6 +1120,8 @@ export default function CartPage() {
               <input
                 id="checkout-whatsapp"
                 type="tel"
+                inputMode="tel"
+                autoComplete="tel"
                 value={checkoutInfo.whatsapp}
                 onChange={(e) => setCheckoutInfo(prev => ({ ...prev, whatsapp: e.target.value }))}
                 className={pillField}
@@ -1100,6 +1148,7 @@ export default function CartPage() {
             <label className={fieldLabel} htmlFor="checkout-address">Address</label>
             <textarea
               id="checkout-address"
+              autoComplete="street-address"
               value={checkoutInfo.address}
               onChange={(e) => setCheckoutInfo(prev => ({ ...prev, address: e.target.value }))}
               rows={3}
@@ -1108,19 +1157,39 @@ export default function CartPage() {
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5">
-            <div>
+          <div>
+            <label className={fieldLabel} htmlFor="checkout-landmark">
+              Landmark{' '}
+              <span className="font-normal normal-case tracking-normal text-[var(--text-muted)]">
+                (optional)
+              </span>
+            </label>
+            <input
+              id="checkout-landmark"
+              type="text"
+              autoComplete="off"
+              value={checkoutInfo.landmark}
+              onChange={(e) => setCheckoutInfo(prev => ({ ...prev, landmark: e.target.value }))}
+              className={pillField}
+              placeholder="Near temple, school, or shop"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            <div className="col-span-2 sm:col-span-1">
               <label className={fieldLabel} htmlFor="checkout-pincode">
                 Pincode {lookingUp && '…'}
               </label>
               <input
                 id="checkout-pincode"
                 type="text"
+                inputMode="numeric"
+                autoComplete="postal-code"
                 value={checkoutInfo.pincode}
                 onChange={(e) => handlePincodeChange(e.target.value)}
                 className={pillField}
                 maxLength={6}
-                placeholder="643102"
+                placeholder="6-digit pincode"
               />
             </div>
             <div>
@@ -1128,8 +1197,10 @@ export default function CartPage() {
               <input
                 id="checkout-district"
                 type="text"
+                autoComplete="address-level2"
                 value={checkoutInfo.district}
                 readOnly
+                placeholder="Fills from pincode"
                 className={readOnlyField}
               />
             </div>
@@ -1138,8 +1209,10 @@ export default function CartPage() {
               <input
                 id="checkout-state"
                 type="text"
+                autoComplete="address-level1"
                 value={checkoutInfo.state}
                 readOnly
+                placeholder="Fills from pincode"
                 className={readOnlyField}
               />
             </div>
@@ -1483,13 +1556,7 @@ export default function CartPage() {
             <div className="mt-5 hidden md:block">
               <button
                 type="button"
-                onClick={() => {
-                  trackBeginCheckout(inStockItems, plantsTotal);
-              setShowCheckout(true);
-                  setTimeout(() => {
-                    checkoutRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }, 100);
-                }}
+                onClick={handleContinueToCheckout}
                 className="btn btn-primary w-full !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]"
               >
                 Continue · {CURRENCY}{plantsTotal.toLocaleString('en-IN')}
@@ -1525,13 +1592,7 @@ export default function CartPage() {
         <div className="w-full">
           <button
             type="button"
-            onClick={() => {
-              trackBeginCheckout(inStockItems, plantsTotal);
-              setShowCheckout(true);
-              setTimeout(() => {
-                checkoutRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }, 100);
-            }}
+            onClick={handleContinueToCheckout}
             className="btn btn-primary w-full !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]"
           >
             Continue · {CURRENCY}{plantsTotal.toLocaleString('en-IN')}
@@ -1546,7 +1607,11 @@ export default function CartPage() {
 
   return (
     <div className="animate-fade-in">
-      <SEO title="Your Cart" description="Review items in your cart and proceed to checkout. Shop plants from Rosary Plant House." noindex />
+      <SEO
+        title={showCheckout ? 'Delivery Details' : 'Your Cart'}
+        description="Review items in your cart and proceed to checkout. Shop plants from Rosary Plant House."
+        noindex
+      />
       {showCheckout ? deliveryScreen : cartScreen}
 
       <ProductModal

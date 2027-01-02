@@ -9,7 +9,7 @@ import { useCart } from '../context/CartContext';
 import { CATALOG_REFRESH_EVENT } from '../utils/catalogRefresh';
 import { buildPlantAdviceMessage, buildWhatsAppLink } from '../utils/nurseryMessages';
 import { getStorefrontProductTitle } from '../utils/productPresentation';
-import { matchesShopSearch } from '../utils/shopSearch';
+import { getShopSearchMatchScore, matchesShopSearch } from '../utils/shopSearch';
 import { mergeProductWithLocalEnrichment } from '../utils/productSeo';
 import {
   createLatestRequestGuard,
@@ -71,6 +71,24 @@ const QUICK_FILTERS = Object.freeze([
   { id: 'beginner', label: 'Beginner', query: 'beginner' },
 ]);
 
+const VALID_QUICK_FILTER_IDS = new Set(QUICK_FILTERS.map((filter) => filter.id));
+
+function parseQuickFilterIds(rawValue) {
+  if (!rawValue) return [];
+  const seen = new Set();
+  return String(rawValue)
+    .split(',')
+    .map((id) => id.trim())
+    .filter((id) => {
+      if (!VALID_QUICK_FILTER_IDS.has(id) || seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
+}
+
+function serializeQuickFilterIds(ids) {
+  return ids.filter((id) => VALID_QUICK_FILTER_IDS.has(id)).join(',');
+}
 /** Searches offered when a query returns nothing. */
 const NO_RESULT_SUGGESTIONS = Object.freeze([
   'Low water',
@@ -136,15 +154,22 @@ function sortProducts(products, sortId) {
   return sorted.sort((a, b) => getSortableProductId(a) - getSortableProductId(b));
 }
 
-const ShopSearchSection = memo(function ShopSearchSection({ searchQuery, setSearchQuery }) {
+const ShopSearchSection = memo(function ShopSearchSection({ searchQuery, onSearchChange, setSearchQuery, onSubmitSearch }) {
   return (
     <section className="pt-5">
-      <div className="relative flex items-center">
+      <form
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmitSearch?.();
+        }}
+        className="relative flex items-center"
+      >
         <Icon name="search" className="pointer-events-none absolute left-4 h-[18px] w-[18px] text-[var(--text-secondary)]" />
         <input
-          type="text"
+          type="search"
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(e) => onSearchChange(e.target.value)}
           placeholder={SEARCH_PLACEHOLDER}
           aria-label="Search plants"
           className="input h-12 pl-11 pr-12 text-base md:text-sm"
@@ -152,14 +177,14 @@ const ShopSearchSection = memo(function ShopSearchSection({ searchQuery, setSear
         {searchQuery && (
           <button
             type="button"
-            onClick={() => setSearchQuery('')}
-            className="absolute right-3 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--bg-secondary)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+            onClick={() => onSearchChange('')}
+            className="absolute right-1.5 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--bg-secondary)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
             aria-label="Clear search"
           >
             <Icon name="x" className="h-4 w-4" />
           </button>
         )}
-      </div>
+      </form>
 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]" aria-label="Smart search examples">
         <span className="font-bold text-[var(--text-primary)]">Try:</span>
@@ -187,9 +212,11 @@ export default function ShopPage() {
   const [loading, setLoading] = useState(true);
 
   const urlSearchQuery = searchParams.get('q') || '';
+  const urlFiltersParam = searchParams.get('filters') || '';
   const [searchQuery, setSearchQueryValue] = useState(urlSearchQuery);
-  const [quickFilterId, setQuickFilterId] = useState('all');
+  const activeFilterIds = useMemo(() => parseQuickFilterIds(urlFiltersParam), [urlFiltersParam]);
   const [sortId, setSortId] = useState(SORT_OPTIONS[0].id);
+  const resultsRef = useRef(null);
 
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
   const [sentinelNode, setSentinelNode] = useState(null);
@@ -235,6 +262,46 @@ export default function ShopPage() {
       return nextParams;
     }, { replace: true, state: { preventScroll: true } });
   }, [setSearchParams]);
+
+  const setActiveFilterIds = useCallback((nextIds) => {
+    const serialized = serializeQuickFilterIds(nextIds);
+    setSearchParams((previousParams) => {
+      const nextParams = new URLSearchParams(previousParams);
+      if (serialized) {
+        nextParams.set('filters', serialized);
+      } else {
+        nextParams.delete('filters');
+      }
+      return nextParams;
+    }, { replace: false, state: { preventScroll: true } });
+  }, [setSearchParams]);
+
+  const handleQuickFilterToggle = useCallback((id) => {
+    if (id === 'all') {
+      setActiveFilterIds([]);
+      return;
+    }
+    const exists = activeFilterIds.includes(id);
+    const nextIds = exists
+      ? activeFilterIds.filter((item) => item !== id)
+      : [...activeFilterIds, id];
+    setActiveFilterIds(nextIds);
+  }, [activeFilterIds, setActiveFilterIds]);
+
+  const handleRemoveFilter = useCallback((id) => {
+    setActiveFilterIds(activeFilterIds.filter((item) => item !== id));
+  }, [activeFilterIds, setActiveFilterIds]);
+
+  const handleClearAllFilters = useCallback(() => {
+    setActiveFilterIds([]);
+  }, [setActiveFilterIds]);
+
+  const scrollToResults = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    window.requestAnimationFrame(() => {
+      resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, []);
 
   useEffect(() => {
     setSearchQueryValue((currentQuery) => (currentQuery === urlSearchQuery ? currentQuery : urlSearchQuery));
@@ -403,7 +470,6 @@ export default function ShopPage() {
       timeoutId = setTimeout(startLoadingProducts, 0);
     }
 
-    setQuickFilterId('all');
     setVisibleCount(BATCH_SIZE);
     return () => {
       cancelled = true;
@@ -414,13 +480,16 @@ export default function ShopPage() {
     };
   }, [loadProducts, requestGuard]);
 
-  const activeQuickFilter = QUICK_FILTERS.find((filter) => filter.id === quickFilterId) || null;
+  const activeQuickFilters = useMemo(
+    () => QUICK_FILTERS.filter((filter) => activeFilterIds.includes(filter.id)),
+    [activeFilterIds]
+  );
 
   useEffect(() => {
     if (searchEnrichmentById) return;
-    if (searchQuery.trim().length < 2 && !activeQuickFilter) return;
+    if (searchQuery.trim().length < 2 && activeQuickFilters.length === 0) return;
     loadSearchEnrichment();
-  }, [activeQuickFilter, loadSearchEnrichment, searchEnrichmentById, searchQuery]);
+  }, [activeQuickFilters.length, loadSearchEnrichment, searchEnrichmentById, searchQuery]);
 
   const enrichProduct = useCallback((product) => {
     const localProduct = searchEnrichmentById?.get(String(product.id));
@@ -430,16 +499,26 @@ export default function ShopPage() {
   // Stock is the one filter that always applies.
   const stockedProducts = useMemo(() => products.filter(isProductInStock), [products]);
 
-  const quickFilterQuery = activeQuickFilter?.query || '';
-  const filteredProducts = useMemo(() => {
+  const filteredSearchEntries = useMemo(() => {
     const query = searchQuery.trim();
-    if (!query && !quickFilterQuery) return stockedProducts;
+    if (!query && activeQuickFilters.length === 0) {
+      return stockedProducts.map((product) => ({ product, score: 0 }));
+    }
 
-    return stockedProducts.filter((product) => {
+    const q = query.toLowerCase();
+    return stockedProducts.reduce((matches, product) => {
       const searchableProduct = enrichProduct(product);
 
-      if (quickFilterQuery && !matchesShopSearch(searchableProduct, quickFilterQuery)) return false;
-      if (!query) return true;
+      for (const filter of activeQuickFilters) {
+        if (!matchesShopSearch(searchableProduct, filter.query)) {
+          return matches;
+        }
+      }
+
+      if (!query) {
+        matches.push({ product, score: 0 });
+        return matches;
+      }
 
       const name = [
         searchableProduct.title,
@@ -451,18 +530,46 @@ export default function ShopPage() {
         searchableProduct.careGuide?.siteCategory ||
         ''
       ).toLowerCase();
-      const q = query.toLowerCase();
 
-      return name.includes(q) || category.includes(q) || matchesShopSearch(searchableProduct, query);
-    });
-  }, [enrichProduct, quickFilterQuery, searchQuery, stockedProducts]);
+      if (name.includes(q) || category.includes(q)) {
+        matches.push({ product, score: 0 });
+        return matches;
+      }
 
-  const sortedProducts = useMemo(() => sortProducts(filteredProducts, sortId), [filteredProducts, sortId]);
+      const score = getShopSearchMatchScore(searchableProduct, query);
+      if (score !== null) {
+        matches.push({ product, score });
+      }
+      return matches;
+    }, []);
+  }, [activeQuickFilters, enrichProduct, searchQuery, stockedProducts]);
+
+  const sortedProducts = useMemo(() => {
+    const query = searchQuery.trim();
+    const sortedBase = sortProducts(
+      filteredSearchEntries.map((entry) => entry.product),
+      sortId
+    );
+    if (!query) return sortedBase;
+
+    const scoreById = new Map(
+      filteredSearchEntries.map((entry) => [String(entry.product.id), entry.score])
+    );
+    return sortedBase
+      .map((product, index) => ({
+        product,
+        index,
+        score: scoreById.get(String(product.id)) ?? 0,
+      }))
+      .sort((a, b) => (a.score - b.score) || (a.index - b.index))
+      .map((entry) => entry.product);
+  }, [filteredSearchEntries, searchQuery, sortId]);
 
   const quickFilterOptions = useMemo(() => [
     { id: 'all', label: isCategoryPage ? `All ${selectedCategory}` : 'All plants' },
     ...QUICK_FILTERS.map((filter) => ({ id: filter.id, label: filter.label })),
   ], [isCategoryPage, selectedCategory]);
+  const selectedChipValues = activeFilterIds.length > 0 ? activeFilterIds : ['all'];
 
   // Categories stay reachable from the page itself, not only from the drawer.
   const categoryOptions = useMemo(
@@ -492,7 +599,7 @@ export default function ShopPage() {
   // Reset visible count when the visible set changes.
   useEffect(() => {
     setVisibleCount(BATCH_SIZE);
-  }, [searchQuery, quickFilterId]);
+  }, [searchQuery, urlFiltersParam]);
 
   // Products to actually render (batched)
   const visibleProducts = useMemo(() => sortedProducts.slice(0, visibleCount), [sortedProducts, visibleCount]);
@@ -584,7 +691,15 @@ export default function ShopPage() {
       </section>
 
       {/* Search */}
-      <ShopSearchSection searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+      <ShopSearchSection
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        setSearchQuery={(example) => {
+          setSearchQuery(example);
+          scrollToResults();
+        }}
+        onSubmitSearch={scrollToResults}
+      />
 
       {/* Result line, sort and quick filters */}
       <section className="pt-4">
@@ -621,14 +736,41 @@ export default function ShopPage() {
             className="pr-8 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pr-0"
             ariaLabel="Quick plant filters"
             options={quickFilterOptions}
-            value={quickFilterId}
-            onChange={setQuickFilterId}
+            values={selectedChipValues}
+            onChange={handleQuickFilterToggle}
           />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[var(--bg-primary)] to-transparent md:hidden"
           />
         </div>
+
+        {activeQuickFilters.length > 0 && (
+          <div
+            className="mt-2.5 flex flex-wrap items-center gap-2"
+            aria-label="Applied filters"
+          >
+            {activeQuickFilters.map((filter) => (
+              <button
+                key={filter.id}
+                type="button"
+                onClick={() => handleRemoveFilter(filter.id)}
+                className="chip chip-active gap-1.5"
+                aria-label={`Remove ${filter.label} filter`}
+              >
+                <span>{filter.label}</span>
+                <Icon name="x" className="h-3.5 w-3.5" />
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={handleClearAllFilters}
+              className="chip border-dashed text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              Clear all
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Slim delivery strip (shown once per page) */}
@@ -641,9 +783,9 @@ export default function ShopPage() {
       </div>
 
       {/* Listing */}
-      <section className="pt-4">
+      <section ref={resultsRef} className="scroll-mt-24 pt-4">
         {loading ? (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
             {[...Array(6)].map((_, i) => (
               <div key={i} className="card-soft flex flex-col">
                 <div className="skeleton-shimmer aspect-[4/3] w-full" />
@@ -686,7 +828,10 @@ export default function ShopPage() {
                     <button
                       key={suggestion}
                       type="button"
-                      onClick={() => setSearchQuery(suggestion)}
+                      onClick={() => {
+                        setSearchQuery(suggestion);
+                        scrollToResults();
+                      }}
                       className="chip"
                     >
                       {suggestion}
@@ -707,14 +852,14 @@ export default function ShopPage() {
                 </WhatsAppButton>
               </div>
             </div>
-          ) : activeQuickFilter ? (
+          ) : activeQuickFilters.length > 0 ? (
             <EmptyState
               icon="sliders"
-              title={`Nothing is ${activeQuickFilter.label.toLowerCase()} today`}
-              description="That filter has nothing on the bench right now. Clear it to see the whole list."
+              title="Nothing matches all selected filters"
+              description="Try removing one of your filters or clear them all to see the whole list."
             >
-              <button type="button" onClick={() => setQuickFilterId('all')} className="btn btn-accent !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]">
-                Show everything
+              <button type="button" onClick={handleClearAllFilters} className="btn btn-accent !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]">
+                Clear all
               </button>
             </EmptyState>
           ) : (
@@ -728,7 +873,7 @@ export default function ShopPage() {
           )
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2.5 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
               {visibleProducts.map((product, index) => (
                 <ProductCard
                   key={product.id}

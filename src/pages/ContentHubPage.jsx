@@ -362,11 +362,51 @@ export default function ContentHubPage() {
             ))}
           </div>
         ) : matchedProducts.length > 0 ? (
-          <div className="no-scrollbar -mx-1 flex gap-3 overflow-x-auto px-1 pb-1">
-            {matchedProducts.map((product) => (
-              <ProductTile key={product.id} product={product} />
-            ))}
-          </div>
+          <>
+            <div className="no-scrollbar -mx-1 flex gap-3 overflow-x-auto px-1 pb-1">
+              {matchedProducts.map((product) => (
+                <ProductTile key={product.id} product={product} />
+              ))}
+            </div>
+            <div className="mt-4 overflow-x-auto rounded-[20px] border border-[var(--border-color)] bg-[var(--bg-secondary)]">
+              <table className="w-full min-w-[360px] border-collapse text-left text-[13px] leading-snug">
+                <caption className="border-b border-[var(--border-color)] px-4 py-2.5 text-left text-xs font-semibold text-[var(--text-secondary)]">
+                  Recommended plants with live catalogue prices
+                </caption>
+                <thead className="bg-[var(--bg-tertiary)] text-[12px] font-bold uppercase tracking-[0.05em] text-[var(--text-primary)]">
+                  <tr>
+                    <th scope="col" className="border-b border-[var(--border-color)] px-3.5 py-2.5">Plant #ID</th>
+                    <th scope="col" className="border-b border-[var(--border-color)] px-3.5 py-2.5">Plant</th>
+                    <th scope="col" className="border-b border-[var(--border-color)] px-3.5 py-2.5">Price</th>
+                    <th scope="col" className="border-b border-[var(--border-color)] px-3.5 py-2.5">Link</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-color)] text-[var(--text-secondary)]">
+                  {matchedProducts.map((product) => {
+                    const price = getProductPrice(product);
+                    const title = getStorefrontProductTitle(product);
+                    return (
+                      <tr key={`table-${product.id}`}>
+                        <td className="px-3.5 py-2.5 font-semibold text-[var(--text-primary)]">#{product.id}</td>
+                        <td className="px-3.5 py-2.5 font-semibold text-[var(--text-primary)]">{title}</td>
+                        <td className="px-3.5 py-2.5 whitespace-nowrap font-semibold text-[var(--text-primary)]">
+                          {price !== null ? `₹${price.toLocaleString('en-IN')}` : 'Check price'}
+                        </td>
+                        <td className="px-3.5 py-2.5 whitespace-nowrap">
+                          <Link
+                            to={getProductPath(product)}
+                            className="inline-flex min-h-[44px] items-center font-semibold text-[var(--color-accent-700)] hover:underline dark:text-[var(--color-accent-300)]"
+                          >
+                            View plant
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         ) : (
           <div className="rounded-[24px] bg-[var(--bg-secondary)] px-5 py-4">
             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">

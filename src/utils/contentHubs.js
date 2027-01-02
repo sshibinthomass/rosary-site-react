@@ -3522,7 +3522,7 @@ export function buildContentHubSchemaItems(hub = {}, { baseUrl = PRODUCT_SEO_SIT
 export const GUIDE_TOPICS = Object.freeze([
   { id: 'watering', label: 'Watering', terms: ['water', 'soak'] },
   { id: 'monsoon', label: 'Monsoon', terms: ['monsoon', 'rain', 'humid'] },
-  { id: 'pests', label: 'Pests', terms: ['pest', 'mealybug', 'fungus', 'fungal', 'insect'] },
+  { id: 'pests', label: 'Pests', terms: ['pest', 'mealybug', 'fungus', 'fungal', 'insect', 'root rot', 'rot', 'mould', 'mold', 'disease'] },
   { id: 'beginners', label: 'Beginners', terms: ['beginner', 'low maintenance', 'easy', 'simple'] },
   { id: 'buying', label: 'Buying', terms: ['buy', 'ordering', 'price', 'choos', 'store', 'gift', 'return gift'] },
   {

@@ -259,7 +259,8 @@ export function QuantityStepper({ value, onDecrease, onIncrease, min = 1, size =
         type="button"
         onClick={onDecrease}
         disabled={disabled}
-        aria-label="Decrease quantity"
+        title={disabled && min === 1 ? 'Use Remove to delete this item' : 'Decrease quantity'}
+        aria-label={disabled && min === 1 ? 'Minimum quantity 1. Use Remove to delete this item' : 'Decrease quantity'}
         className={`flex ${button} items-center justify-center rounded-full transition-colors ${disabled ? 'text-[var(--text-muted)]' : 'text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'}`}
       >
         <Icon name="minus" className="h-4 w-4" />

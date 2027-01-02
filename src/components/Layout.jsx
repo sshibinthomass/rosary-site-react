@@ -22,7 +22,7 @@ const HomeIcon = ({ active }) => (
 );
 
 const ShopIcon = ({ active }) => (
-  <Icon name="map-pin" className="w-6 h-6" strokeWidth={active ? 2.6 : 2} />
+  <Icon name="sprout" className="w-6 h-6" strokeWidth={active ? 2.6 : 2} />
 );
 
 const HeartIcon = ({ active }) => (
@@ -307,7 +307,8 @@ const navItems = [
 
 export default function Layout({ children }) {
   const { isAdmin, user } = useAuth();
-  const { cartCount } = useCart();
+  const { cartCount, wishlist } = useCart();
+  const wishlistCount = Array.isArray(wishlist) ? wishlist.length : 0;
   const location = useLocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -320,7 +321,7 @@ export default function Layout({ children }) {
     : item);
   const userNavItems = [
     { path: '/cart', label: 'Cart', Icon: CartIcon, currentCount: cartCount },
-    { path: '/wishlist', label: 'Wishlist', Icon: HeartIcon },
+    { path: '/wishlist', label: 'Wishlist', Icon: HeartIcon, currentCount: wishlistCount },
     { path: '/account', label: accountNavLabel, Icon: UserIcon },
   ];
 
@@ -374,11 +375,11 @@ export default function Layout({ children }) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Standing offer — the first thing a visitor reads */}
+      {/* Standing offer — fixed height prevents layout shift */}
       {!isAdminArea && (
-        <div className="flex items-center justify-center gap-2 bg-[var(--panel-deep)] px-4 py-2.5 text-[var(--panel-deep-text)]">
-          <Icon name="gift" className="h-3.5 w-3.5 text-[var(--color-accent-400)]" strokeWidth={2.6} />
-          <span className="text-xs font-semibold">
+        <div className="flex h-9 shrink-0 items-center justify-center gap-2 overflow-hidden bg-[var(--panel-deep)] px-4 text-[var(--panel-deep-text)]">
+          <Icon name="gift" className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent-400)]" strokeWidth={2.6} />
+          <span className="truncate text-xs font-semibold">
             Free plant on orders over {CURRENCY}{FREE_PLANT_THRESHOLD.toLocaleString('en-IN')}
           </span>
         </div>
@@ -414,6 +415,8 @@ export default function Layout({ children }) {
                 ? location.pathname === '/shop' || location.pathname.startsWith('/category/')
                 : location.pathname === path;
               const isCart = path === '/cart';
+              const isWishlist = path === '/wishlist';
+              const badgeCount = isCart ? cartCount : isWishlist ? wishlistCount : 0;
               const icon = NavIcon({ active: isActive });
               return (
                 <NavLink
@@ -423,9 +426,9 @@ export default function Layout({ children }) {
                 >
                   <div className="relative">
                     {icon}
-                    {isCart && cartCount > 0 && (
+                    {badgeCount > 0 && (
                       <span className="absolute -right-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--color-terracotta)] px-1 text-[11px] font-bold text-[#fff9f0]">
-                        {cartCount > 9 ? '9+' : cartCount}
+                        {badgeCount > 9 ? '9+' : badgeCount}
                       </span>
                     )}
                   </div>
@@ -663,7 +666,7 @@ export default function Layout({ children }) {
               >
                 <div className="relative">
                   {icon}
-                  {isCart && currentCount > 0 && (
+                  {currentCount > 0 && (
                     <span className="absolute -right-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--color-terracotta)] px-1 text-[11px] font-bold text-[#fff9f0]">
                       {currentCount > 9 ? '9+' : currentCount}
                     </span>
@@ -759,27 +762,36 @@ export default function Layout({ children }) {
               })}
 
               {/* Cart sits in the middle as the primary action */}
-              <NavLink to="/cart" aria-label="Cart" className="relative -mt-6">
-                <span className="relative flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-[var(--bg-primary)] bg-[#7a8a5e] text-[#f9f4ed] shadow-[var(--shadow-medium)]">
-                  <Icon name="bag" className="h-6 w-6" />
+              <NavLink to="/cart" aria-label="Cart" className="relative -mt-4 flex flex-col items-center">
+                <span className="relative flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-[var(--bg-primary)] bg-[#7a8a5e] text-[#f9f4ed] shadow-[var(--shadow-medium)]">
+                  <Icon name="bag" className="h-5 w-5" />
                   {cartCount > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full border-2 border-[var(--bg-primary)] bg-[var(--color-terracotta)] px-1 text-[11px] font-bold text-[#fff9f0]">
+                    <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full border-2 border-[var(--bg-primary)] bg-[var(--color-terracotta)] px-1 text-[11px] font-bold text-[#fff9f0]">
                       {cartCount > 9 ? '9+' : cartCount}
                     </span>
                   )}
                 </span>
+                <span className="mt-0.5 text-[11px] font-semibold text-[var(--text-primary)]">Cart</span>
               </NavLink>
 
               {bottomTabs.slice(2).map(({ path, label, Icon: NavIcon }) => {
                 const isActive = location.pathname === path;
                 const tabLabel = path === '/wishlist' ? 'Saved' : path === '/account' ? 'You' : label;
+                const showWishlistBadge = path === '/wishlist' && wishlistCount > 0;
                 return (
                   <NavLink
                     key={path}
                     to={path}
                     className={`flex min-h-[44px] w-[60px] flex-col items-center justify-center gap-0.5 ${isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
                   >
-                    {NavIcon({ active: isActive })}
+                    <span className="relative">
+                      {NavIcon({ active: isActive })}
+                      {showWishlistBadge && (
+                        <span className="absolute -right-2 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--color-terracotta)] px-1 text-[10px] font-bold text-[#fff9f0]">
+                          {wishlistCount > 9 ? '9+' : wishlistCount}
+                        </span>
+                      )}
+                    </span>
                     <span className={`text-[11px] ${isActive ? 'font-bold' : ''}`}>{tabLabel}</span>
                   </NavLink>
                 );

@@ -6,9 +6,11 @@ import { EmptyState } from '../components/storefront';
 import logo from '../assets/logo.png';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../config/constants';
 import { getInstaReviewsExitAction } from '../utils/navResilience';
+import { getNextStoryIndex, getPrevStoryIndex } from '../utils/storyNavigation';
 
 const STORY_DURATION = 5000; // 5 seconds per story
 const UPDATE_INTERVAL = 50; // Update progress every 50ms
+const ADVANCE_GUARD_MS = 180; // Prevent rapid double-advance from touch + click or timer race
 
 function normalizeStoryUrl(entry) {
   const raw = typeof entry === 'string' ? entry.trim() : '';
@@ -28,6 +30,7 @@ export default function InstaReviewsPage() {
   const location = useLocation();
   const hasExitedRef = useRef(false);
   const progressRef = useRef(0);
+  const lastStepAtRef = useRef(0);
 
   const exitStories = useCallback(() => {
     if (hasExitedRef.current) return;
@@ -78,24 +81,31 @@ export default function InstaReviewsPage() {
   }, []);
 
   const nextStory = useCallback(() => {
-    if (currentIndex < images.length - 1) {
-      progressRef.current = 0;
-      setCurrentIndex((prev) => prev + 1);
-      setProgress(0);
-    } else {
-      exitStories();
-    }
-  }, [currentIndex, images.length, exitStories]);
+    const now = Date.now();
+    if (now - lastStepAtRef.current < ADVANCE_GUARD_MS) return;
+    lastStepAtRef.current = now;
+
+    progressRef.current = 0;
+    setProgress(0);
+    setCurrentIndex((prev) => {
+      const next = getNextStoryIndex(prev, images.length);
+      if (next === null) {
+        exitStories();
+        return prev;
+      }
+      return next;
+    });
+  }, [images.length, exitStories]);
 
   const prevStory = useCallback(() => {
+    const now = Date.now();
+    if (now - lastStepAtRef.current < ADVANCE_GUARD_MS) return;
+    lastStepAtRef.current = now;
+
     progressRef.current = 0;
-    if (currentIndex > 0) {
-      setCurrentIndex((prev) => prev - 1);
-      setProgress(0);
-    } else {
-      setProgress(0);
-    }
-  }, [currentIndex]);
+    setProgress(0);
+    setCurrentIndex((prev) => getPrevStoryIndex(prev));
+  }, []);
 
   useEffect(() => {
     if (images.length === 0 || isPaused) return undefined;
@@ -137,6 +147,7 @@ export default function InstaReviewsPage() {
   const handleTouchEnd = () => setIsPaused(false);
 
   const handleTapStory = (event) => {
+    if (event.target.closest('button, a')) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const clickX = event.clientX - rect.left;
     if (clickX < rect.width * 0.3) {
@@ -161,7 +172,7 @@ export default function InstaReviewsPage() {
         <SEO title="Customer Stories" canonicalUrl="https://rosaryplanthouse.com/insta-reviews" noindex />
         <EmptyState
           icon="camera"
-          title="No stories on the bench yet"
+          title="No stories yet"
           description="Customer unboxings live here. Nothing is queued up right now, so come back after the next dispatch."
         >
           <button
@@ -201,12 +212,12 @@ export default function InstaReviewsPage() {
         <button
           type="button"
           onClick={exitStories}
-          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-semibold text-[#f9f4ed] transition-colors hover:bg-white/20"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-semibold text-[#f9f4ed] transition-colors hover:bg-white/20"
         >
           <Icon name="arrow-left" className="h-4 w-4" />
           Back to reviews
         </button>
-        <span className="text-xs font-semibold text-[#f9f4ed]/80">
+        <span className="text-xs font-semibold text-[#f9f4ed]/90">
           Use ← / → keys to browse
         </span>
       </div>
@@ -225,7 +236,7 @@ export default function InstaReviewsPage() {
         </button>
 
         <div
-          className="relative h-full w-full overflow-hidden bg-[#2f3a1f] md:aspect-[9/16] md:h-full md:w-auto md:max-w-[420px] md:rounded-[28px] md:shadow-[var(--shadow-lifted)]"
+          className="relative flex h-full w-full flex-col overflow-hidden bg-[#1b2212] md:aspect-[9/16] md:h-full md:w-auto md:max-w-[420px] md:rounded-[28px] md:shadow-[var(--shadow-lifted)]"
           onMouseDown={handleTouchStart}
           onMouseUp={handleTouchEnd}
           onMouseLeave={handleTouchEnd}
@@ -233,20 +244,8 @@ export default function InstaReviewsPage() {
           onTouchEnd={handleTouchEnd}
           onClick={handleTapStory}
         >
-          {/* Top dark gradient scrim */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-32 bg-gradient-to-b from-black/85 via-black/45 to-transparent"
-          />
-
-          {/* Bottom dark gradient scrim */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-gradient-to-t from-black/80 via-black/35 to-transparent"
-          />
-
           {/* Progress Bars */}
-          <div className="absolute left-0 right-0 top-0 z-20 flex gap-0.5 px-3 pt-3 md:pt-4">
+          <div className="relative z-20 flex shrink-0 gap-0.5 px-3 pt-3 md:pt-4">
             {images.map((_, index) => (
               <div key={index} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/35">
                 <div
@@ -263,8 +262,8 @@ export default function InstaReviewsPage() {
             ))}
           </div>
 
-          {/* Header Overlay */}
-          <div className="absolute left-0 right-0 top-0 z-20 flex items-center justify-between gap-2 px-3 pt-6 md:pt-7">
+          {/* Header Overlay (sits above the image so it never covers captions) */}
+          <div className="relative z-20 flex shrink-0 items-center justify-between gap-2 px-3 py-2.5">
             <div className="flex min-w-0 items-center gap-2">
               <button
                 type="button"
@@ -272,7 +271,7 @@ export default function InstaReviewsPage() {
                   e.stopPropagation();
                   exitStories();
                 }}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-black/55 px-3 text-xs font-semibold text-[#f9f4ed] backdrop-blur-sm transition-colors hover:bg-black/75 md:hidden"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-black/55 px-3 text-xs font-semibold text-[#f9f4ed] transition-colors hover:bg-black/75 md:hidden"
               >
                 <Icon name="arrow-left" className="h-3.5 w-3.5" />
                 Reviews
@@ -284,10 +283,10 @@ export default function InstaReviewsPage() {
                 height="28"
                 className="h-7 w-7 shrink-0 rounded-full bg-[#f9f4ed] object-contain"
               />
-              <span className="truncate text-xs font-bold text-[#f9f4ed] drop-shadow">
+              <span className="truncate text-xs font-bold text-[#f9f4ed]">
                 {INSTAGRAM_HANDLE}
               </span>
-              <span className="shrink-0 rounded-full bg-black/55 px-2.5 py-0.5 text-xs font-semibold text-[#f9f4ed] backdrop-blur-sm">
+              <span className="shrink-0 rounded-full bg-black/55 px-2.5 py-0.5 text-xs font-semibold text-[#f9f4ed]">
                 {currentIndex + 1} / {images.length}
               </span>
             </div>
@@ -298,60 +297,60 @@ export default function InstaReviewsPage() {
                 exitStories();
               }}
               aria-label="Close stories"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black/55 text-[#f9f4ed] backdrop-blur-sm transition-colors hover:bg-black/75"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/55 text-[#f9f4ed] transition-colors hover:bg-black/75"
             >
               <Icon name="x" className="h-5 w-5" />
             </button>
           </div>
 
-          {/* Clickable Previous / Next buttons inside mobile frame */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              prevStory();
-            }}
-            disabled={currentIndex === 0}
-            aria-label="Previous story"
-            className="absolute left-2.5 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-[#f9f4ed] backdrop-blur-sm transition-colors hover:bg-black/75 disabled:opacity-30 md:hidden"
-          >
-            <Icon name="chevron-left" className="h-5 w-5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              nextStory();
-            }}
-            aria-label="Next story"
-            className="absolute right-2.5 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-[#f9f4ed] backdrop-blur-sm transition-colors hover:bg-black/75 md:hidden"
-          >
-            <Icon name="chevron-right" className="h-5 w-5" />
-          </button>
-
-          {/* Cropped frame removes raw Android status & navigation bars */}
-          <div className="h-full w-full overflow-hidden">
+          {/* Story image — object-contain keeps captions uncropped and readable */}
+          <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-1">
             <img
               key={currentIndex}
               src={images[currentIndex]}
               alt={`Customer Instagram review story ${currentIndex + 1} of ${images.length}`}
               width="400"
               height="711"
-              className="h-full w-full scale-[1.14] select-none object-cover object-center"
+              className="max-h-full max-w-full select-none object-contain"
               draggable="false"
             />
+
+            {/* Clickable Previous / Next buttons inside mobile frame */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                prevStory();
+              }}
+              disabled={currentIndex === 0}
+              aria-label="Previous story"
+              className="absolute left-2 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-[#f9f4ed] transition-colors hover:bg-black/80 disabled:opacity-30 md:hidden"
+            >
+              <Icon name="chevron-left" className="h-5 w-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                nextStory();
+              }}
+              aria-label="Next story"
+              className="absolute right-2 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-[#f9f4ed] transition-colors hover:bg-black/80 md:hidden"
+            >
+              <Icon name="chevron-right" className="h-5 w-5" />
+            </button>
           </div>
 
-          {/* Bottom bar */}
-          <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between px-4 pb-4 pt-2 text-xs text-[#f9f4ed]/90">
+          {/* Bottom bar (sits below the image so it never overlaps captions) */}
+          <div className="relative z-20 flex shrink-0 items-center justify-between px-4 py-3 text-xs text-[#f9f4ed]/90">
             <span>Tap or use arrows to browse</span>
             <a
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 font-semibold text-[#f9f4ed] backdrop-blur-sm hover:bg-black/75"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-black/55 px-3.5 py-2 font-semibold text-[#f9f4ed] hover:bg-black/75"
             >
               <Icon name="instagram" className="h-3.5 w-3.5" />
               Instagram

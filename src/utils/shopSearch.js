@@ -423,6 +423,11 @@ function isStrongDirectSunMatch(product) {
   const sunlight = normalizeSearchText(product?.sunlight);
   const lightText = getSunlightText(product);
 
+  // Explicit Medium / Moderate / Low sunlight plants must never appear under Direct sun.
+  if (['medium', 'moderate', 'low'].includes(sunlight)) {
+    return false;
+  }
+
   return (
     sunlight === 'high' ||
     hasAny(lightText, [

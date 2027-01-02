@@ -17,8 +17,13 @@ import ProductCareSignals, {
 } from '../components/ProductCareSignals';
 import ProductRelatedLinks from '../components/ProductRelatedLinks';
 import ProductTrustRows from '../components/ProductTrustRows';
-import { EmptyState, InCartControls, QuantityStepper, RoundButton, StickyBar } from '../components/storefront';
+import PincodeCheckBox from '../components/PincodeCheckBox';
+import Icon from '../components/Icon';
+import { EmptyState, InCartControls, QuantityStepper, RoundButton, StickyBar, WhatsAppButton } from '../components/storefront';
 import { getStorefrontProductTitle } from '../utils/productPresentation';
+import { buildProductHelpMessage, buildWhatsAppLink, MULTILINGUAL_HELP_LINE } from '../utils/nurseryMessages';
+import { SITE_POLICY } from '../utils/sitePolicy';
+import { STORE_REVIEWS_SUMMARY } from '../utils/storeReviews';
 import { trackViewItem } from '../utils/analytics';
 import { resolveProductFetchState } from '../utils/navResilience';
 import {
@@ -60,7 +65,16 @@ export default function ProductPage() {
   const [quantity, setQuantity] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [showStickyBar, setShowStickyBar] = useState(false);
   const touchStartX = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onScroll = () => setShowStickyBar(window.scrollY > 240);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!requestedId) return undefined;
@@ -128,11 +142,12 @@ export default function ProductPage() {
 
   const seoName = product ? getProductDisplayName(product) : '';
   const title = product ? getStorefrontProductTitle(product) : '';
-  const price = product?.salesPrice || product?.price;
+  const priceRaw = Number(product?.salesPrice ?? product?.price);
+  const price = Number.isFinite(priceRaw) && priceRaw > 0 ? priceRaw : 0;
   const originalPrice = product?.originalPrice;
   const inStock = product?.available !== false && (product?.qtyAvailable !== 'NA' || product?.inStock);
   const publicCategory = product ? getProductPublicCategory(product) : 'Plants';
-  const hasDiscount = originalPrice && originalPrice > price;
+  const hasDiscount = originalPrice && originalPrice > price && price > 0;
   const inCart = product ? isInCart(product.id) : false;
   const cartLine = product ? cart.find((item) => item.productId === product.id) : null;
   const cartQuantity = cartLine?.quantity || 1;
@@ -149,6 +164,14 @@ export default function ProductPage() {
     setAddedFeedback(true);
     setTimeout(() => setAddedFeedback(false), 1500);
   }, [product, title, price, quantity, inStock, addToCart]);
+
+  const handleBuyNow = useCallback(async () => {
+    if (!inStock || !product) return;
+    if (!inCart) {
+      await addToCart({ ...product, id: product.id, name: title, price }, quantity);
+    }
+    navigate('/cart', { state: { checkoutStep: 'details' } });
+  }, [product, title, price, quantity, inStock, inCart, addToCart, navigate]);
 
   const handleToggleWishlist = useCallback(async () => {
     if (!product) return;
@@ -218,6 +241,9 @@ export default function ProductPage() {
             <button type="button" onClick={handleRetry} className="btn btn-primary">
               Retry
             </button>
+            <WhatsAppButton href={buildWhatsAppLink(buildProductHelpMessage({ id: requestedId }))} tone="sage">
+              Ask on WhatsApp
+            </WhatsAppButton>
             <Link to="/shop" className="btn btn-secondary">Browse Plants</Link>
           </div>
         </EmptyState>
@@ -390,7 +416,16 @@ export default function ProductPage() {
             {identityLine && (
               <p className="mt-1 text-sm text-[var(--text-secondary)]">{identityLine}</p>
             )}
-            <p className="mt-1 text-xs text-[var(--text-muted)]">{getProductVariantSummary(product)}</p>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">{getProductVariantSummary(product)}</p>
+            {STORE_REVIEWS_SUMMARY.validCount > 0 && (
+              <Link
+                to="/reviews"
+                className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                <Icon name="star" filled className="h-3.5 w-3.5 text-[var(--color-accent-600)] dark:text-[var(--color-accent-400)]" />
+                <span>{STORE_REVIEWS_SUMMARY.badgeLabel}</span>
+              </Link>
+            )}
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <span className="font-display text-[32px] text-[var(--text-primary)]">
@@ -417,10 +452,23 @@ export default function ProductPage() {
 
             <ProductTrustRows className="mt-4" />
 
-            {/* Desktop inline purchase control */}
+            <PincodeCheckBox id={`product-pincode-${product.id}`} className="mt-3" />
+
+            <div className="mt-3 flex flex-wrap items-center gap-3 rounded-[20px] bg-[var(--bg-secondary)] px-4 py-3">
+              <WhatsAppButton
+                href={buildWhatsAppLink(buildProductHelpMessage({ id: product.id, title }))}
+                tone="sage"
+                className="min-h-[44px] px-4 text-sm"
+              >
+                Ask on WhatsApp
+              </WhatsAppButton>
+              <span className="text-xs text-[var(--text-secondary)]">{MULTILINGUAL_HELP_LINE}</span>
+            </div>
+
+            {/* Inline purchase control (mobile primary + desktop buy box) */}
             {inStock && (
-              <div className="mt-6 hidden rounded-[24px] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-5 md:block">
-                <div className="flex items-center gap-3">
+              <div className="mt-5 rounded-[24px] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4 md:mt-6 md:p-5">
+                <div className="flex flex-wrap items-center gap-2.5">
                   {!inCart && (
                     <QuantityStepper
                       value={quantity}
@@ -429,31 +477,49 @@ export default function ProductPage() {
                     />
                   )}
                   {inCart ? (
-                    <InCartControls
-                      className="h-12"
-                      quantity={cartQuantity}
-                      total={cartLineTotal}
-                      onDecrease={() => updateQuantity(product.id, cartQuantity - 1)}
-                      onIncrease={() => updateQuantity(product.id, cartQuantity + 1)}
-                      onRemove={() => removeFromCart(product.id)}
-                      removeLabel={`Remove ${title} from cart`}
-                    />
+                    <>
+                      <InCartControls
+                        className="h-12 flex-1"
+                        quantity={cartQuantity}
+                        total={cartLineTotal}
+                        onDecrease={() => updateQuantity(product.id, cartQuantity - 1)}
+                        onIncrease={() => updateQuantity(product.id, cartQuantity + 1)}
+                        onRemove={() => removeFromCart(product.id)}
+                        removeLabel={`Remove ${title} from cart`}
+                      />
+                      <button
+                        type="button"
+                        onClick={handleBuyNow}
+                        className="btn btn-primary h-12 shrink-0 px-5"
+                      >
+                        Buy now
+                      </button>
+                    </>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={handleAddToCart}
-                      className={`btn h-12 flex-1 ${
-                        addedFeedback
-                          ? 'btn-sage'
-                          : 'btn-primary !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]'
-                      }`}
-                    >
-                      {addedFeedback ? 'Added!' : `Add to cart · ${CURRENCY}${totalPrice}`}
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleAddToCart}
+                        className={`btn h-12 flex-1 ${
+                          addedFeedback
+                            ? 'btn-sage'
+                            : 'btn-primary !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]'
+                        }`}
+                      >
+                        {addedFeedback ? 'Added!' : `Add to cart · ${CURRENCY}${totalPrice}`}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleBuyNow}
+                        className="btn btn-secondary h-12 shrink-0 px-5 font-semibold"
+                      >
+                        Buy now
+                      </button>
+                    </>
                   )}
                 </div>
-                <p className="mt-3 text-xs text-[var(--text-secondary)]">
-                  Packed bare-root from our Coonoor bench &middot; Dispatched Monday &amp; Wednesday.
+                <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {SITE_POLICY.shipping.packaging} {SITE_POLICY.damageSupport.replacement}
                 </p>
               </div>
             )}
@@ -486,8 +552,8 @@ export default function ProductPage() {
       </div>
     </div>
 
-      {inStock && (
-        <StickyBar className="!bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] md:hidden">
+      {inStock && showStickyBar && (
+        <StickyBar className="!bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
           {!inCart && (
             <QuantityStepper
               value={quantity}
@@ -496,27 +562,45 @@ export default function ProductPage() {
             />
           )}
           {inCart ? (
-            <InCartControls
-              className="h-12"
-              quantity={cartQuantity}
-              total={cartLineTotal}
-              onDecrease={() => updateQuantity(product.id, cartQuantity - 1)}
-              onIncrease={() => updateQuantity(product.id, cartQuantity + 1)}
-              onRemove={() => removeFromCart(product.id)}
-              removeLabel={`Remove ${title} from cart`}
-            />
+            <>
+              <InCartControls
+                className="h-12 flex-1"
+                quantity={cartQuantity}
+                total={cartLineTotal}
+                onDecrease={() => updateQuantity(product.id, cartQuantity - 1)}
+                onIncrease={() => updateQuantity(product.id, cartQuantity + 1)}
+                onRemove={() => removeFromCart(product.id)}
+                removeLabel={`Remove ${title} from cart`}
+              />
+              <button
+                type="button"
+                onClick={handleBuyNow}
+                className="btn btn-primary h-12 shrink-0 px-4 text-sm"
+              >
+                Buy now
+              </button>
+            </>
           ) : (
-            <button
-              type="button"
-              onClick={handleAddToCart}
-              className={`btn h-12 flex-1 ${
-                addedFeedback
-                  ? 'btn-sage'
-                  : 'btn-primary !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]'
-              }`}
-            >
-              {addedFeedback ? 'Added!' : `Add to cart · ${CURRENCY}${totalPrice}`}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                className={`btn h-12 flex-1 ${
+                  addedFeedback
+                    ? 'btn-sage'
+                    : 'btn-primary !bg-[#9e5324] hover:!bg-[#85441c] dark:!bg-[var(--color-terracotta)]'
+                }`}
+              >
+                {addedFeedback ? 'Added!' : `Add · ${CURRENCY}${totalPrice}`}
+              </button>
+              <button
+                type="button"
+                onClick={handleBuyNow}
+                className="btn btn-secondary h-12 shrink-0 px-4 text-sm font-semibold"
+              >
+                Buy now
+              </button>
+            </>
           )}
         </StickyBar>
       )}

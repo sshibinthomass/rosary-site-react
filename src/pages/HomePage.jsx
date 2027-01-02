@@ -7,6 +7,7 @@ import { CATEGORIES, CURRENCY } from '../config/constants';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import reviewsData from '../data/reviews.json' with { type: 'json' };
+import { STORE_REVIEWS_SUMMARY } from '../utils/storeReviews';
 import { SPOT_ENTRIES } from '../utils/careInference';
 import { resolveImageUrl } from '../utils/imageCompressor';
 import { getStorefrontProductTitle } from '../utils/productPresentation';
@@ -262,18 +263,20 @@ function BenchTile({ product, index }) {
               type="button"
               onClick={handleRemove}
               aria-label={`Remove ${name} from cart`}
-              className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[var(--color-sage-200)] text-[var(--color-sage-800)] transition-colors hover:text-[var(--color-accent-700)]"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full bg-[var(--color-sage-200)] px-3 text-xs font-bold text-[var(--color-sage-800)] transition-colors hover:text-[var(--color-accent-700)]"
             >
-              <Icon name="x" className="h-[17px] w-[17px]" />
+              <Icon name="x" className="h-4 w-4" />
+              <span>Remove</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={handleAdd}
               aria-label={`Add ${name} to cart`}
-              className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[#9e5324] text-[#f5ead8] transition-opacity hover:opacity-90 dark:bg-[var(--color-terracotta)] dark:text-[#201e1d]"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full bg-[#9e5324] px-3.5 text-xs font-bold text-[#f5ead8] transition-opacity hover:opacity-90 dark:bg-[var(--color-terracotta)] dark:text-[#201e1d]"
             >
-              <Icon name="plus" className="h-[17px] w-[17px]" />
+              <Icon name="plus" className="h-4 w-4" />
+              <span>Add</span>
             </button>
           )}
         </div>
@@ -299,6 +302,7 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [benchProducts, setBenchProducts] = useState([]);
   const [benchLoading, setBenchLoading] = useState(true);
+  const [activeReviewIndex, setActiveReviewIndex] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [typewriterHint, setTypewriterHint] = useState({ index: 0, charCount: 0, deleting: false });
 
@@ -583,9 +587,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* New on the bench */}
+      {/* New arrivals */}
       <section aria-labelledby="home-bench">
-        <SectionHeading title="New on the bench" action="See all" actionTo="/shop" />
+        <SectionHeading title="New arrivals" action="See all" actionTo="/shop" />
         {benchLoading ? (
           <div className="mt-4 grid grid-cols-2 gap-3">
             {[0, 1, 2, 3, 4, 5].map((slot) => (
@@ -660,52 +664,59 @@ export default function HomePage() {
       {/* Reviews */}
       <section aria-labelledby="home-reviews">
         <SectionHeading
-          title="40+ reviews, 5 stars"
+          title={`${STORE_REVIEWS_SUMMARY.totalCount} reviews, ${STORE_REVIEWS_SUMMARY.formattedAverage} stars`}
           description="What Our Customers Say"
           action="Read all"
           actionTo="/reviews"
         />
-        <div
-          className="-mx-4 mt-4 overflow-hidden sm:mx-0"
-          style={{
-            maskImage: 'linear-gradient(to right, transparent, black 28px, black calc(100% - 28px), transparent)',
-            WebkitMaskImage: 'linear-gradient(to right, transparent, black 28px, black calc(100% - 28px), transparent)',
-          }}
-        >
-          <div className="rph-rail gap-3">
-            {featuredReviews.map((review, index) => (
-              <article
-                key={`${review.author}-a-${index}`}
-                className="w-[306px] shrink-0 rounded-[28px] bg-[var(--bg-secondary)] px-5 py-5"
-              >
-                <p className="mb-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
-                  {reviewEyebrow(review.text)}
-                </p>
-                <p className="font-display text-[19px] leading-[1.28] text-[var(--text-primary)]">
-                  &ldquo;{shortReview(review.text)}&rdquo;
-                </p>
-                <p className="mt-3.5 text-[13px] font-semibold text-[var(--text-secondary)]">
-                  {review.author} &middot; {review.rating}/5
-                </p>
-              </article>
-            ))}
-            {featuredReviews.map((review, index) => (
-              <article
-                key={`${review.author}-b-${index}`}
-                aria-hidden="true"
-                className="w-[306px] shrink-0 rounded-[28px] bg-[var(--bg-secondary)] px-5 py-5"
-              >
-                <p className="mb-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
-                  {reviewEyebrow(review.text)}
-                </p>
-                <p className="font-display text-[19px] leading-[1.28] text-[var(--text-primary)]">
-                  &ldquo;{shortReview(review.text)}&rdquo;
-                </p>
-                <p className="mt-3.5 text-[13px] font-semibold text-[var(--text-secondary)]">
-                  {review.author} &middot; {review.rating}/5
-                </p>
-              </article>
-            ))}
+        <div className="mt-4">
+          <div className="relative overflow-hidden">
+            <article className="rounded-[28px] bg-[var(--bg-secondary)] px-5 py-5">
+              <p className="mb-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+                {reviewEyebrow(featuredReviews[activeReviewIndex]?.text)}
+              </p>
+              <p className="font-display text-[19px] leading-[1.28] text-[var(--text-primary)]">
+                &ldquo;{shortReview(featuredReviews[activeReviewIndex]?.text, 220)}&rdquo;
+              </p>
+              <p className="mt-3.5 text-[13px] font-semibold text-[var(--text-secondary)]">
+                {featuredReviews[activeReviewIndex]?.author} &middot; {featuredReviews[activeReviewIndex]?.rating}/5
+              </p>
+            </article>
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveReviewIndex((prev) => (prev - 1 + featuredReviews.length) % featuredReviews.length)}
+              aria-label="Previous review"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-tertiary)]"
+            >
+              <Icon name="chevron-left" className="h-5 w-5" />
+            </button>
+            <div className="flex items-center gap-2" role="tablist" aria-label="Featured reviews">
+              {featuredReviews.map((review, index) => (
+                <button
+                  key={`${review.author}-${index}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={index === activeReviewIndex}
+                  aria-label={`Show review ${index + 1} of ${featuredReviews.length}`}
+                  onClick={() => setActiveReviewIndex(index)}
+                  className={`h-2.5 rounded-full transition-all ${
+                    index === activeReviewIndex
+                      ? 'w-6 bg-[var(--color-terracotta)]'
+                      : 'w-2.5 bg-[var(--text-muted)]/45 hover:bg-[var(--text-muted)]'
+                  }`}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveReviewIndex((prev) => (prev + 1) % featuredReviews.length)}
+              aria-label="Next review"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-tertiary)]"
+            >
+              <Icon name="chevron-right" className="h-5 w-5" />
+            </button>
           </div>
         </div>
 

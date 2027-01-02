@@ -7,6 +7,7 @@ import { resolveImageUrl } from '../utils/imageCompressor';
 import { getStorefrontProductTitle } from '../utils/productPresentation';
 import { getProductDisplayName, getProductPath } from '../utils/productSeo';
 import { buildRestockAlertMessage, buildWhatsAppLink } from '../utils/nurseryMessages';
+import { STORE_REVIEWS_SUMMARY } from '../utils/storeReviews';
 import Icon from './Icon';
 import { InCartControls, QuantityStepper } from './storefront';
 
@@ -31,10 +32,13 @@ const ProductCard = memo(function ProductCard({ product, index }) {
   const name = getStorefrontProductTitle(product);
   const productPath = getProductPath(product);
   const productLinkState = { backgroundLocation: location, product };
-  const price = product.salesPrice || product.price;
-  const originalPrice = product.originalPrice;
+  const priceRaw = Number(product.salesPrice ?? product.price);
+  const price = Number.isFinite(priceRaw) && priceRaw > 0 ? priceRaw : null;
+  const originalPriceRaw = Number(product.originalPrice);
+  const originalPrice = Number.isFinite(originalPriceRaw) && originalPriceRaw > 0 ? originalPriceRaw : null;
   const inStock = product.available !== false && (product.qtyAvailable !== 'NA' || product.inStock);
-  const hasDiscount = originalPrice && originalPrice > price;
+  const hasDiscount = originalPrice !== null && price !== null && originalPrice > price;
+  const sizeLabel = product.size || product.careGuide?.potSize || '';
 
   const handleAddToCart = async (e) => {
     e.stopPropagation();
@@ -150,8 +154,8 @@ const ProductCard = memo(function ProductCard({ product, index }) {
         {/* Identity and price */}
         <div className="flex flex-col gap-1.5 md:flex-row md:items-start md:justify-between md:gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] leading-snug text-[var(--text-secondary)] md:hidden">
-              {[`Plant #${plantId}`, product.size, 'Bare-root no pot'].filter(Boolean).join(' · ')}
+            <p className="text-[12px] leading-snug text-[var(--text-secondary)] md:hidden">
+              {[`Plant #${plantId}`, sizeLabel, 'Bare-root no pot'].filter(Boolean).join(' · ')}
             </p>
             <Link
               to={productPath}
@@ -161,17 +165,23 @@ const ProductCard = memo(function ProductCard({ product, index }) {
               {name}
             </Link>
             <p className="mt-1 hidden text-[13px] text-[var(--text-secondary)] md:block">
-              {[`Plant #${plantId}`, product.size, 'Bare-root, no pot'].filter(Boolean).join(' · ')}
+              {[`Plant #${plantId}`, sizeLabel, 'Bare-root, no pot'].filter(Boolean).join(' · ')}
             </p>
+            {STORE_REVIEWS_SUMMARY.validCount > 0 && (
+              <p className="mt-1 flex items-center gap-1 text-[12px] leading-tight text-[var(--text-secondary)]" aria-label={`Store rating ${STORE_REVIEWS_SUMMARY.badgeLabel}`}>
+                <Icon name="star" filled className="h-3 w-3 shrink-0 text-[var(--color-accent-600)] dark:text-[var(--color-accent-400)]" />
+                <span>{STORE_REVIEWS_SUMMARY.badgeLabel}</span>
+              </p>
+            )}
           </div>
           <span className="flex shrink-0 items-center gap-1.5 md:gap-2">
             {hasDiscount && (
               <span className="text-[12px] text-[var(--text-secondary)] line-through md:text-[13px]">
-                {CURRENCY}{originalPrice?.toLocaleString('en-IN')}
+                {CURRENCY}{originalPrice.toLocaleString('en-IN')}
               </span>
             )}
             <span className="rounded-full bg-[var(--color-terracotta)] px-2.5 py-1 font-display text-[14px] text-[#f5ead8] dark:text-[#201e1d] md:px-3.5 md:py-1.5 md:text-[17px]">
-              {CURRENCY}{price?.toLocaleString('en-IN')}
+              {price !== null ? `${CURRENCY}${price.toLocaleString('en-IN')}` : 'Ask price'}
             </span>
           </span>
         </div>

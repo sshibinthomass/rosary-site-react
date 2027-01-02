@@ -8,7 +8,7 @@ import { openExternalUrl, reserveExternalUrlWindow } from '../utils/externalNavi
 import { buildWhatsAppUrlForOrder } from '../utils/orderWhatsApp';
 import { getUserProfile, saveUserProfile, lookupPincode } from '../services/userService';
 import { getOrdersByUserId, getOrderUrl } from '../services/orderService';
-import { getProductById } from '../services/productService';
+import { getLatestProducts, getProductById } from '../services/productService';
 import { getLimitedById } from '../services/limitedService';
 import { validatePromoCode } from '../services/promoService';
 import { useSettings } from '../context/SettingsContext';
@@ -16,6 +16,7 @@ import {
   CURRENCY,
   DELIVERY_NOTE_PAYMENT,
   DELIVERY_RANGE_LABEL,
+  DELIVERY_STRIP_TEXT,
   FREE_PLANT_THRESHOLD,
   INSTAGRAM_URL,
   NURSERY_HOURS,
@@ -25,6 +26,11 @@ import {
 import { CATALOG_REFRESH_EVENT } from '../utils/catalogRefresh';
 import { normalizeCheckoutPincode } from '../utils/checkoutLocation';
 import {
+  buildCartHelpMessage,
+  buildWhatsAppLink,
+  MULTILINGUAL_HELP_LINE,
+} from '../utils/nurseryMessages';
+import {
   clearCheckoutDraft,
   isPopupCancelledByUser,
   loadCheckoutDraft,
@@ -32,8 +38,10 @@ import {
 } from '../utils/cartAuthHelpers';
 import { trackBeginCheckout, trackPurchase } from '../utils/analytics';
 import { getStorefrontProductTitle, getVerifiedStoredItemName } from '../utils/productPresentation';
+import { getProductPath } from '../utils/productSeo';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import ProductModal from '../components/ProductModal';
+import PincodeCheckBox from '../components/PincodeCheckBox';
 import SEO from '../components/SEO';
 import Icon, { GoogleMark } from '../components/Icon';
 import {
@@ -44,6 +52,7 @@ import {
   PageBar,
   QuantityStepper,
   StickyBar,
+  WhatsAppButton,
 } from '../components/storefront';
 
 const DISPATCH_DAYS = { 1: 'Monday', 3: 'Wednesday' };
@@ -67,6 +76,68 @@ function readWhatsAppMessageText(whatsappUrl) {
   } catch {
     return '';
   }
+}
+
+function EmptyCartSuggestions({ onAdd }) {
+  const [picks, setPicks] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    getLatestProducts(4)
+      .then((items) => {
+        if (!active) return;
+        const stocked = (Array.isArray(items) ? items : []).filter(
+          (p) => p && p.available !== false && (p.qtyAvailable !== 'NA' || p.inStock)
+        );
+        setPicks(stocked.slice(0, 4));
+      })
+      .catch(() => {
+        if (active) setPicks([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (picks.length === 0) return null;
+
+  return (
+    <section className="mx-auto mt-8 max-w-3xl">
+      <h2 className="mb-3 font-display text-xl text-[var(--text-primary)]">In-stock picks to start with</h2>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {picks.map((product) => {
+          const title = getStorefrontProductTitle(product);
+          const price = Number(product.salesPrice ?? product.price) || 0;
+          const img = resolveImageUrl(
+            Array.isArray(product.imageUrls) && product.imageUrls.length ? product.imageUrls[0] : product.imageUrl
+          ) || '/placeholder-plant.jpg';
+          return (
+            <div key={product.id} className="flex flex-col overflow-hidden rounded-[20px] border border-[var(--border-color)] bg-[var(--bg-secondary)]">
+              <Link to={getProductPath(product)} className="block">
+                <img src={img} alt={title} className="washed aspect-[4/3] w-full object-cover" loading="lazy" />
+              </Link>
+              <div className="flex flex-1 flex-col gap-1 p-2.5">
+                <p className="text-[12px] text-[var(--text-secondary)]">Plant #{product.id}</p>
+                <Link to={getProductPath(product)} className="line-clamp-2 font-display text-sm leading-tight text-[var(--text-primary)]">
+                  {title}
+                </Link>
+                <p className="text-[13px] font-bold text-[var(--text-primary)]">
+                  {CURRENCY}{price.toLocaleString('en-IN')}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onAdd({ ...product, id: product.id, name: title, price }, 1)}
+                  className="mt-auto inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-[var(--color-terracotta)] px-3 text-xs font-semibold text-[#fff9f0] transition-opacity hover:opacity-90 dark:text-[#201e1d]"
+                >
+                  Add to cart
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
 
 export default function CartPage() {
@@ -741,19 +812,24 @@ export default function CartPage() {
 
   if (cart.length === 0) {
     return (
-      <div className="animate-fade-in">
+      <div className="animate-fade-in pb-16">
         <SEO title="Your Cart" description="Review items in your cart and proceed to checkout. Shop plants from Rosary Plant House." noindex />
         <PageBar title="Your cart" fallbackTo="/shop" />
         {pendingOrdersPanel}
         <EmptyState
           icon="bag"
           title="Your cart is empty"
-          description="Nothing on the bench yet. Pick a few plants and they will wait here for you."
+          description="Pick a few plants and they will wait here for you."
         >
           <Link to="/shop" className="btn btn-primary">
-            Browse the bench
+            Browse all plants
           </Link>
         </EmptyState>
+        <div className="mx-auto mt-6 max-w-xl rounded-[24px] border border-[var(--border-color)] bg-[var(--bg-secondary)] px-4 py-3.5 text-center text-[13px] leading-relaxed text-[var(--text-secondary)]">
+          <p className="font-semibold text-[var(--text-primary)]">{DELIVERY_STRIP_TEXT}</p>
+          <p className="mt-1">{DELIVERY_NOTE_PAYMENT}</p>
+        </div>
+        <EmptyCartSuggestions onAdd={addToCart} />
       </div>
     );
   }
@@ -1585,6 +1661,19 @@ export default function CartPage() {
             Plants ship bare-root, no pot unless the listing says so. Delivery is charged at cost and we
             tell you the amount on WhatsApp before you pay.
           </p>
+
+          <PincodeCheckBox id="cart-pincode-check" className="mt-4" />
+
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-[20px] bg-[var(--bg-secondary)] px-4 py-3">
+            <WhatsAppButton
+              href={buildWhatsAppLink(buildCartHelpMessage({ itemCount: plantCount }))}
+              tone="sage"
+              className="min-h-[44px] px-4 text-sm"
+            >
+              Ask on WhatsApp
+            </WhatsAppButton>
+            <span className="text-xs text-[var(--text-secondary)]">{MULTILINGUAL_HELP_LINE}</span>
+          </div>
         </aside>
       </div>
 

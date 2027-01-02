@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import SEO from '../components/SEO';
 import Icon from '../components/Icon';
 import {
@@ -99,8 +99,27 @@ function GuideRow({ entry }) {
 }
 
 export default function GuidesPage() {
-  const [query, setQuery] = useState('');
-  const [topic, setTopic] = useState('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get('q') || '';
+  const topic = searchParams.get('topic') || 'all';
+
+  const setQuery = (nextQuery) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (nextQuery) next.set('q', nextQuery);
+      else next.delete('q');
+      return next;
+    }, { replace: true });
+  };
+
+  const setTopic = (nextTopic) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (nextTopic && nextTopic !== 'all') next.set('topic', nextTopic);
+      else next.delete('topic');
+      return next;
+    }, { replace: false });
+  };
 
   const trimmedQuery = query.trim().toLowerCase();
   const isFiltered = trimmedQuery !== '' || topic !== 'all';

@@ -23,7 +23,7 @@ export default function NotFoundPage() {
       >
         <div className="flex flex-wrap justify-center gap-2.5">
           <Link to="/shop" className="btn btn-primary">
-            Browse the bench
+            Browse all plants
           </Link>
           <Link to="/" className="btn btn-secondary">
             Go home

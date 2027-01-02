@@ -48,3 +48,27 @@ export function buildContactTopicMessage(topic) {
     ? `Hello Rosary Plant House, I have a question about ${label.toLowerCase()}.`
     : 'Hello Rosary Plant House, I have a question.';
 }
+
+/** Product page WhatsApp help cue. */
+export function buildProductHelpMessage({ id, title } = {}) {
+  const name = String(title ?? '').trim();
+  if (name && id) {
+    return `Hello Rosary Plant House, could you help me with ${name} (Plant #${id})?`;
+  }
+  if (name) {
+    return `Hello Rosary Plant House, could you help me with ${name}?`;
+  }
+  return 'Hello Rosary Plant House, could you help me choose a plant?';
+}
+
+/** Cart page WhatsApp help cue. */
+export function buildCartHelpMessage({ itemCount = 0 } = {}) {
+  if (itemCount > 0) {
+    const label = itemCount === 1 ? '1 plant' : `${itemCount} plants`;
+    return `Hello Rosary Plant House, I have ${label} in my cart and have a quick question before ordering.`;
+  }
+  return 'Hello Rosary Plant House, I have a quick question before ordering.';
+}
+
+/** Safe English multilingual support line (verified accurate, no unverified scripts). */
+export const MULTILINGUAL_HELP_LINE = 'Malayalam / Tamil / Kannada help on WhatsApp';

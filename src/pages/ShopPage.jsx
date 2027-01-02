@@ -210,6 +210,7 @@ export default function ShopPage() {
   const { cart, cartCount, cartTotal } = useCart();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   const urlSearchQuery = searchParams.get('q') || '';
   const urlFiltersParam = searchParams.get('filters') || '';
@@ -315,6 +316,9 @@ export default function ShopPage() {
     if (shouldShowShopSkeleton({ hasDisplayedProducts: hasDisplayedForCategory, silent })) {
       setLoading(true);
     }
+    if (!silent) {
+      setLoadError(false);
+    }
 
     try {
       if (selectedCategory === 'Limited') {
@@ -323,6 +327,7 @@ export default function ShopPage() {
         if (!requestGuard.isCurrent(requestId)) return;
         loadedCategoryRef.current = selectedCategory;
         setProducts(normalizeLimitedCatalogItems(limited));
+        setLoadError(false);
         return;
       }
 
@@ -336,6 +341,7 @@ export default function ShopPage() {
         if (!requestGuard.isCurrent(requestId)) return;
         loadedCategoryRef.current = selectedCategory;
         setProducts(categoryProducts || []);
+        setLoadError(false);
         return;
       }
 
@@ -343,6 +349,8 @@ export default function ShopPage() {
       let limitedItems = null;
       let normalSettled = false;
       let limitedSettled = false;
+      let normalFailed = false;
+      let limitedFailed = false;
 
       // Start both fetches concurrently and attach the limited handler first so
       // when both hit cache they resolve into a single state update, while a
@@ -361,10 +369,12 @@ export default function ShopPage() {
                 limitedProducts: limitedItems,
               })
             );
+            setLoadError(false);
           }
         })
         .catch((error) => {
           limitedSettled = true;
+          limitedFailed = true;
           console.warn('Error loading limited plants:', error);
         });
 
@@ -383,10 +393,12 @@ export default function ShopPage() {
               preservePreviousLimited: hasDisplayedForCategory,
             })
           );
+          setLoadError(false);
           setLoading(false);
         })
         .catch((error) => {
           normalSettled = true;
+          normalFailed = true;
           console.error('Error loading products:', error);
         });
 
@@ -396,9 +408,15 @@ export default function ShopPage() {
       if (!Array.isArray(normalItems) && Array.isArray(limitedItems) && !hasDisplayedForCategory) {
         loadedCategoryRef.current = selectedCategory;
         setProducts(limitedItems);
+        setLoadError(false);
+      } else if (normalFailed && limitedFailed && !hasDisplayedForCategory) {
+        setLoadError(true);
       }
     } catch (error) {
       console.error('Error loading products:', error);
+      if (requestGuard.isCurrent(requestId) && !hasDisplayedForCategory) {
+        setLoadError(true);
+      }
     } finally {
       if (requestGuard.isCurrent(requestId)) {
         setLoading(false);
@@ -705,7 +723,11 @@ export default function ShopPage() {
       <section className="pt-4">
         <div className="flex items-center justify-between gap-3">
           <span className="text-[13px] text-[var(--text-secondary)]">
-            {loading ? 'Counting the bench…' : `${sortedProducts.length} plants in stock`}
+            {loading
+              ? 'Loading plants…'
+              : loadError
+                ? 'Could not load catalogue'
+                : `${sortedProducts.length} plants in stock`}
           </span>
           <div className="relative shrink-0">
             <Icon
@@ -807,6 +829,25 @@ export default function ShopPage() {
               </div>
             ))}
           </div>
+        ) : loadError ? (
+          <EmptyState
+            icon="alert"
+            title="Could not load plants right now"
+            description="We had trouble reaching our nursery catalogue. Check your connection and try again."
+          >
+            <div className="flex flex-wrap justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => loadProducts({ silent: false, forceRevalidate: true })}
+                className="btn btn-primary"
+              >
+                Retry
+              </button>
+              <WhatsAppButton href={buildWhatsAppLink(buildPlantAdviceMessage())} tone="sage">
+                Ask on WhatsApp
+              </WhatsAppButton>
+            </div>
+          </EmptyState>
         ) : sortedProducts.length === 0 ? (
           searchQuery.trim() ? (
             /* No results dead end */
@@ -913,7 +954,7 @@ export default function ShopPage() {
               Order above {CURRENCY}{FREE_PLANT_THRESHOLD} and we add a complimentary plant. Post a story from a previous order and tag us for another.
             </p>
             <p className="mt-3 text-[13px] text-[var(--panel-deep-muted)]">
-              No Pot included until mentioned
+              No pot included unless mentioned
             </p>
           </div>
 

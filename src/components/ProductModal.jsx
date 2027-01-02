@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { CURRENCY } from '../config/constants';
 import { getProductGalleryImages } from '../utils/productViews';
 import { getStorefrontProductTitle } from '../utils/productPresentation';
 import { getProductRelatedSeoLinks } from '../utils/contentHubs';
+import { buildProductHelpMessage, buildWhatsAppLink, MULTILINGUAL_HELP_LINE } from '../utils/nurseryMessages';
+import { SITE_POLICY } from '../utils/sitePolicy';
+import { STORE_REVIEWS_SUMMARY } from '../utils/storeReviews';
 import { useSettings } from '../context/SettingsContext';
+import Icon from './Icon';
+import PincodeCheckBox from './PincodeCheckBox';
 import SEO from './SEO';
 import PlantViewThumbnails from './PlantViewThumbnails';
 import ProductCareSignals, {
@@ -15,7 +20,7 @@ import ProductCareSignals, {
 } from './ProductCareSignals';
 import ProductCareDetails from './ProductCareDetails';
 import ProductTrustRows from './ProductTrustRows';
-import { InCartControls, QuantityStepper, RoundButton } from './storefront';
+import { InCartControls, QuantityStepper, RoundButton, WhatsAppButton } from './storefront';
 import { useCart } from '../context/CartContext';
 import {
   buildBreadcrumbStructuredData,
@@ -26,6 +31,7 @@ import {
   getProductMetaTitle,
   getProductPublicCategory,
   getProductRobots,
+  getProductVariantSummary,
 } from '../utils/productSeo';
 
 export default function ProductModal({
@@ -41,6 +47,7 @@ export default function ProductModal({
   const modalRef = useRef(null);
   const detailsRef = useRef(null);
   const touchStartX = useRef(null);
+  const navigate = useNavigate();
   const [quantity, setQuantity] = useState(1);
   const { settings } = useSettings();
   const { cart, removeFromCart, updateQuantity } = useCart();
@@ -49,10 +56,11 @@ export default function ProductModal({
 
   const seoName = product?.title || product?.commonName;
   const title = getStorefrontProductTitle(product);
-  const price = product?.salesPrice || product?.price;
+  const priceRaw = Number(product?.salesPrice ?? product?.price);
+  const price = Number.isFinite(priceRaw) && priceRaw > 0 ? priceRaw : 0;
   const originalPrice = product?.originalPrice;
   const inStock = product?.available !== false && (product?.qtyAvailable !== 'NA' || product?.inStock);
-  const hasDiscount = originalPrice && originalPrice > price;
+  const hasDiscount = originalPrice && originalPrice > price && price > 0;
   const plantId = product?.id;
 
   // Reset quantity when product changes
@@ -121,6 +129,15 @@ export default function ProductModal({
     onAddToCart({ ...product, id: product.id, name: title, price }, quantity);
     setAddedFeedback(true);
     setTimeout(() => setAddedFeedback(false), 1500);
+  };
+
+  const handleBuyNow = async () => {
+    if (!inStock) return;
+    if (!inCart) {
+      await onAddToCart({ ...product, id: product.id, name: title, price }, quantity);
+    }
+    onClose?.();
+    navigate('/cart', { state: { checkoutStep: 'details' } });
   };
 
   const totalPrice = (price * quantity).toLocaleString('en-IN');
@@ -255,6 +272,17 @@ export default function ProductModal({
             {identityLine && (
               <p className="mt-1 text-sm text-[var(--text-secondary)]">{identityLine}</p>
             )}
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">{getProductVariantSummary(product)}</p>
+            {STORE_REVIEWS_SUMMARY.validCount > 0 && (
+              <Link
+                to="/reviews"
+                onClick={onClose}
+                className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                <Icon name="star" filled className="h-3.5 w-3.5 text-[var(--color-accent-600)] dark:text-[var(--color-accent-400)]" />
+                <span>{STORE_REVIEWS_SUMMARY.badgeLabel}</span>
+              </Link>
+            )}
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <span className="font-display text-[30px] text-[var(--text-primary)]">
@@ -281,6 +309,19 @@ export default function ProductModal({
 
             <ProductTrustRows className="mt-4" />
 
+            <PincodeCheckBox id={`modal-pincode-${plantId}`} className="mt-3" />
+
+            <div className="mt-3 flex flex-wrap items-center gap-3 rounded-[20px] bg-[var(--bg-secondary)] px-4 py-3">
+              <WhatsAppButton
+                href={buildWhatsAppLink(buildProductHelpMessage({ id: plantId, title }))}
+                tone="sage"
+                className="min-h-[44px] px-4 text-sm"
+              >
+                Ask on WhatsApp
+              </WhatsAppButton>
+              <span className="text-xs text-[var(--text-secondary)]">{MULTILINGUAL_HELP_LINE}</span>
+            </div>
+
             <div className="mt-7 flex flex-col gap-7">
               {!inStock && <SoldOutPanel product={product} title={title} />}
 
@@ -299,7 +340,7 @@ export default function ProductModal({
         {/* Buy bar */}
         {inStock && (
           <div className="glass z-20 shrink-0 border-t border-[var(--border-color)] px-4 py-3 safe-bottom">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               {!inCart && (
                 <QuantityStepper
                   value={quantity}
@@ -308,25 +349,46 @@ export default function ProductModal({
                 />
               )}
               {inCart ? (
-                <InCartControls
-                  className="h-12"
-                  quantity={cartQuantity}
-                  total={cartLineTotal}
-                  onDecrease={() => updateQuantity(plantId, cartQuantity - 1)}
-                  onIncrease={() => updateQuantity(plantId, cartQuantity + 1)}
-                  onRemove={() => removeFromCart(plantId)}
-                  removeLabel={`Remove ${title} from cart`}
-                />
+                <>
+                  <InCartControls
+                    className="h-12 flex-1"
+                    quantity={cartQuantity}
+                    total={cartLineTotal}
+                    onDecrease={() => updateQuantity(plantId, cartQuantity - 1)}
+                    onIncrease={() => updateQuantity(plantId, cartQuantity + 1)}
+                    onRemove={() => removeFromCart(plantId)}
+                    removeLabel={`Remove ${title} from cart`}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleBuyNow}
+                    className="btn btn-primary h-12 shrink-0 px-4 text-sm"
+                  >
+                    Buy now
+                  </button>
+                </>
               ) : (
-                <button
-                  type="button"
-                  onClick={handleAddToCart}
-                  className={`btn h-12 flex-1 ${addedFeedback ? 'btn-sage' : 'btn-primary'}`}
-                >
-                  {addedFeedback ? 'Added!' : `Add to cart · ${CURRENCY}${totalPrice}`}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={handleAddToCart}
+                    className={`btn h-12 flex-1 px-3 text-sm ${addedFeedback ? 'btn-sage' : 'btn-primary'}`}
+                  >
+                    {addedFeedback ? 'Added!' : `Add · ${CURRENCY}${totalPrice}`}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleBuyNow}
+                    className="btn btn-secondary h-12 shrink-0 px-4 text-sm font-semibold"
+                  >
+                    Buy now
+                  </button>
+                </>
               )}
             </div>
+            <p className="mt-1.5 text-center text-[12px] text-[var(--text-secondary)]">
+              {SITE_POLICY.shipping.packaging} Damage? Report delivery day or next day for replacement/refund.
+            </p>
           </div>
         )}
       </div>

@@ -305,7 +305,7 @@ export default function WishlistPage() {
               to="/shop"
               className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--color-terracotta)] px-6 font-display text-base text-[#f5ead8] dark:text-[#201e1d]"
             >
-              Browse the bench
+              Browse all plants
             </Link>
           </EmptyState>
 

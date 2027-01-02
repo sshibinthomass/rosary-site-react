@@ -32,6 +32,16 @@ function loadWishlistService() {
 // LocalStorage keys
 const LOCAL_CART_KEY = 'rosary_guest_cart';
 const LOCAL_WISHLIST_KEY = 'rosary_guest_wishlist';
+export const CART_ITEM_ADDED_EVENT = 'rph:cart-item-added';
+
+function notifyCartItemAdded(product) {
+  if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return;
+  try {
+    window.dispatchEvent(new CustomEvent(CART_ITEM_ADDED_EVENT, { detail: { productId: product?.id } }));
+  } catch {
+    // Ignore CustomEvent failures in restricted environments.
+  }
+}
 
 // Helper functions for localStorage (read-only normalization; stored docs unchanged)
 const getLocalCart = () => {
@@ -480,6 +490,7 @@ export function CartProvider({ children }) {
         });
         trackAddToCart({ ...productData, price: reconciledPrice }, quantity);
         success(`${productData.name} added to cart!`);
+        notifyCartItemAdded(productData);
       } catch (error) {
         console.error('Error adding to cart:', error);
         throw error;
@@ -502,6 +513,7 @@ export function CartProvider({ children }) {
       });
       trackAddToCart(productData, quantity);
       success(`${productData.name} added to cart!`);
+      notifyCartItemAdded(productData);
     }
   }, [isSessionCurrent, success]);
 

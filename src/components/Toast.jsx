@@ -22,7 +22,7 @@ export default function Toast() {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed left-1/2 top-4 z-[100] flex w-[min(92vw,26rem)] -translate-x-1/2 flex-col gap-2 sm:left-auto sm:right-4 sm:translate-x-0">
+    <div className="fixed bottom-[calc(9.25rem+env(safe-area-inset-bottom,0px))] left-1/2 z-[100] flex w-[min(92vw,26rem)] -translate-x-1/2 flex-col gap-2 md:bottom-24 md:left-auto md:right-6 md:translate-x-0">
       {toasts.map((toast) => {
         const tone = TOAST_TONES[toast.type] || TOAST_TONES.info;
 

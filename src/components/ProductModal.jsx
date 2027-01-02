@@ -14,6 +14,7 @@ import ProductCareSignals, {
   SoldOutPanel,
 } from './ProductCareSignals';
 import ProductCareDetails from './ProductCareDetails';
+import ProductTrustRows from './ProductTrustRows';
 import { InCartControls, QuantityStepper, RoundButton } from './storefront';
 import { useCart } from '../context/CartContext';
 import {
@@ -231,15 +232,22 @@ export default function ProductModal({
           {/* Body sheet */}
           <div className="relative -mt-7 rounded-t-[28px] bg-[var(--bg-primary)] px-5 pb-6 pt-6">
 
-            {category && (
-              <Link
-                to={`/category/${encodeURIComponent(category)}`}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-sage-100)] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--color-sage-800)]"
-              >
-                {category}
-                {careGuide.subcategory ? ` · ${careGuide.subcategory}` : ''}
-              </Link>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {category && (
+                <Link
+                  to={`/category/${encodeURIComponent(category)}`}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-sage-100)] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--color-sage-800)]"
+                >
+                  {category}
+                  {careGuide.subcategory ? ` · ${careGuide.subcategory}` : ''}
+                </Link>
+              )}
+              {plantId && (
+                <span className="inline-flex items-center rounded-full bg-[var(--bg-tertiary)] px-3 py-1.5 text-[11px] font-bold text-[var(--text-secondary)]">
+                  Plant #{plantId}
+                </span>
+              )}
+            </div>
 
             <h2 className="mt-3.5 font-display text-[27px] leading-tight text-[var(--text-primary)]">
               {title}
@@ -270,6 +278,8 @@ export default function ProductModal({
                 Back on the bench
               </span>
             )}
+
+            <ProductTrustRows className="mt-4" />
 
             <div className="mt-7 flex flex-col gap-7">
               {!inStock && <SoldOutPanel product={product} title={title} />}

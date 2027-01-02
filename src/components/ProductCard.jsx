@@ -10,12 +10,6 @@ import { buildRestockAlertMessage, buildWhatsAppLink } from '../utils/nurseryMes
 import Icon from './Icon';
 import { InCartControls, QuantityStepper } from './storefront';
 
-const CARE_TILES = [
-  { key: 'watering', label: 'Water', icon: 'droplet', tone: 'text-[var(--color-sage-700)] dark:text-[var(--color-sage-300)]', fallback: 'Med' },
-  { key: 'sunlight', label: 'Sun', icon: 'sun', tone: 'text-[var(--color-accent-700)] dark:text-[var(--color-accent-300)]', fallback: 'Med' },
-  { key: 'transit', label: 'Ship', icon: 'package', tone: 'text-[var(--text-secondary)]', fallback: 'Safe' },
-];
-
 const ProductCard = memo(function ProductCard({ product, index }) {
   const location = useLocation();
   const [quantity, setQuantity] = useState(1);
@@ -164,7 +158,7 @@ const ProductCard = memo(function ProductCard({ product, index }) {
               {name}
             </Link>
             <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-              {category} &middot; #{plantId}
+              {[`Plant #${plantId}`, product.size, 'Bare-root, no pot'].filter(Boolean).join(' · ')}
             </p>
           </div>
           <span className="flex shrink-0 items-center gap-2">
@@ -177,23 +171,6 @@ const ProductCard = memo(function ProductCard({ product, index }) {
               {CURRENCY}{price?.toLocaleString('en-IN')}
             </span>
           </span>
-        </div>
-
-        {/* Care signals */}
-        <div className="flex gap-2">
-          {CARE_TILES.map((tile) => (
-            <div
-              key={tile.key}
-              className="flex flex-1 items-center gap-2.5 rounded-2xl bg-[var(--bg-secondary)] px-2.5 py-2.5"
-            >
-              <Icon name={tile.icon} className={`h-[15px] w-[15px] shrink-0 ${tile.tone}`} />
-              <span className="min-w-0">
-                <span data-label={tile.label} className="tile-val block text-[13px] font-bold leading-tight text-[var(--text-primary)]">
-                  {product[tile.key] || tile.fallback}
-                </span>
-              </span>
-            </div>
-          ))}
         </div>
 
         {/* Purchase controls */}

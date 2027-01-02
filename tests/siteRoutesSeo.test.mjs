@@ -162,7 +162,7 @@ test('homepage owns broad social proof while shop stays product-first', () => {
   assert.match(homeSource, /actionTo="\/reviews"/);
 
   assert.match(shopSource, /Shop live plants/);
-  assert.match(shopSource, /Search plants by name or category/);
+  assert.match(shopSource, /aria-label="Search plants"/);
   assert.doesNotMatch(shopSource, /Safe Packaging/);
   assert.doesNotMatch(shopSource, /Transit Replacement/);
   assert.doesNotMatch(shopSource, /Ships Mon & Wed/);

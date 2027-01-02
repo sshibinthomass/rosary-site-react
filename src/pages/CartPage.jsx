@@ -14,6 +14,8 @@ import { validatePromoCode } from '../services/promoService';
 import { useSettings } from '../context/SettingsContext';
 import {
   CURRENCY,
+  DELIVERY_NOTE_PAYMENT,
+  DELIVERY_RANGE_LABEL,
   FREE_PLANT_THRESHOLD,
   INSTAGRAM_URL,
   NURSERY_HOURS,
@@ -860,6 +862,68 @@ export default function CartPage() {
 
   const showSavedAddressCard = Boolean(user && savedProfile && !editingAddress);
 
+  const checkoutOrderSummaryCard = (
+    <div className="rounded-[28px] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-5">
+      <div className="space-y-2 border-b border-[var(--border-color)] pb-3">
+        {inStockItems.map((item) => {
+          const itemTitle = getVerifiedStoredItemName(item) || getStorefrontProductTitle(item);
+          const itemQty = item.quantity || 1;
+          const itemLineTotal = (item.price || 0) * itemQty;
+          return (
+            <div key={item.productId} className="flex items-start justify-between gap-3 text-[13px]">
+              <span className="min-w-0 flex-1 text-[var(--text-primary)]">
+                <span className="font-semibold">{itemTitle}</span>
+                <span className="ml-1.5 text-[var(--text-secondary)]">
+                  Plant #{item.productId} &times; {itemQty}
+                </span>
+              </span>
+              <span className="shrink-0 font-semibold text-[var(--text-primary)]">
+                {CURRENCY}{itemLineTotal.toLocaleString('en-IN')}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="flex items-baseline justify-between gap-4 pt-3 text-sm">
+        <span className="text-[var(--text-secondary)]">
+          Plants total ({plantCount} {plantCount === 1 ? 'plant' : 'plants'})
+        </span>
+        <span className="font-bold text-[var(--text-primary)]">
+          {CURRENCY}{inStockTotal.toLocaleString('en-IN')}
+        </span>
+      </div>
+
+      {promoInfo && (
+        <div className="flex items-baseline justify-between gap-4 pt-2 text-sm text-[var(--color-sage-800)]">
+          <span>Discount ({promoInfo.code})</span>
+          <span className="font-bold">
+            −{CURRENCY}{promoInfo.discount.toLocaleString('en-IN')}
+          </span>
+        </div>
+      )}
+
+      <div className="flex items-start justify-between gap-4 py-2.5 text-[13px]">
+        <span className="text-[var(--text-secondary)]">Delivery</span>
+        <span className="text-right font-medium text-[var(--text-primary)]">
+          {DELIVERY_RANGE_LABEL}
+          <br />
+          <span className="font-normal text-[var(--text-secondary)]">confirmed on WhatsApp</span>
+        </span>
+      </div>
+
+      <div className="flex items-baseline justify-between gap-4 border-t border-[var(--border-color)] pt-3">
+        <span className="font-display text-[17px] text-[var(--text-primary)]">Pay later</span>
+        <span className="font-display text-[20px] text-[var(--text-primary)]">
+          {CURRENCY}{plantsTotal.toLocaleString('en-IN')} + delivery
+        </span>
+      </div>
+      <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+        {DELIVERY_NOTE_PAYMENT}
+      </p>
+    </div>
+  );
+
   const fieldLabel = 'mb-1.5 block text-xs font-bold uppercase tracking-[0.07em] text-[var(--text-secondary)]';
   const pillField = 'w-full rounded-full border border-[var(--border-color)] bg-[var(--bg-tertiary)] px-[18px] text-base md:text-sm text-[var(--text-primary)] outline-none transition-colors min-h-11 placeholder:text-[var(--text-muted)] focus:border-[var(--color-terracotta)] disabled:cursor-not-allowed disabled:border-transparent disabled:bg-[var(--bg-sunken)] disabled:text-[var(--text-muted)]';
   const readOnlyField = 'w-full rounded-full bg-[var(--bg-sunken)] px-3.5 text-base md:text-[13px] text-[var(--text-primary)] outline-none min-h-11';
@@ -948,20 +1012,7 @@ export default function CartPage() {
             for this pincode comes on WhatsApp with your stock confirmation.
           </p>
 
-          <div className="rounded-[28px] bg-[var(--bg-secondary)] p-5">
-            <div className="flex items-baseline justify-between gap-4">
-              <span className="text-sm text-[var(--text-secondary)]">{plantCount} {plantCount === 1 ? 'plant' : 'plants'}</span>
-              <span className="text-sm font-bold text-[var(--text-primary)]">
-                {CURRENCY}{inStockTotal.toLocaleString('en-IN')}
-              </span>
-            </div>
-            <div className="mt-3 flex items-baseline justify-between gap-4">
-              <span className="font-display text-[17px] text-[var(--text-primary)]">Plants total</span>
-              <span className="font-display text-[22px] text-[var(--text-primary)]">
-                {CURRENCY}{plantsTotal.toLocaleString('en-IN')}
-              </span>
-            </div>
-          </div>
+          {checkoutOrderSummaryCard}
 
           <ListRow
             icon="list"
@@ -972,6 +1023,8 @@ export default function CartPage() {
         </div>
       ) : (
         <div className="flex flex-col gap-3.5">
+          {checkoutOrderSummaryCard}
+
           {!user && (
             <div className="flex items-center gap-3 rounded-[24px] bg-[var(--color-sage-200)] px-4 py-3.5">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-secondary)] text-[var(--color-sage-700)]">
@@ -1161,7 +1214,7 @@ export default function CartPage() {
           ) : (
             <Icon name="whatsapp" filled className="h-[19px] w-[19px]" />
           )}
-          {isSaving ? 'Opening WhatsApp…' : 'Send this order on WhatsApp'}
+          {isSaving ? 'Opening WhatsApp…' : `Send order on WhatsApp · ${CURRENCY}${plantsTotal.toLocaleString('en-IN')} + delivery`}
         </button>
       </div>
 
@@ -1177,7 +1230,7 @@ export default function CartPage() {
           ) : (
             <Icon name="whatsapp" filled className="h-[19px] w-[19px]" />
           )}
-          {isSaving ? 'Opening WhatsApp…' : 'Send this order on WhatsApp'}
+          {isSaving ? 'Opening WhatsApp…' : `Send order on WhatsApp · ${CURRENCY}${plantsTotal.toLocaleString('en-IN')} + delivery`}
         </button>
       </StickyBar>
     </div>
@@ -1246,7 +1299,7 @@ export default function CartPage() {
                         {getVerifiedStoredItemName(item) || getStorefrontProductTitle(item)}
                       </p>
                       <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                        Out of stock – cannot be ordered
+                        Plant #{item.productId} &middot; Out of stock – cannot be ordered
                       </p>
                     </div>
                     <button
@@ -1290,7 +1343,7 @@ export default function CartPage() {
                     {getVerifiedStoredItemName(item) || getStorefrontProductTitle(item)}
                   </p>
                   <p className="mt-1 truncate text-xs text-[var(--text-secondary)]">
-                    {[item.category, `#${item.productId}`, `${CURRENCY}${(item.price || 0).toLocaleString('en-IN')} each`]
+                    {[`Plant #${item.productId}`, item.category, `${CURRENCY}${(item.price || 0).toLocaleString('en-IN')} each`]
                       .filter(Boolean)
                       .join(' · ')}
                   </p>
@@ -1407,19 +1460,25 @@ export default function CartPage() {
               </div>
             )}
 
-            <div className="flex justify-between gap-4 py-2.5">
-              <span className="text-sm text-[var(--text-secondary)]">Delivery charge</span>
-              <span className="text-right text-[13px] text-[var(--text-secondary)]">
-                We tell you on WhatsApp<br />before you pay
+            <div className="flex items-start justify-between gap-4 py-2.5">
+              <span className="text-sm text-[var(--text-secondary)]">Delivery</span>
+              <span className="text-right text-[13px] font-medium text-[var(--text-primary)]">
+                {DELIVERY_RANGE_LABEL}
+                <br />
+                <span className="font-normal text-[var(--text-secondary)]">(confirmed on WhatsApp)</span>
               </span>
             </div>
 
-            <div className="flex items-baseline justify-between gap-4">
-              <span className="font-display text-lg text-[var(--text-primary)]">Plants total</span>
-              <span className="font-display text-2xl text-[var(--text-primary)]">
-                {CURRENCY}{plantsTotal.toLocaleString('en-IN')}
+            <div className="flex items-baseline justify-between gap-4 border-t border-[var(--border-color)] pt-3">
+              <span className="font-display text-lg text-[var(--text-primary)]">Pay later</span>
+              <span className="font-display text-[21px] text-[var(--text-primary)]">
+                {CURRENCY}{plantsTotal.toLocaleString('en-IN')} + delivery
               </span>
             </div>
+
+            <p className="mt-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {DELIVERY_NOTE_PAYMENT}
+            </p>
 
             <div className="mt-5 hidden md:block">
               <button

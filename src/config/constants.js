@@ -59,6 +59,11 @@ export const PLACE_OPTIONS = ['Top', 'Down', 'Both'];
 // Complimentary plant threshold shown in the announcement bar and cart progress
 export const FREE_PLANT_THRESHOLD = 1000;
 
+// Shared delivery & payment copy (Batch 1 trust fixes)
+export const DELIVERY_RANGE_LABEL = '₹60–₹200 total for up to 12 plants';
+export const DELIVERY_STRIP_TEXT = 'Delivery ₹60–₹200 total for up to 12 plants · confirmed on WhatsApp before you pay.';
+export const DELIVERY_NOTE_PAYMENT = 'No COD · UPI/netbanking after confirmation · nothing is charged now';
+
 // Nursery contact details surfaced in the storefront chrome
 export const NURSERY_PHONE_DISPLAY = '+91 79040 50237';
 export const NURSERY_PHONE_TEL = '+917904050237';

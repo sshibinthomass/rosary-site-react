@@ -49,7 +49,7 @@
 
   /* Font */
   --font-family-sans: 'Figtree', system-ui, sans-serif;
-  --font-family-display: 'Caprasimo', Georgia, serif;
+  --font-family-display: Georgia, 'Times New Roman', serif;
 
   /* Shadows tuned to the warm ground */
   --shadow-soft: 0 1px 2px rgba(46, 43, 37, 0.14);
@@ -186,14 +186,12 @@ h1, h2, h3, h4 {
   padding-top: env(safe-area-inset-top, 0);
 }
 
-/* Glass Effect */
+/* Opaque sticky surface (solid background, no bleed-through) */
 .glass {
-  background: rgba(245, 234, 216, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--bg-primary);
 }
 .dark .glass {
-  background: rgba(27, 25, 23, 0.94);
+  background: var(--bg-primary);
 }
 
 /* Photographs sit back into the warm page instead of on top of it. */

@@ -33,7 +33,7 @@ const POLICY_CARDS = [
       { label: 'Courier', value: SITE_POLICY.shipping.courier },
       {
         label: 'Charge',
-        value: `${SITE_POLICY.shipping.deliveryCharge} Typically ₹60–₹150 depending on location & parcel weight.`,
+        value: `${SITE_POLICY.shipping.deliveryCharge} Typically ₹60–₹200 total for up to 12 plants depending on location & parcel weight.`,
       },
       { label: 'Service area', value: SITE_POLICY.shipping.serviceArea },
     ],
@@ -117,8 +117,14 @@ const POLICY_CARDS = [
 
 function PolicyCard({ id, anchorId, eyebrow, title, rows }) {
   return (
-    <section id={id} className="rounded-[28px] bg-[var(--bg-secondary)] p-5">
-      {anchorId && <span id={anchorId} className="block" aria-hidden="true" />}
+    <section id={id} className="relative scroll-mt-24 rounded-[28px] bg-[var(--bg-secondary)] p-5">
+      {anchorId && (
+        <span
+          id={anchorId}
+          className="pointer-events-none absolute -top-24 left-0 block h-px w-px"
+          aria-hidden="true"
+        />
+      )}
       <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.11em] text-[var(--color-accent-700)] dark:text-[var(--color-accent-300)]">
         {eyebrow}
       </p>

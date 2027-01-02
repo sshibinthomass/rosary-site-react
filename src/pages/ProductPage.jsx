@@ -16,6 +16,7 @@ import ProductCareSignals, {
   SoldOutPanel,
 } from '../components/ProductCareSignals';
 import ProductRelatedLinks from '../components/ProductRelatedLinks';
+import ProductTrustRows from '../components/ProductTrustRows';
 import { EmptyState, InCartControls, QuantityStepper, RoundButton, StickyBar } from '../components/storefront';
 import { getStorefrontProductTitle } from '../utils/productPresentation';
 import { trackViewItem } from '../utils/analytics';
@@ -370,13 +371,18 @@ export default function ProductPage() {
 
           {/* Primary details & desktop buy box */}
           <div className="relative -mt-7 rounded-t-[28px] bg-[var(--bg-primary)] px-5 pt-6 md:col-span-6 md:mt-0 md:rounded-none md:bg-transparent md:px-0 md:pt-1">
-            <Link
-              to={`/category/${encodeURIComponent(publicCategory)}`}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-sage-100)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--color-sage-800)]"
-            >
-              {publicCategory}
-              {careGuide.subcategory ? ` · ${careGuide.subcategory}` : ''}
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                to={`/category/${encodeURIComponent(publicCategory)}`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-sage-100)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[var(--color-sage-800)]"
+              >
+                {publicCategory}
+                {careGuide.subcategory ? ` · ${careGuide.subcategory}` : ''}
+              </Link>
+              <span className="inline-flex items-center rounded-full bg-[var(--bg-tertiary)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)]">
+                Plant #{product.id}
+              </span>
+            </div>
 
             <h1 className="mt-3.5 font-display text-[30px] leading-tight text-[var(--text-primary)] md:text-[34px]">
               {title}
@@ -408,6 +414,8 @@ export default function ProductPage() {
                 Back on the bench
               </span>
             )}
+
+            <ProductTrustRows className="mt-4" />
 
             {/* Desktop inline purchase control */}
             {inStock && (

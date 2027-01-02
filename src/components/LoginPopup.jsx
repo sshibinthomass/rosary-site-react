@@ -2,24 +2,28 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { CART_ITEM_ADDED_EVENT } from '../context/CartContext';
 import Icon, { GoogleMark } from './Icon';
 import logo from '../assets/logo.png';
 
 /** The desktop sheet is wide enough to show where the plants come from. */
 const LOGIN_IMAGE = '/home/hero-natural-nursery-1200.webp';
-const ENGAGEMENT_DELAY_MS = 45000;
-const DISMISS_STORAGE_KEY = 'rph_login_popup_dismissed_at';
-const DISMISS_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const SESSION_SEEN_KEY = 'rph_login_popup_session_seen';
 const FOCUSABLE_SELECTOR = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-function wasRecentlyDismissed() {
+function wasSeenThisSession() {
   try {
-    const raw = window.localStorage.getItem(DISMISS_STORAGE_KEY);
-    if (!raw) return false;
-    const dismissedAt = Number(raw);
-    return Number.isFinite(dismissedAt) && (Date.now() - dismissedAt) < DISMISS_TTL_MS;
+    return window.sessionStorage.getItem(SESSION_SEEN_KEY) === '1';
   } catch {
     return false;
+  }
+}
+
+function markSeenThisSession() {
+  try {
+    window.sessionStorage.setItem(SESSION_SEEN_KEY, '1');
+  } catch {
+    // Ignore storage failures in restricted browsing contexts.
   }
 }
 
@@ -27,47 +31,29 @@ export default function LoginPopup() {
   const { user, loading, signInWithGoogle } = useAuth();
   const { success, error } = useToast();
   const { pathname } = useLocation();
-  const [waited, setWaited] = useState(false);
-  const [engaged, setEngaged] = useState(false);
-  const [dismissed, setDismissed] = useState(() => wasRecentlyDismissed());
+  const [triggered, setTriggered] = useState(false);
+  const [dismissed, setDismissed] = useState(() => wasSeenThisSession());
   const [signingIn, setSigningIn] = useState(false);
-  const initialPathnameRef = useRef(pathname);
   const dialogRef = useRef(null);
 
   useEffect(() => {
-    if (dismissed) return undefined;
-    const timer = setTimeout(() => setWaited(true), ENGAGEMENT_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [dismissed]);
+    if (dismissed || user || loading) return undefined;
 
-  useEffect(() => {
-    if (pathname !== initialPathnameRef.current) {
-      setEngaged(true);
-    }
-  }, [pathname]);
-
-  useEffect(() => {
-    if (engaged || dismissed) return undefined;
-
-    const handleScroll = () => {
-      if (window.scrollY > 120) {
-        setEngaged(true);
-      }
+    const handleCartAdded = () => {
+      if (wasSeenThisSession()) return;
+      markSeenThisSession();
+      setTriggered(true);
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [engaged, dismissed]);
+    window.addEventListener(CART_ITEM_ADDED_EVENT, handleCartAdded);
+    return () => window.removeEventListener(CART_ITEM_ADDED_EVENT, handleCartAdded);
+  }, [dismissed, user, loading]);
 
-  const visible = waited && engaged && !dismissed && !loading && !user && !pathname.startsWith('/order/');
+  const visible = triggered && !dismissed && !loading && !user && !pathname.startsWith('/order/');
 
   const handleClose = useCallback(() => {
     setDismissed(true);
-    try {
-      window.localStorage.setItem(DISMISS_STORAGE_KEY, String(Date.now()));
-    } catch {
-      // Ignore storage failures in restricted browsing contexts.
-    }
+    markSeenThisSession();
   }, []);
 
   useEffect(() => {
@@ -217,9 +203,9 @@ export default function LoginPopup() {
           <button
             type="button"
             onClick={handleClose}
-            className="mt-3.5 w-full text-center text-[13px] font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] md:mt-4"
+            className="mt-3 flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--panel-deep)] px-5 text-[15px] font-semibold text-[var(--panel-deep-text)] transition-opacity hover:opacity-90"
           >
-            Not now, I&rsquo;ll browse as a guest
+            Continue as guest &rarr;
           </button>
         </div>
       </div>

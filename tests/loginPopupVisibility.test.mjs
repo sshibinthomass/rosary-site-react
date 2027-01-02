@@ -10,28 +10,28 @@ const loginPopupSource = fs.readFileSync(
   'utf8'
 );
 
-test('dismissing the sign-in sheet persists in localStorage for 30 days', () => {
-  assert.match(loginPopupSource, /const DISMISS_STORAGE_KEY = 'rph_login_popup_dismissed_at';/);
-  assert.match(loginPopupSource, /const DISMISS_TTL_MS = 30 \* 24 \* 60 \* 60 \* 1000;/);
-  assert.match(loginPopupSource, /window\.localStorage\.getItem\(DISMISS_STORAGE_KEY\)/);
-  assert.match(loginPopupSource, /window\.localStorage\.setItem\(DISMISS_STORAGE_KEY, String\(Date\.now\(\)\)\)/);
+test('dismissing the sign-in sheet persists in sessionStorage for the current session', () => {
+  assert.match(loginPopupSource, /const SESSION_SEEN_KEY = 'rph_login_popup_session_seen';/);
+  assert.match(loginPopupSource, /window\.sessionStorage\.getItem\(SESSION_SEEN_KEY\)/);
+  assert.match(loginPopupSource, /window\.sessionStorage\.setItem\(SESSION_SEEN_KEY, '1'\)/);
 });
 
-test('sign-in sheet is gated behind 45s+ delay and real engagement (scroll or navigation)', () => {
-  assert.match(loginPopupSource, /const ENGAGEMENT_DELAY_MS = 45000;/);
-  assert.match(loginPopupSource, /setTimeout\(\(\) => setWaited\(true\), ENGAGEMENT_DELAY_MS\)/);
-  assert.match(loginPopupSource, /pathname !== initialPathnameRef\.current/);
-  assert.match(loginPopupSource, /window\.scrollY > 120/);
-  assert.doesNotMatch(loginPopupSource, /setTimeout\(\(\) => setWaited\(true\), 4000\)/);
+test('sign-in sheet is triggered only after adding a plant to cart (no timer or scroll gate)', () => {
+  assert.match(loginPopupSource, /CART_ITEM_ADDED_EVENT/);
+  assert.match(loginPopupSource, /window\.addEventListener\(CART_ITEM_ADDED_EVENT, handleCartAdded\)/);
+  assert.doesNotMatch(loginPopupSource, /ENGAGEMENT_DELAY_MS/);
+  assert.doesNotMatch(loginPopupSource, /setTimeout\(/);
+  assert.doesNotMatch(loginPopupSource, /window\.scrollY/);
 });
 
 test('the sheet stays out of the way once dismissed, signed in, or on order pages', () => {
   assert.match(loginPopupSource, /const handleClose = useCallback\(\(\) => \{[\s\S]*?setDismissed\(true\);/);
   assert.match(
     loginPopupSource,
-    /const visible = waited && engaged && !dismissed && !loading && !user && !pathname\.startsWith\('\/order\/'\);/
+    /const visible = triggered && !dismissed && !loading && !user && !pathname\.startsWith\('\/order\/'\);/
   );
   assert.match(loginPopupSource, /if \(!visible\) return null;/);
+  assert.match(loginPopupSource, /Continue as guest/);
 });
 
 test('the desktop sheet is a centred two-column card with dialog accessibility and focus trap', () => {

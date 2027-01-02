@@ -385,7 +385,7 @@ export default function Layout({ children }) {
       )}
 
       {/* Header */}
-      <header className="sticky top-0 z-50 glass">
+      <header className="sticky top-0 z-50 border-b border-[var(--border-color)] glass">
         <div className="mx-auto flex h-[60px] max-w-7xl items-center justify-between gap-2 px-4">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             {/* Hamburger Menu */}
@@ -739,7 +739,7 @@ export default function Layout({ children }) {
 
       {/* Bottom Navigation (Mobile Only, hidden on product pages to avoid StickyBar collision) */}
       {!location.pathname.startsWith('/plant/') && (
-        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-[var(--border-color)] bg-[#faf6ef]/95 backdrop-blur-md dark:bg-[#1b1917]/95 safe-bottom">
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-[var(--border-color)] bg-[#faf6ef] dark:bg-[#1b1917] safe-bottom">
           <div className="mx-auto max-w-lg px-4">
             <div className="flex h-16 items-center justify-between">
               {bottomTabs.slice(0, 2).map(({ path, label, Icon: NavIcon }) => {

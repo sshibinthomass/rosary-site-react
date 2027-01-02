@@ -4,7 +4,7 @@ import ProductCard from '../components/ProductCard';
 import SEO from '../components/SEO';
 import Icon from '../components/Icon';
 import { ChipRail, EmptyState, PhotoBanner, StickyBar, WhatsAppButton } from '../components/storefront';
-import { CATEGORIES, CURRENCY, FREE_PLANT_THRESHOLD } from '../config/constants';
+import { CATEGORIES, CURRENCY, DELIVERY_STRIP_TEXT, FREE_PLANT_THRESHOLD } from '../config/constants';
 import { useCart } from '../context/CartContext';
 import { CATALOG_REFRESH_EVENT } from '../utils/catalogRefresh';
 import { buildPlantAdviceMessage, buildWhatsAppLink } from '../utils/nurseryMessages';
@@ -27,13 +27,7 @@ const SMART_SEARCH_EXAMPLES = Object.freeze([
   'cactus',
   'under 60',
 ]);
-const SEARCH_PLACEHOLDER = 'Search plants by name, category, care need, or budget...';
-const TYPEWRITER_HINT_DELAYS = Object.freeze({
-  type: 80,
-  hold: 1000,
-  delete: 40,
-  next: 240,
-});
+const SEARCH_PLACEHOLDER = 'Search plants — e.g. Jade';
 const SHOP_CATEGORY_BACKGROUNDS = Object.freeze({
   'All': '/shop/category-backgrounds/all.jpg',
   'Limited': '/shop/category-backgrounds/limited.jpg',
@@ -143,70 +137,6 @@ function sortProducts(products, sortId) {
 }
 
 const ShopSearchSection = memo(function ShopSearchSection({ searchQuery, setSearchQuery }) {
-  const [typewriterHint, setTypewriterHint] = useState({ index: 0, charCount: 0, deleting: false });
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
-  const activeTypewriterExample = SMART_SEARCH_EXAMPLES[typewriterHint.index] || SMART_SEARCH_EXAMPLES[0];
-  const animatedSearchPlaceholder = searchQuery.trim()
-    ? SEARCH_PLACEHOLDER
-    : prefersReducedMotion
-      ? `Try ${SMART_SEARCH_EXAMPLES[0]}`
-      : `Try ${activeTypewriterExample.slice(0, typewriterHint.charCount)}|`;
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
-
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updateMotionPreference = () => setPrefersReducedMotion(motionQuery.matches);
-    updateMotionPreference();
-
-    if (typeof motionQuery.addEventListener === 'function') {
-      motionQuery.addEventListener('change', updateMotionPreference);
-      return () => motionQuery.removeEventListener('change', updateMotionPreference);
-    }
-
-    motionQuery.addListener(updateMotionPreference);
-    return () => motionQuery.removeListener(updateMotionPreference);
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || prefersReducedMotion || searchQuery.trim()) return undefined;
-
-    const delay = typewriterHint.deleting
-      ? typewriterHint.charCount === 0
-        ? TYPEWRITER_HINT_DELAYS.next
-        : TYPEWRITER_HINT_DELAYS.delete
-      : typewriterHint.charCount >= activeTypewriterExample.length
-        ? TYPEWRITER_HINT_DELAYS.hold
-        : TYPEWRITER_HINT_DELAYS.type;
-
-    const timeoutId = window.setTimeout(() => {
-      setTypewriterHint((previousHint) => {
-        const previousExample = SMART_SEARCH_EXAMPLES[previousHint.index] || SMART_SEARCH_EXAMPLES[0];
-
-        if (!previousHint.deleting && previousHint.charCount < previousExample.length) {
-          return { ...previousHint, charCount: previousHint.charCount + 1 };
-        }
-
-        if (!previousHint.deleting) {
-          return { ...previousHint, deleting: true };
-        }
-
-        if (previousHint.charCount > 0) {
-          return { ...previousHint, charCount: previousHint.charCount - 1 };
-        }
-
-        return {
-          index: (previousHint.index + 1) % SMART_SEARCH_EXAMPLES.length,
-          charCount: 0,
-          deleting: false,
-        };
-      });
-    }, delay);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [activeTypewriterExample.length, prefersReducedMotion, searchQuery, typewriterHint]);
-
   return (
     <section className="pt-5">
       <div className="relative flex items-center">
@@ -215,8 +145,8 @@ const ShopSearchSection = memo(function ShopSearchSection({ searchQuery, setSear
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={animatedSearchPlaceholder}
-          aria-label="Search plants by name or category, care need, or budget"
+          placeholder={SEARCH_PLACEHOLDER}
+          aria-label="Search plants"
           className="input h-12 pl-11 pr-12 text-base md:text-sm"
         />
         {searchQuery && (
@@ -701,8 +631,17 @@ export default function ShopPage() {
         </div>
       </section>
 
+      {/* Slim delivery strip (shown once per page) */}
+      <div
+        className="mt-4 flex items-center justify-center gap-2 rounded-2xl border border-[var(--color-sage-300)] bg-[var(--color-sage-100)] px-3.5 py-2.5 text-center text-[13px] font-medium leading-snug text-[var(--color-sage-900)] dark:border-[var(--color-sage-700)] dark:bg-[var(--color-sage-900)] dark:text-[var(--color-sage-100)]"
+        role="note"
+      >
+        <Icon name="package" className="h-4 w-4 shrink-0 text-[var(--color-sage-700)] dark:text-[var(--color-sage-300)]" />
+        <span>{DELIVERY_STRIP_TEXT}</span>
+      </div>
+
       {/* Listing */}
-      <section className="pt-5">
+      <section className="pt-4">
         {loading ? (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
             {[...Array(6)].map((_, i) => (

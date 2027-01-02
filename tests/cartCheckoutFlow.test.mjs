@@ -12,8 +12,9 @@ test('cart checkout flow uses order-request wording instead of payment-style che
   // on this page may imply that money changes hands on the site.
   assert.match(cartPageSource, /Continue · \{CURRENCY\}\{plantsTotal/);
   assert.match(cartPageSource, /Nothing is charged yet/);
-  assert.match(cartPageSource, /Send this order on WhatsApp/);
-  assert.match(cartPageSource, /We tell you on WhatsApp<br \/>before you pay/);
+  assert.match(cartPageSource, /Send order on WhatsApp · \$\{CURRENCY\}\$\{plantsTotal\.toLocaleString\('en-IN'\)\} \+ delivery/);
+  assert.match(cartPageSource, /DELIVERY_RANGE_LABEL/);
+  assert.match(cartPageSource, /confirmed on WhatsApp/);
 
   assert.doesNotMatch(cartPageSource, />\s*Proceed to Checkout\s*</);
   assert.doesNotMatch(cartPageSource, /Order via WhatsApp/);
